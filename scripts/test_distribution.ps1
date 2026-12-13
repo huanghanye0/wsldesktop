@@ -201,7 +201,28 @@ try {
     $runtimePid = Start-Helper 'launch-standard' $installed
     Wait-Primary $runtimePid
     Assert-Condition ([WSLDesktopPackagingProbe]::PrimaryPid() -eq $runtimePid) 'Refusing to upgrade with an unexpected primary instance.'
-    Assert-Condition ((Invoke-Program $installer $installArguments) -eq 0) 'An idle running application must permit a negotiated upgrade.'
+    $upgradeLog = Join-Path $sandbox 'upgrade.log'
+    $upgradeExit = Invoke-Program $installer ($installArguments + ('/LOG=' + $upgradeLog))
+    if ($upgradeExit -ne 0) {
+        $details = @("installerExit=$upgradeExit")
+        $stillAlive = $null -ne (Get-Process -Id $runtimePid -ErrorAction SilentlyContinue)
+        $details += "appAlive=$stillAlive"
+        $exitPath = Join-Path $sandbox 'app.exit'
+        if (Test-Path -LiteralPath $exitPath -PathType Leaf) { $details += ('appExit=' + (Get-Content -LiteralPath $exitPath -Raw).Trim()) }
+        $stderrPath = Join-Path $sandbox 'app.stderr'
+        if (Test-Path -LiteralPath $stderrPath -PathType Leaf) {
+            $stderrText = Get-Content -LiteralPath $stderrPath -Raw
+            if (-not [string]::IsNullOrWhiteSpace($stderrText)) { $details += ('appStderr=' + $stderrText.Trim()) }
+        }
+        $logFiles = Get-ChildItem -LiteralPath (Join-Path $sandbox 'data\logs') -Filter '*.log' -ErrorAction SilentlyContinue
+        foreach ($lf in $logFiles) {
+            $details += ('log[' + $lf.Name + ']=' + ((Get-Content -LiteralPath $lf.FullName -Tail 20) -join ' | '))
+        }
+        if (Test-Path -LiteralPath $upgradeLog -PathType Leaf) {
+            $details += ('innoLog=' + ((Get-Content -LiteralPath $upgradeLog -Tail 25) -join ' | '))
+        }
+        throw ('An idle running application must permit a negotiated upgrade. (' + ($details -join '; ') + ')')
+    }
     Assert-IsolatedExited $runtimePid
     $runtimePid = $null
     Stop-Helper
