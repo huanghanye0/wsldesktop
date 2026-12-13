@@ -75,6 +75,10 @@ fn launch(executable: &Path, args: &[String], stderr_path: &Path) -> (u32, Owned
         let pid = child.id();
         return (pid, child.into());
     }
+    assert!(
+        std::env::var_os("WSLDESKTOP_DATA_DIR").is_none(),
+        "WSLDESKTOP_DATA_DIR must be unset before launching the isolated sandbox app"
+    );
     let stderr_handle = HANDLE(stderr_file.as_raw_handle());
     unsafe { SetHandleInformation(stderr_handle, HANDLE_FLAG_INHERIT.0, HANDLE_FLAG_INHERIT) }
         .unwrap();

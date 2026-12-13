@@ -93,7 +93,7 @@ function Start-Helper([string]$Mode, [string]$Executable = '') {
     $env:WSLDESKTOP_PACKAGING_ROOT = $sandbox
     $env:WSLDESKTOP_PACKAGING_MODE = $Mode
     $env:WSLDESKTOP_PACKAGING_EXECUTABLE = $Executable
-    [Environment]::SetEnvironmentVariable('WSLDESKTOP_DATA_DIR', $null, 'Process')
+    Remove-Item Env:WSLDESKTOP_DATA_DIR -ErrorAction SilentlyContinue
     $script:helperProcess = Start-Process -FilePath $helperExecutable -ArgumentList @('--exact','packaging_host','--ignored','--nocapture') -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $sandbox 'helper.stdout') -RedirectStandardError (Join-Path $sandbox 'helper.stderr')
     $deadline = [DateTime]::UtcNow.AddSeconds(15)
     while (-not (Test-Path -LiteralPath (Join-Path $sandbox 'ready.pid'))) {
@@ -297,7 +297,13 @@ try {
         Remove-Item -LiteralPath $sandbox -Recurse -Force
     }
     } finally {
-        foreach ($name in $environmentNames) { [Environment]::SetEnvironmentVariable($name, $originalEnvironment[$name], 'Process') }
+        foreach ($name in $environmentNames) {
+            if ($null -eq $originalEnvironment[$name]) {
+                Remove-Item -LiteralPath ('Env:' + $name) -ErrorAction SilentlyContinue
+            } else {
+                [Environment]::SetEnvironmentVariable($name, $originalEnvironment[$name], 'Process')
+            }
+        }
         Pop-Location
     }
 }
