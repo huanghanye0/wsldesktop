@@ -16,9 +16,10 @@ use windows::{
         Foundation::{HANDLE, HLOCAL, LocalFree},
         Security::{
             Authorization::ConvertStringSidToSidW, CreateRestrictedToken, DISABLE_MAX_PRIVILEGE,
-            GetLengthSid, GetTokenInformation, PSID, SID_AND_ATTRIBUTES, SetTokenInformation,
-            TOKEN_ADJUST_DEFAULT, TOKEN_ASSIGN_PRIMARY, TOKEN_DUPLICATE, TOKEN_ELEVATION,
-            TOKEN_MANDATORY_LABEL, TOKEN_QUERY, TokenElevation, TokenIntegrityLevel,
+            GetLengthSid, GetTokenInformation, LUA_TOKEN, PSID, SID_AND_ATTRIBUTES,
+            SetTokenInformation, TOKEN_ADJUST_DEFAULT, TOKEN_ASSIGN_PRIMARY, TOKEN_DUPLICATE,
+            TOKEN_ELEVATION, TOKEN_MANDATORY_LABEL, TOKEN_QUERY, TokenElevation,
+            TokenIntegrityLevel,
         },
         System::{
             SystemServices::SE_GROUP_INTEGRITY,
@@ -74,7 +75,7 @@ fn launch(executable: &Path, args: &[String]) -> u32 {
     unsafe {
         CreateRestrictedToken(
             raw(&original),
-            DISABLE_MAX_PRIVILEGE,
+            DISABLE_MAX_PRIVILEGE | LUA_TOKEN,
             Some(&[SID_AND_ATTRIBUTES {
                 Sid: admin.0,
                 Attributes: 0,

@@ -1,5 +1,8 @@
+import json
 import unittest
+from unittest.mock import MagicMock, patch
 
+import check_workspace_deps
 from check_workspace_deps import check_metadata
 
 
@@ -201,6 +204,12 @@ class CheckWorkspaceDepsTest(unittest.TestCase):
             any("gpui-pre" in v for v in violations),
             f"expected activated gpui-pre violation, got: {violations}",
         )
+
+    def test_main_reads_cargo_metadata_as_utf8(self):
+        fake_proc = MagicMock(stdout=json.dumps(make_metadata(valid_workspace_graph())))
+        with patch("check_workspace_deps.subprocess.run", return_value=fake_proc) as run:
+            self.assertEqual(check_workspace_deps.main(), 0)
+        self.assertEqual(run.call_args.kwargs.get("encoding"), "utf-8")
 
 
 if __name__ == "__main__":

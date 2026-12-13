@@ -187,6 +187,7 @@ def main():
         ],
         check=True,
         capture_output=True,
+        encoding="utf-8",
         text=True,
     )
     metadata = json.loads(proc.stdout)
