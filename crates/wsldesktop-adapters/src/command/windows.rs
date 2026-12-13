@@ -24,7 +24,8 @@ use windows::{
                 SDDL_REVISION_1,
             },
             GetLengthSid, GetTokenInformation, PSECURITY_DESCRIPTOR, PSID, SECURITY_ATTRIBUTES,
-            TOKEN_ACCESS_MASK, TOKEN_ELEVATION, TOKEN_QUERY, TOKEN_USER, TokenElevation, TokenUser,
+            TOKEN_ACCESS_MASK, TOKEN_ELEVATION, TOKEN_OWNER, TOKEN_QUERY, TOKEN_USER,
+            TokenElevation, TokenOwner, TokenUser,
         },
         Storage::FileSystem::GetCompressedFileSizeW,
         System::{
@@ -339,6 +340,30 @@ pub(crate) fn token_user_sid(token: &OwnedHandle) -> io::Result<Vec<u8>> {
         unsafe { std::slice::from_raw_parts(user.User.Sid.0.cast::<u8>(), length as usize) }
             .to_vec(),
     )
+}
+
+pub(crate) fn token_owner_sid(token: &OwnedHandle) -> io::Result<Vec<u8>> {
+    let mut size = 0;
+    unsafe {
+        let _ = GetTokenInformation(raw(token), TokenOwner, None, 0, &mut size);
+    }
+    if size < size_of::<TOKEN_OWNER>() as u32 || size > 65_536 {
+        return Err(io::Error::from_raw_os_error(5));
+    }
+    let mut storage = vec![0usize; (size as usize).div_ceil(size_of::<usize>())];
+    unsafe {
+        GetTokenInformation(
+            raw(token),
+            TokenOwner,
+            Some(storage.as_mut_ptr().cast()),
+            size,
+            &mut size,
+        )
+    }
+    .map_err(io_error)?;
+    let owner = unsafe { &*(storage.as_ptr().cast::<TOKEN_OWNER>()) };
+    let length = unsafe { GetLengthSid(owner.Owner) };
+    Ok(unsafe { std::slice::from_raw_parts(owner.Owner.0.cast::<u8>(), length as usize) }.to_vec())
 }
 
 pub(crate) fn sid_to_string(sid: PSID) -> io::Result<String> {

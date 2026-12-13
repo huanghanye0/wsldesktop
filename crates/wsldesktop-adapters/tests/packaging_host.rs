@@ -24,8 +24,8 @@ use windows::{
         System::{
             SystemServices::SE_GROUP_INTEGRITY,
             Threading::{
-                CREATE_NO_WINDOW, CREATE_PROCESS_LOGON_FLAGS, CreateProcessWithTokenW,
-                GetCurrentProcess, OpenProcessToken, PROCESS_INFORMATION, STARTUPINFOW,
+                CREATE_NO_WINDOW, CreateProcessAsUserW, GetCurrentProcess, OpenProcessToken,
+                PROCESS_INFORMATION, STARTUPINFOW,
             },
         },
     },
@@ -134,11 +134,13 @@ fn launch(executable: &Path, args: &[String]) -> u32 {
     };
     let mut info = PROCESS_INFORMATION::default();
     unsafe {
-        CreateProcessWithTokenW(
-            raw(&token),
-            CREATE_PROCESS_LOGON_FLAGS(0),
+        CreateProcessAsUserW(
+            Some(raw(&token)),
             PCWSTR(exe_wide.as_ptr()),
             Some(PWSTR(cmd_wide.as_mut_ptr())),
+            None,
+            None,
+            false,
             CREATE_NO_WINDOW,
             None,
             PCWSTR::null(),

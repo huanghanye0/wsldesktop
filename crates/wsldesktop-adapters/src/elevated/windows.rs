@@ -4,7 +4,7 @@ use crate::{
         Win32CommandRunner, decode_output,
         windows::{
             LocalMemory, is_win32_error, owned, process_token, raw, sddl_to_security_descriptor,
-            sid_to_string, token_is_elevated, token_user_sid, wide,
+            sid_to_string, token_is_elevated, token_owner_sid, token_user_sid, wide,
         },
     },
     invalid_id, invalid_path, io_failure, parent_path, read_bounded, read_io, write_io,
@@ -126,6 +126,8 @@ impl PinnedDirectory {
     fn secure_for(&self, token: &OwnedHandle) -> DomainResult<()> {
         let sid = token_user_sid(token).map_err(|e| read_io(&self.path, e))?;
         let sid_pointer = PSID(sid.as_ptr() as _);
+        let default_owner = token_owner_sid(token).map_err(|e| read_io(&self.path, e))?;
+        let default_owner_pointer = PSID(default_owner.as_ptr() as _);
         let security_file = OpenOptions::new()
             .read(true)
             .access_mode(FILE_READ_ATTRIBUTES.0 | READ_CONTROL.0 | WRITE_DAC.0)
@@ -150,7 +152,11 @@ impl PinnedDirectory {
         .ok()
         .map_err(denied)?;
         let _owner_mem = LocalMemory(descriptor.0);
-        unsafe { EqualSid(owner, sid_pointer) }.map_err(denied)?;
+        let owned_by_caller = unsafe { EqualSid(owner, sid_pointer) }.is_ok()
+            || unsafe { EqualSid(owner, default_owner_pointer) }.is_ok();
+        if !owned_by_caller {
+            return Err(DomainError::new(ErrorKind::PermissionDenied));
+        }
         let sid_text = sid_to_string(sid_pointer).map_err(denied)?;
         let (descriptor, _descriptor_mem) = sddl_to_security_descriptor(&format!(
             "D:P(A;OICI;FA;;;{sid_text})(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)"

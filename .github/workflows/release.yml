@@ -43,9 +43,8 @@ jobs:
           cache: pip
           cache-dependency-path: scripts/requirements-packaging.txt
       - name: MSVC environment
-        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
-        with:
-          arch: amd64
+        shell: pwsh
+        run: scripts/setup_msvc_env.ps1
       - name: Rust cache
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
       - name: Packaging validation dependencies
