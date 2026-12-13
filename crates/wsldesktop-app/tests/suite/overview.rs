@@ -179,9 +179,17 @@ fn overview_queries_active_resources_once_and_refreshes_only_on_request_or_app_c
         cx.executor().advance_clock(Duration::from_secs(3));
         cx.run_until_parked();
     }
+    wait_until(cx, "periodic overview refreshes settled", |cx| {
+        let (wsl, wslc) = h.ui.coordinator.read_with(cx, |c, _| {
+            (c.stores().wsl().clone(), c.stores().wslc().clone())
+        });
+        !wsl.read_with(cx, |s, _| s.is_refreshing())
+            && !wslc.read_with(cx, |s, _| s.is_refreshing_resources("sandbox"))
+    });
     assert_eq!(h.ui.wslc.resources().calls().len(), 2);
     assert!(h.ui.wslc.stats().calls().is_empty());
     assert!(h.ui.wslc.streams().calls().is_empty());
+    h.ui.wait_for_button(cx, "refresh");
     h.ui.click(cx, "refresh");
     wait_until(cx, "manual refresh", |_| {
         h.ui.wslc.resources().calls().len() == 4

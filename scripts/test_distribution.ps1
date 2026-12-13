@@ -85,7 +85,7 @@ function Host-Fingerprints {
 }
 
 function Start-Helper([string]$Mode, [string]$Executable = '') {
-    foreach ($file in @('ready.pid','stop','shutdown.outcome')) {
+    foreach ($file in @('ready.pid','stop','shutdown.outcome','app.exit','app.stderr')) {
         $path = Join-Path $sandbox $file
         if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
     }
@@ -116,7 +116,22 @@ function Wait-Primary([uint32]$ExpectedPid) {
     $deadline = [DateTime]::UtcNow.AddSeconds(20)
     do {
         $process = Get-Process -Id $ExpectedPid -ErrorAction SilentlyContinue
-        Assert-Condition ($null -ne $process) 'The isolated application exited before binding IPC.'
+        if ($null -eq $process) {
+            $details = @()
+            $exitPath = Join-Path $sandbox 'app.exit'
+            if (Test-Path -LiteralPath $exitPath -PathType Leaf) {
+                $details += ('exit=' + (Get-Content -LiteralPath $exitPath -Raw).Trim())
+            }
+            $stderrPath = Join-Path $sandbox 'app.stderr'
+            if (Test-Path -LiteralPath $stderrPath -PathType Leaf) {
+                $stderrText = (Get-Content -LiteralPath $stderrPath -Raw)
+                if (-not [string]::IsNullOrWhiteSpace($stderrText)) {
+                    $details += ('stderr=' + $stderrText.Trim())
+                }
+            }
+            $suffix = if ($details.Count -gt 0) { ' (' + ($details -join '; ') + ')' } else { '' }
+            throw ('The isolated application exited before binding IPC.' + $suffix)
+        }
         if ([WSLDesktopPackagingProbe]::PrimaryPid() -eq $ExpectedPid) { return }
         Assert-Condition ([DateTime]::UtcNow -lt $deadline) 'The isolated application did not bind IPC.'
         Start-Sleep -Milliseconds 100

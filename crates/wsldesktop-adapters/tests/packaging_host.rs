@@ -1,19 +1,21 @@
 #![cfg(windows)]
 
 use std::{
-    fs,
+    fs::{self, File},
     os::windows::{
         ffi::OsStrExt,
         io::{AsRawHandle, FromRawHandle, OwnedHandle},
         process::CommandExt,
     },
     path::{Path, PathBuf},
-    process::Command,
+    process::{Command, Stdio},
     time::{Duration, Instant},
 };
 use windows::{
     Win32::{
-        Foundation::{HANDLE, HLOCAL, LocalFree},
+        Foundation::{
+            HANDLE, HANDLE_FLAG_INHERIT, HLOCAL, LocalFree, SetHandleInformation, WAIT_OBJECT_0,
+        },
         Security::{
             Authorization::ConvertStringSidToSidW, CreateRestrictedToken, DISABLE_MAX_PRIVILEGE,
             GetLengthSid, GetTokenInformation, LUA_TOKEN, PSID, SID_AND_ATTRIBUTES,
@@ -24,8 +26,9 @@ use windows::{
         System::{
             SystemServices::SE_GROUP_INTEGRITY,
             Threading::{
-                CREATE_NO_WINDOW, CreateProcessAsUserW, GetCurrentProcess, OpenProcessToken,
-                PROCESS_INFORMATION, STARTUPINFOW,
+                CREATE_NO_WINDOW, CreateProcessAsUserW, GetCurrentProcess, GetExitCodeProcess,
+                OpenProcessToken, PROCESS_INFORMATION, STARTF_USESTDHANDLES, STARTUPINFOW,
+                WaitForSingleObject,
             },
         },
     },
@@ -57,16 +60,24 @@ fn owned(handle: HANDLE) -> OwnedHandle {
     unsafe { OwnedHandle::from_raw_handle(handle.0) }
 }
 
-fn launch(executable: &Path, args: &[String]) -> u32 {
+fn launch(executable: &Path, args: &[String], stderr_path: &Path) -> (u32, OwnedHandle) {
+    let stderr_file = File::create(stderr_path).unwrap();
     if wsldesktop_adapters::elevated::ensure_non_elevated_main().is_ok() {
-        return Command::new(executable)
+        let stdout_file = stderr_file.try_clone().unwrap();
+        let child = Command::new(executable)
             .args(args)
             .env_remove("WSLDESKTOP_DATA_DIR")
+            .stdout(Stdio::from(stdout_file))
+            .stderr(Stdio::from(stderr_file))
             .creation_flags(CREATE_NO_WINDOW.0)
             .spawn()
-            .unwrap()
-            .id();
+            .unwrap();
+        let pid = child.id();
+        return (pid, child.into());
     }
+    let stderr_handle = HANDLE(stderr_file.as_raw_handle());
+    unsafe { SetHandleInformation(stderr_handle, HANDLE_FLAG_INHERIT.0, HANDLE_FLAG_INHERIT) }
+        .unwrap();
     let mut handle = HANDLE::default();
     let access = TOKEN_QUERY | TOKEN_DUPLICATE | TOKEN_ASSIGN_PRIMARY | TOKEN_ADJUST_DEFAULT;
     unsafe { OpenProcessToken(GetCurrentProcess(), access, &mut handle) }.unwrap();
@@ -130,6 +141,9 @@ fn launch(executable: &Path, args: &[String]) -> u32 {
     let mut cmd_wide: Vec<_> = command.encode_utf16().chain([0]).collect();
     let startup = STARTUPINFOW {
         cb: size_of::<STARTUPINFOW>() as u32,
+        dwFlags: STARTF_USESTDHANDLES,
+        hStdOutput: stderr_handle,
+        hStdError: stderr_handle,
         ..Default::default()
     };
     let mut info = PROCESS_INFORMATION::default();
@@ -140,7 +154,7 @@ fn launch(executable: &Path, args: &[String]) -> u32 {
             Some(PWSTR(cmd_wide.as_mut_ptr())),
             None,
             None,
-            false,
+            true,
             CREATE_NO_WINDOW,
             None,
             PCWSTR::null(),
@@ -150,8 +164,7 @@ fn launch(executable: &Path, args: &[String]) -> u32 {
     }
     .unwrap();
     drop(owned(info.hThread));
-    drop(owned(info.hProcess));
-    info.dwProcessId
+    (info.dwProcessId, owned(info.hProcess))
 }
 
 #[test]
@@ -194,7 +207,18 @@ fn packaging_host() {
         } else {
             assert_eq!(mode, "launch-portable");
         }
-        fs::write(root.join("ready.pid"), launch(&exe, &args).to_string()).unwrap();
+        let (pid, child_process) = launch(&exe, &args, &root.join("app.stderr"));
+        fs::write(root.join("ready.pid"), pid.to_string()).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(60);
+        while Instant::now() < deadline && !root.join("stop").exists() {
+            if unsafe { WaitForSingleObject(raw(&child_process), 50) } == WAIT_OBJECT_0 {
+                let mut exit_code = 0;
+                if unsafe { GetExitCodeProcess(raw(&child_process), &mut exit_code) }.is_ok() {
+                    let _ = fs::write(root.join("app.exit"), format!("0x{exit_code:08x}"));
+                }
+                break;
+            }
+        }
         return;
     }
     let outcome = match mode.as_str() {
