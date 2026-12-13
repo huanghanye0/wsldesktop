@@ -1,0 +1,709 @@
+_version: 2
+settings.autostart_other:
+  en: "App Auto-start points to %{path}. Choose this instance to switch the sign-in startup path."
+  zh-CN: "应用自启动指向 %{path}。选择当前实例可切换登录时启动的路径。"
+settings.autostart_use_current:
+  en: "Use this instance"
+  zh-CN: "使用当前实例"
+settings.updates:
+  en: "Updates"
+  zh-CN: "更新"
+settings.update_enabled:
+  en: "Check for updates"
+  zh-CN: "检查更新"
+settings.update_prerelease:
+  en: "Include pre-release versions"
+  zh-CN: "包含预发布版本"
+settings.update_idle:
+  en: "No update check yet"
+  zh-CN: "尚未检查更新"
+settings.update_checking:
+  en: "Checking for updates"
+  zh-CN: "正在检查更新"
+settings.update_current:
+  en: "Up to date"
+  zh-CN: "已是最新版本"
+settings.update_skipped:
+  en: "Version %{version} skipped"
+  zh-CN: "已跳过版本 %{version}"
+settings.update_available:
+  en: "Version %{version} available"
+  zh-CN: "有新版本 %{version}"
+settings.update_available_label:
+  en: "Update available"
+  zh-CN: "有可用更新"
+settings.update_check_now:
+  en: "Check now"
+  zh-CN: "立即检查"
+settings.release_notes:
+  en: "Release notes"
+  zh-CN: "发行说明"
+settings.skip_version:
+  en: "Skip this version"
+  zh-CN: "跳过此版本"
+settings.release_title:
+  en: "WSLDesktop %{version}"
+  zh-CN: "WSLDesktop %{version}"
+settings.update_portable_instructions:
+  en: "Close WSLDesktop before extracting the Portable package over your application folder. Keep data/ to preserve your settings."
+  zh-CN: "关闭 WSLDesktop 后，将便携包解压到应用目录。保留 data/ 以保存设置。"
+settings.update_standard_instructions:
+  en: "Download the installer or copy the winget upgrade command. Save your drafts and finish active tasks before upgrading."
+  zh-CN: "下载安装程序，或复制 winget 升级命令。升级前请保存草稿并等待进行中的任务完成。"
+settings.update_custom_instructions:
+  en: "Download the package for your installation. Close WSLDesktop before upgrading and keep your custom data folder."
+  zh-CN: "下载适合当前安装方式的包。升级前请关闭 WSLDesktop 并保留自定义数据目录。"
+settings.release_no_notes:
+  en: "No release notes provided"
+  zh-CN: "此版本未提供发行说明"
+settings.download_release:
+  en: "Download release"
+  zh-CN: "下载新版本"
+settings.copy_winget:
+  en: "Copy winget command"
+  zh-CN: "复制 winget 命令"
+settings.release_close:
+  en: "Close"
+  zh-CN: "关闭"
+settings.upgrade_blocked_task:
+  en: "Finish the noninterruptible task before installing or uninstalling WSLDesktop."
+  zh-CN: "请等待不可中断任务完成后，再安装或卸载 WSLDesktop。"
+settings.upgrade_blocked_draft:
+  en: "Save or discard the configuration draft before installing or uninstalling WSLDesktop."
+  zh-CN: "请保存或放弃配置草稿后，再安装或卸载 WSLDesktop。"
+settings.upgrade_blocked_active:
+  en: "Wait for active operations to finish before installing or uninstalling WSLDesktop."
+  zh-CN: "请等待进行中的操作完成后，再安装或卸载 WSLDesktop。"
+settings.upgrade_failed:
+  en: "WSLDesktop could not prepare a safe exit. Retry after saving your work."
+  zh-CN: "WSLDesktop 无法完成安全退出准备。请保存工作后重试。"
+settings.about:
+  en: "About"
+  zh-CN: "关于"
+settings.version:
+  en: "Version"
+  zh-CN: "版本"
+settings.running_mode:
+  en: "Running mode"
+  zh-CN: "运行模式"
+settings.mode_portable:
+  en: "Portable mode"
+  zh-CN: "便携模式"
+settings.mode_standard:
+  en: "Standard installation"
+  zh-CN: "标准安装版"
+settings.mode_custom:
+  en: "Custom data directory"
+  zh-CN: "自定义数据目录"
+settings.data_folder:
+  en: "Data folder"
+  zh-CN: "数据目录"
+settings.open_data_folder:
+  en: "Open data folder"
+  zh-CN: "打开数据目录"
+settings.storage_unavailable:
+  en: "Data folder unavailable"
+  zh-CN: "数据目录不可用"
+settings.portable_unwritable:
+  en: "Cannot write data in “%{path}”. Move WSLDesktop to a writable folder, then start it again."
+  zh-CN: "无法写入“%{path}”中的数据。请将 WSLDesktop 移至可写目录后重新启动。"
+settings.data_unwritable:
+  en: "Cannot prepare the data folder “%{path}”. Check its permissions, then restart WSLDesktop."
+  zh-CN: "无法准备数据目录“%{path}”。请检查目录权限后重新启动 WSLDesktop。"
+common.save:
+  en: "Save"
+  zh-CN: "保存"
+common.loading:
+  en: "Loading"
+  zh-CN: "正在加载"
+config.general:
+  en: "General"
+  zh-CN: "常规"
+config.form:
+  en: "Form"
+  zh-CN: "表单"
+config.source:
+  en: "Source"
+  zh-CN: "源码"
+config.reload:
+  en: "Reload"
+  zh-CN: "重新加载"
+config.browse:
+  en: "Browse"
+  zh-CN: "浏览"
+config.backups:
+  en: "Backups"
+  zh-CN: "备份"
+config.external_editor:
+  en: "Open externally"
+  zh-CN: "外部编辑器打开"
+config.reset_defaults:
+  en: "Reset defaults"
+  zh-CN: "恢复默认"
+config.reset_title:
+  en: "Reset %{file} to defaults?"
+  zh-CN: "将 %{file} 恢复为默认配置？"
+config.reset_body:
+  en: "This removes all custom settings and discards unsaved edits. The current disk version is backed up before writing. External changes still require a conflict decision."
+  zh-CN: "此操作将移除全部自定义配置并放弃未保存的编辑。写入前会备份当前磁盘版本，外部修改仍需通过冲突裁决处理。"
+config.reset_confirm:
+  en: "Reset"
+  zh-CN: "恢复默认"
+config.more:
+  en: "More configuration actions"
+  zh-CN: "更多配置操作"
+config.wsl_restart_body:
+  en: "WSL configuration is waiting for a restart. Stop WSL to apply it on the next start. This does not affect WSLC."
+  zh-CN: "WSL 配置待重启生效。停止 WSL 后将在下次启动时应用，不影响 WSLC。"
+config.distro_restart_body:
+  en: "Configuration for “%{name}” is waiting for a restart. Stop this distro to apply it on the next start. Other distros are not affected."
+  zh-CN: "“%{name}”的配置待重启生效。停止此发行版后将在下次启动时应用，不影响其他发行版。"
+config.stop_wsl:
+  en: "Stop WSL"
+  zh-CN: "停止 WSL"
+config.stop_distro:
+  en: "Stop distro"
+  zh-CN: "停止发行版"
+config.save_before_apply:
+  en: "Save or discard your draft before applying the saved configuration."
+  zh-CN: "请先保存或放弃草稿，再应用已保存的配置。"
+config.wsl_action_failed:
+  en: "WSL action failed: %{error}"
+  zh-CN: "WSL 操作失败：%{error}"
+config.wslc_action_failed:
+  en: "WSLC action failed: %{error}"
+  zh-CN: "WSLC 操作失败：%{error}"
+config.session_restart_body:
+  en: "Session “%{name}” needs to stop before the saved configuration takes effect. It will apply on the next session start. WSL distros are not affected."
+  zh-CN: "会话“%{name}”需要先停止，已保存的配置将在下次启动会话时生效，不影响 WSL 发行版。"
+config.stop_session:
+  en: "Stop session"
+  zh-CN: "停止会话"
+config.session_state_unknown:
+  en: "Configuration is saved, but session state could not be checked. Refresh it before applying changes."
+  zh-CN: "配置已保存，但无法检查会话状态。请先刷新状态，再应用配置。"
+config.refresh_session_state:
+  en: "Refresh state"
+  zh-CN: "刷新状态"
+config.session_stop_title:
+  en: "Stop session “%{name}” to apply configuration?"
+  zh-CN: "停止会话“%{name}”以应用配置？"
+config.session_stop_body:
+  en: "This stops every running container in the session. WSL distros are not affected. Configuration will apply on the next session start."
+  zh-CN: "此操作会停止会话中的全部运行容器，不影响 WSL 发行版。配置将在下次启动会话时生效。"
+config.session_stop_confirm:
+  en: "Stop session"
+  zh-CN: "停止会话"
+config.affected_containers:
+  en: "Running containers affected by session stop"
+  zh-CN: "停止会话影响的运行容器"
+config.next_install:
+  en: "Default Install Location applies to the next new distro. No restart is needed."
+  zh-CN: "默认安装位置将在下次新建发行版时使用，无需重启。"
+config.next_wsl_start:
+  en: "Configuration will apply on the next WSL start."
+  zh-CN: "配置将在下次启动 WSL 时生效。"
+config.next_session_start:
+  en: "Configuration will apply on the next session start."
+  zh-CN: "配置将在下次启动会话时生效。"
+config.edit_copy:
+  en: "Edit a copy"
+  zh-CN: "编辑副本"
+config.copy_body:
+  en: "Edit and save the copy at %{path}, then Load edits and Save to update /etc/wsl.conf. The copy remains available after closing this window."
+  zh-CN: "在 %{path} 编辑并保存副本，然后载入修改，再保存到 /etc/wsl.conf。关闭窗口后副本仍会保留。"
+config.load_copy:
+  en: "Load edits"
+  zh-CN: "载入修改"
+config.wslc_requirement:
+  en: "WSLC needs WSL 3.0.1 or later. You can edit or restore this file before it is available."
+  zh-CN: "WSLC 需要 WSL 3.0.1 及以上版本。环境可用前仍可编辑或恢复此文件。"
+config.service_configuration:
+  en: "Edit or restore host configuration for troubleshooting, then repair the service and refresh its state."
+  zh-CN: "可编辑或恢复宿主机配置来排障，然后修复服务并刷新状态。"
+config.runtime_probe_failed:
+  en: "Session state is unavailable"
+  zh-CN: "无法获取会话状态"
+config.copy_install:
+  en: "Copy install command"
+  zh-CN: "复制安装命令"
+config.copy_update:
+  en: "Copy update command"
+  zh-CN: "复制更新命令"
+config.use_safe_mode:
+  en: "Use safeMode"
+  zh-CN: "使用 safeMode"
+config.safe_mode_warning:
+  en: "safeMode disables many WSL features and is intended for recovery. Turn it off after troubleshooting."
+  zh-CN: "safeMode 会停用多项 WSL 功能，仅供排障恢复使用。排障完成后请关闭。"
+config.vm_idle_seconds:
+  en: "Equivalent to %{seconds} s."
+  zh-CN: "相当于 %{seconds} 秒。"
+config.safe_mode_body:
+  en: "safeMode disables many WSL features for recovery. This prepares safeMode=true in your draft; Save to apply it temporarily and turn it off after troubleshooting. Requires Windows 11 and WSL 0.66.2 or later."
+  zh-CN: "safeMode 会停用多项 WSL 功能以便恢复。此操作在草稿中设置 safeMode=true；保存后临时使用，排障后请关闭。需要 Windows 11 和 WSL 0.66.2 及以上版本。"
+config.next_distro_start:
+  en: "“%{name}” has returned to its stopped state. Configuration will apply on its next start."
+  zh-CN: "“%{name}”已恢复停机状态，配置将在下次启动时生效。"
+config.credentials_applied:
+  en: "Registries now uses the new credential source. No session restart is needed."
+  zh-CN: "镜像仓库已切换到新凭据源，无需重启会话。"
+config.backups_title:
+  en: "Configuration backups"
+  zh-CN: "配置备份"
+config.backups_body:
+  en: "Compare the latest five backups with your draft. Use a backup to load its source into the draft, then Save to restore it on disk and back up the current file."
+  zh-CN: "将最近五份备份与草稿比较。使用备份会将其源码载入草稿，再点击保存以恢复磁盘文件并备份当前版本。"
+config.no_backups:
+  en: "No configuration backups yet"
+  zh-CN: "暂无配置备份"
+config.backup_size:
+  en: "Backup size: %{bytes} bytes"
+  zh-CN: "备份大小：%{bytes} 字节"
+config.use_backup:
+  en: "Use backup"
+  zh-CN: "使用备份"
+config.saving_title:
+  en: "Saving configuration"
+  zh-CN: "正在保存配置"
+config.saving_body:
+  en: "Wait for the configuration write to finish before leaving this page."
+  zh-CN: "请等待配置写入完成后再离开此页。"
+config.identity_changed:
+  en: "This distro was removed, replaced or moved. Return to the distro list and reopen its details before editing."
+  zh-CN: "此发行版已被移除、替换或迁移。请返回发行版列表，重新打开详情后再编辑。"
+config.conflict_title:
+  en: "%{file} changed on disk"
+  zh-CN: "磁盘上的 %{file} 已被修改"
+config.conflict_body:
+  en: "Compare the disk version with your draft. Reload discards your draft; overwrite replaces the disk version and checks for further changes before writing."
+  zh-CN: "请比较磁盘版本与你的草稿。重新加载会放弃草稿；覆盖会替换磁盘版本，并在写入前再次检查外部修改。"
+config.view_diff:
+  en: "View diff"
+  zh-CN: "查看差异"
+config.reload_disk:
+  en: "Reload disk"
+  zh-CN: "重新加载磁盘版本"
+config.overwrite:
+  en: "Overwrite"
+  zh-CN: "覆盖保存"
+config.unknown_keys:
+  en: "Unknown settings: %{keys}. WSLC ignores them and warns on every command."
+  zh-CN: "未知配置：%{keys}。WSLC 会忽略这些配置，并在每次运行命令时警告。"
+config.unknown_more:
+  en: "%{keys} and %{count} more"
+  zh-CN: "%{keys} 等 %{count} 项"
+config.unknown_title:
+  en: "Save unknown settings in settings.yaml?"
+  zh-CN: "保存 settings.yaml 中的未知配置？"
+config.unknown_body:
+  en: "WSLC ignores %{keys} and writes warnings to stderr on every command. Save these keys only if you intend to keep them in the source."
+  zh-CN: "WSLC 会忽略 %{keys}，并在每次运行命令时向 stderr 输出警告。仅当你希望在源码中保留这些键时保存。"
+config.default_user_title:
+  en: "Save an unverified default user?"
+  zh-CN: "保存未经验证的默认用户？"
+config.default_user_risk:
+  en: "The account “%{user}” could not be verified in “%{name}”. This setting overrides the registry default user and may prevent normal sign-in. Create the account in Linux, or save anyway."
+  zh-CN: "无法在“%{name}”中验证账户“%{user}”。此设置会覆盖注册表中的默认用户，可能导致无法正常登录。请先在 Linux 中创建账户，或继续保存。"
+config.save_anyway:
+  en: "Save anyway"
+  zh-CN: "继续保存"
+config.warnings_title:
+  en: "Save configuration with warnings?"
+  zh-CN: "保存存在警告的配置？"
+config.duplicate_warning:
+  en: "%{key} is repeated at line %{duplicate}. Only its first value at line %{line} takes effect."
+  zh-CN: "%{key} 在第 %{duplicate} 行重复，只有第 %{line} 行的首次设置生效。"
+config.duplicate_summary:
+  en: "Repeated keys: %{keys}. Only the first value takes effect."
+  zh-CN: "重复键：%{keys}。仅首次设置生效。"
+config.deduplicate:
+  en: "Remove duplicates"
+  zh-CN: "去除重复键"
+config.high_memory_warning:
+  en: "This limit exceeds 80% of host memory and may leave too little memory for Windows."
+  zh-CN: "此上限超过宿主机内存的 80%，可能使 Windows 可用内存不足。"
+config.negative_idle_warning:
+  en: "A negative timeout disables automatic VM idle shutdown."
+  zh-CN: "负数超时会禁用虚拟机空闲自动停机。"
+config.negative_instance_idle_warning:
+  en: "A negative timeout disables automatic idle shutdown for all distros."
+  zh-CN: "负数超时会禁用所有发行版的空闲自动停机。"
+config.bridged_warning:
+  en: "Bridged networking is deprecated. Choose a supported mode before relying on this configuration."
+  zh-CN: "桥接网络已弃用。请改用受支持的模式。"
+config.exposure_warning:
+  en: "Binding to 0.0.0.0 can expose container ports to other devices on your network."
+  zh-CN: "绑定到 0.0.0.0 可能将容器端口暴露给网络中的其他设备。"
+config.storage_path_warning:
+  en: "Storage changes from “%{old}” to “%{new}”. Existing containers, images and volumes stay at the old location. WSLC creates an empty session at the new location; absolute VHD Volume paths may no longer work. No data is moved automatically."
+  zh-CN: "存储位置将从“%{old}”改为“%{new}”。现有容器、镜像和卷仍留在原位置，WSLC 将在新位置创建空会话，VHD Volume 的绝对路径可能失效。不会自动迁移数据。"
+config.credential_store_warning:
+  en: "Credential storage changes from “%{old}” to “%{new}”. Existing sign-ins are not migrated. Registries switches to the new credential source after saving; sign in there again if needed."
+  zh-CN: "凭据存储将从“%{old}”改为“%{new}”。已有登录态不会迁移。保存后镜像仓库将切换到新凭据源，必要时请重新登录。"
+config.use_default:
+  en: "Use default"
+  zh-CN: "使用默认值"
+config.default_value:
+  en: "Built-in default: %{value}"
+  zh-CN: "内置默认值：%{value}"
+config.half_host_memory:
+  en: "Half of host memory"
+  zh-CN: "宿主机内存的一半"
+config.mirrored_ignored:
+  en: "Ignored in mirrored networking mode"
+  zh-CN: "镜像网络模式下忽略此项"
+config.mirrored_firewall:
+  en: "Windows firewall is always enabled in mirrored mode."
+  zh-CN: "镜像网络模式下始终启用 Windows 防火墙。"
+config.nat_only:
+  en: "Applies only to NAT networking"
+  zh-CN: "仅在 NAT 网络模式下生效"
+config.memory_hint:
+  en: "Host: %{total} MiB. WSL default: 50% (%{default} MiB)."
+  zh-CN: "宿主机：%{total} MiB。WSL 默认使用 50%（%{default} MiB）。"
+config.processors_hint:
+  en: "Host logical processor limit: %{count}"
+  zh-CN: "宿主机逻辑处理器上限：%{count}"
+config.swap_hint:
+  en: "Set 0 to disable Swap."
+  zh-CN: "设为 0 可禁用交换空间。"
+config.instance_idle_hint:
+  en: "Configure Workload Auto-start to keep selected distros running."
+  zh-CN: "如需保持指定发行版运行，请配置工作负载自启策略。"
+config.sparse_hint:
+  en: "Applies only to newly created virtual disks."
+  zh-CN: "仅影响新建虚拟磁盘。"
+config.default_user_hint:
+  en: "Overrides the registry DefaultUid. The account is checked before saving."
+  zh-CN: "此项优先于注册表 DefaultUid，保存前将验证账户。"
+config.advanced:
+  en: "Advanced and experimental"
+  zh-CN: "高级与实验"
+config.advanced_description:
+  en: "Kernel tuning, diagnostics, and experimental runtime options. Leave blank to keep defaults."
+  zh-CN: "内核调优、网络诊断与实验性运行时选项，留空则沿用默认值。"
+config.advanced_options:
+  en: "Advanced options"
+  zh-CN: "高级选项"
+config.experimental_section:
+  en: "Experimental"
+  zh-CN: "实验性功能"
+config.experimental_badge:
+  en: "Experimental"
+  zh-CN: "实验性"
+config.experimental_notice:
+  en: "Upstream WSL experimental flags may change behavior across WSL updates."
+  zh-CN: "上游 WSL 实验性开关，其行为可能随 WSL 版本更新变化。"
+config.filter_placeholder:
+  en: "Filter settings or keys…"
+  zh-CN: "筛选配置项或键名…"
+config.filter_clear:
+  en: "Clear filter"
+  zh-CN: "清除筛选"
+config.filter_empty:
+  en: "No settings match “%{query}”."
+  zh-CN: "未找到匹配“%{query}”的配置项。"
+config.customized_count:
+  en: "%{count} customized"
+  zh-CN: "已配置 %{count} 项"
+config.options_count:
+  en: "%{count} options"
+  zh-CN: "共 %{count} 项"
+config.reset_field:
+  en: "Reset to default"
+  zh-CN: "恢复默认值"
+config.wakeup:
+  en: "Start and read"
+  zh-CN: "启动并读取"
+config.wakeup_body:
+  en: "Reading wsl.conf briefly starts this distro. It will return to its stopped state after reading."
+  zh-CN: "读取 wsl.conf 会短暂启动该发行版，读取后会恢复停机状态。"
+config.missing_defaults:
+  en: "settings.yaml does not exist. Built-in defaults apply; customize to create it when saving."
+  zh-CN: "settings.yaml 尚不存在，当前使用内置默认值；自定义后保存时才会创建文件。"
+config.customize:
+  en: "Customize"
+  zh-CN: "自定义"
+config.managed_readonly:
+  en: "This managed distro is readonly until you unlock editing."
+  zh-CN: "此受管理发行版当前只读，解锁后可编辑。"
+config.unlock:
+  en: "Unlock editing"
+  zh-CN: "解锁编辑"
+config.unlock_title:
+  en: "Unlock configuration for “%{name}”?"
+  zh-CN: "解锁“%{name}”的配置？"
+config.unlock_risk:
+  en: "The application that manages this distro may overwrite your changes. Incorrect settings can prevent it from starting. Editing is unlocked only for this window."
+  zh-CN: "管理此发行版的应用可能覆盖你的修改。错误配置可能导致它无法启动。解锁仅对当前窗口有效。"
+config.unlock_confirm:
+  en: "Unlock"
+  zh-CN: "解锁"
+config.reload_discards:
+  en: "Reloading replaces the unsaved configuration draft."
+  zh-CN: "重新加载会替换尚未保存的配置草稿。"
+config.requires_wsl:
+  en: "Requires WSL %{version} or later"
+  zh-CN: "需要 WSL %{version} 或更高版本"
+config.requires_windows:
+  en: "Requires Windows build %{build} or later"
+  zh-CN: "需要 Windows 内部版本 %{build} 或更高版本"
+config.resources:
+  en: "Resources and virtual disks"
+  zh-CN: "资源与虚拟磁盘"
+config.network:
+  en: "Network and proxy"
+  zh-CN: "网络与代理"
+config.graphics:
+  en: "Graphics and virtualization"
+  zh-CN: "图形与虚拟化"
+config.idle_install:
+  en: "Idle behavior and install location"
+  zh-CN: "空闲行为与安装位置"
+config.memory:
+  en: "Memory limit"
+  zh-CN: "内存上限"
+config.processors:
+  en: "Logical processors"
+  zh-CN: "逻辑处理器"
+config.swap:
+  en: "Swap size"
+  zh-CN: "交换空间大小"
+config.swap_file:
+  en: "Swap file"
+  zh-CN: "交换文件"
+config.vhd_size:
+  en: "Default VHD size"
+  zh-CN: "默认虚拟磁盘大小"
+config.networking_mode:
+  en: "Network mode"
+  zh-CN: "网络模式"
+config.localhost_forwarding:
+  en: "Localhost forwarding"
+  zh-CN: "本机端口转发"
+config.dns_tunneling:
+  en: "DNS tunneling"
+  zh-CN: "DNS 隧道"
+config.dns_proxy:
+  en: "DNS proxy"
+  zh-CN: "DNS 代理"
+config.firewall:
+  en: "Windows firewall"
+  zh-CN: "Windows 防火墙"
+config.auto_proxy:
+  en: "Windows proxy settings"
+  zh-CN: "Windows 代理设置"
+config.gui_applications:
+  en: "Linux GUI applications"
+  zh-CN: "Linux 图形应用"
+config.gpu_support:
+  en: "GPU support"
+  zh-CN: "GPU 支持"
+config.nested_virtualization:
+  en: "Nested virtualization"
+  zh-CN: "嵌套虚拟化"
+config.vm_idle:
+  en: "VM idle timeout (ms)"
+  zh-CN: "虚拟机空闲超时（毫秒）"
+config.instance_idle:
+  en: "Distro idle timeout (ms)"
+  zh-CN: "发行版空闲超时（毫秒）"
+config.install_location:
+  en: "Default Install Location"
+  zh-CN: "默认安装位置"
+config.memory_reclaim:
+  en: "Automatic memory reclaim"
+  zh-CN: "自动内存回收"
+config.sparse_vhd:
+  en: "Sparse disks for new distros"
+  zh-CN: "新发行版使用稀疏磁盘"
+config.host_address_loopback:
+  en: "Host address loopback"
+  zh-CN: "宿主机地址回环"
+config.ignored_ports:
+  en: "Ignored host ports"
+  zh-CN: "忽略的宿主机端口"
+config.best_effort_dns:
+  en: "Best-effort DNS parsing"
+  zh-CN: "尽力解析 DNS"
+config.dns_address:
+  en: "DNS tunneling address"
+  zh-CN: "DNS 隧道地址"
+config.proxy_timeout:
+  en: "Initial proxy timeout (ms)"
+  zh-CN: "初始代理超时（毫秒）"
+config.safe_mode:
+  en: "Safe mode"
+  zh-CN: "安全模式"
+config.kernel:
+  en: "Custom kernel"
+  zh-CN: "自定义内核"
+config.kernel_modules:
+  en: "Kernel modules VHD"
+  zh-CN: "内核模块虚拟磁盘"
+config.kernel_command:
+  en: "Kernel command line"
+  zh-CN: "内核命令行"
+config.debug_console:
+  en: "Debug console"
+  zh-CN: "调试控制台"
+config.early_boot_logging:
+  en: "Early boot logging"
+  zh-CN: "早期引导日志"
+config.isolate_cgroup:
+  en: "Isolate distro cgroups"
+  zh-CN: "隔离发行版 cgroup"
+config.boot_user:
+  en: "Boot and default user"
+  zh-CN: "引导与默认用户"
+config.systemd:
+  en: "systemd"
+  zh-CN: "systemd"
+config.default_user:
+  en: "Default Linux user"
+  zh-CN: "默认 Linux 用户"
+config.boot_command:
+  en: "Boot command"
+  zh-CN: "引导命令"
+config.automount:
+  en: "Windows drive mounting"
+  zh-CN: "Windows 盘符挂载"
+config.automount_enabled:
+  en: "Mount Windows drives"
+  zh-CN: "挂载 Windows 盘符"
+config.automount_root:
+  en: "Mount root"
+  zh-CN: "挂载根目录"
+config.automount_options:
+  en: "Mount options"
+  zh-CN: "挂载选项"
+config.mount_fstab:
+  en: "Process fstab"
+  zh-CN: "处理 fstab"
+config.ldconfig:
+  en: "Run ldconfig"
+  zh-CN: "运行 ldconfig"
+config.generate_hosts:
+  en: "Generate hosts file"
+  zh-CN: "生成 hosts 文件"
+config.generate_resolv:
+  en: "Generate resolv.conf"
+  zh-CN: "生成 resolv.conf"
+config.hostname:
+  en: "Hostname"
+  zh-CN: "主机名"
+config.interop:
+  en: "Windows interoperability"
+  zh-CN: "Windows 互操作"
+config.interop_enabled:
+  en: "Run Windows executables"
+  zh-CN: "运行 Windows 可执行文件"
+config.append_windows_path:
+  en: "Append Windows PATH"
+  zh-CN: "追加 Windows PATH"
+config.gpu_time:
+  en: "GPU and time zone"
+  zh-CN: "GPU 与时区"
+config.gpu_enabled:
+  en: "Enable GPU integration"
+  zh-CN: "启用 GPU 集成"
+config.windows_timezone:
+  en: "Use Windows time zone"
+  zh-CN: "使用 Windows 时区"
+config.init_timeout:
+  en: "Init timeout"
+  zh-CN: "初始化超时"
+config.protect_binfmt:
+  en: "Protect binfmt registrations"
+  zh-CN: "保护 binfmt 注册"
+config.cgroups:
+  en: "Cgroup version"
+  zh-CN: "cgroup 版本"
+config.append_lib_path:
+  en: "Append GPU library path"
+  zh-CN: "追加 GPU 库路径"
+config.session_resources:
+  en: "Session resources"
+  zh-CN: "会话资源"
+config.memory_swap:
+  en: "Memory and Swap limit"
+  zh-CN: "内存与交换空间上限"
+config.max_storage:
+  en: "Maximum storage size"
+  zh-CN: "最大存储容量"
+config.storage_credentials:
+  en: "Storage and credentials"
+  zh-CN: "存储与凭据"
+config.storage_path:
+  en: "Session storage path"
+  zh-CN: "会话存储路径"
+config.credential_store:
+  en: "Credential backend"
+  zh-CN: "凭据后端"
+config.network_idle:
+  en: "Network and idle behavior"
+  zh-CN: "网络与空闲行为"
+config.binding_address:
+  en: "Default port binding address"
+  zh-CN: "默认端口绑定地址"
+config.host_loopback:
+  en: "Host loopback DNS name"
+  zh-CN: "宿主机回环 DNS 名称"
+config.session_idle:
+  en: "Session idle timeout (seconds)"
+  zh-CN: "会话空闲超时（秒）"
+config.file_share_mode:
+  en: "Host file sharing"
+  zh-CN: "宿主机文件共享"
+config.port_relay:
+  en: "Port relay"
+  zh-CN: "端口中继"
+settings.hide_wslc:
+  en: "Hide WSLC navigation"
+  zh-CN: "隐藏 WSLC 导航"
+settings.terminal_profile:
+  en: "Default terminal"
+  zh-CN: "默认终端"
+settings.terminal_integrated:
+  en: "Integrated terminal"
+  zh-CN: "软件集成终端"
+settings.terminal_wt_reuse:
+  en: "Windows Terminal (reuse window)"
+  zh-CN: "Windows Terminal（复用窗口）"
+settings.terminal_wt_new:
+  en: "Windows Terminal (new window)"
+  zh-CN: "Windows Terminal（新窗口）"
+settings.terminal_conhost:
+  en: "Windows Console (conhost)"
+  zh-CN: "传统控制台（conhost）"
+settings.image_registry:
+  en: "Default image registry mirror"
+  zh-CN: "默认镜像下载源"
+settings.image_registry_placeholder:
+  en: "e.g. docker.1ms.run (blank for official)"
+  zh-CN: "例如 docker.1ms.run（留空使用官方源）"
+settings.image_registry_hint:
+  en: "Automatically prepended to short image names without an explicit registry host."
+  zh-CN: "自动为未指定域名的短镜像名补全此镜像源前缀，已指定域名的镜像不受影响。"
+settings.image_registry_reset:
+  en: "Reset"
+  zh-CN: "恢复默认"
+settings.language:
+  en: "Language"
+  zh-CN: "语言"
+settings.language_placeholder:
+  en: "Select language"
+  zh-CN: "选择语言"
+settings.follow_system:
+  en: "Follow System"
+  zh-CN: "跟随系统"
+settings.appearance:
+  en: "Appearance"
+  zh-CN: "外观"
+settings.light:
+  en: "Light"
+  zh-CN: "浅色"
+settings.dark:
+  en: "Dark"
+  zh-CN: "深色"

@@ -1,0 +1,155 @@
+_version: 2
+desktop.workload_summary:
+  en: "%{succeeded} started, %{failed} failed, %{skipped} skipped"
+  zh-CN: "已启动 %{succeeded} 项，失败 %{failed} 项，跳过 %{skipped} 项"
+desktop.tray_refresh:
+  en: "Refresh status"
+  zh-CN: "刷新状态"
+desktop.tray_shutdown:
+  en: "Shut down WSL"
+  zh-CN: "关闭 WSL"
+desktop.tray_wslc:
+  en: "WSLC"
+  zh-CN: "WSLC"
+desktop.close_title:
+  en: "Close WSLDesktop?"
+  zh-CN: "关闭 WSLDesktop？"
+desktop.close_description:
+  en: "Choose whether to keep WSLDesktop available in the system tray or exit completely."
+  zh-CN: "选择让 WSLDesktop 在系统托盘静默待命，或彻底退出桌面客户端。"
+desktop.hide:
+  en: "Hide to tray"
+  zh-CN: "隐藏到托盘"
+desktop.hide_description:
+  en: "Closes the main window while staying ready in the tray without interrupting active workloads."
+  zh-CN: "关闭主窗口并在系统托盘驻留，随时一键唤起，不会中断正在运行的工作负载。"
+desktop.quit:
+  en: "Quit"
+  zh-CN: "彻底退出"
+desktop.quit_description:
+  en: "Exits the desktop client and removes the tray icon. Active tasks or keepalive handles may prompt before exit."
+  zh-CN: "彻底结束桌面客户端并移除托盘图标；若有活跃任务或保活句柄将在退出前提示确认。"
+desktop.recommended:
+  en: "Recommended"
+  zh-CN: "推荐"
+desktop.remember:
+  en: "Remember this choice"
+  zh-CN: "记住此选择"
+desktop.remember_hint:
+  en: "You can change this behavior anytime in Settings → General."
+  zh-CN: "可随时在「设置 → 通用」中重新调整关闭窗口行为。"
+desktop.active_tasks_count:
+  en: "%{count} active"
+  zh-CN: "%{count} 个活跃任务"
+desktop.keepalive_distros_label:
+  en: "Affected distros"
+  zh-CN: "受保活影响的发行版"
+desktop.blocked_hide_hint:
+  en: "You can hide the window to the tray while the non-interruptible task finishes in the background."
+  zh-CN: "你可以先隐藏窗口到系统托盘，让不可中断任务在后台安全完成。"
+desktop.tasks_title:
+  en: "Cancel active tasks and quit?"
+  zh-CN: "取消进行中的任务并退出？"
+desktop.tasks_body:
+  en: "WSLDesktop will wait for cancellation and cleanup before quitting."
+  zh-CN: "WSLDesktop 将等待任务取消及清理完成后退出。"
+desktop.cancel_exit:
+  en: "Cancel tasks and quit"
+  zh-CN: "取消任务并退出"
+desktop.keepalive_title:
+  en: "Release Distro keepalive and quit?"
+  zh-CN: "释放发行版保活并退出？"
+desktop.keepalive_body:
+  en: "Keepalive will be released for %{distros}. Distros with no other activity may stop."
+  zh-CN: "将释放 %{distros} 的保活句柄。没有其他活动的发行版可能停止。"
+desktop.suppress_keepalive:
+  en: "Do not remind me about releasing keepalive"
+  zh-CN: "不再提醒释放保活"
+desktop.other_instance:
+  en: "WSLDesktop is already running at %{executable}. This window uses %{data_dir} for its data."
+  zh-CN: "WSLDesktop 已在 %{executable} 运行。此窗口使用的数据目录为 %{data_dir}。"
+desktop.shutdown_body:
+  en: "All running WSL Distros will stop. Running at the last refresh: %{distros}. Keepalive will be released before shutdown."
+  zh-CN: "所有运行中的 WSL 发行版都将停止。上次刷新时正在运行：%{distros}。关闭前将释放保活句柄。"
+desktop.window_startup:
+  en: "Window and startup"
+  zh-CN: "窗口与自启"
+desktop.close_action:
+  en: "When closing the main window"
+  zh-CN: "关闭主窗口时"
+desktop.close_ask:
+  en: "Ask each time"
+  zh-CN: "每次询问"
+desktop.app_autostart:
+  en: "Start WSLDesktop at sign-in"
+  zh-CN: "登录时启动 WSLDesktop"
+desktop.startup_pending:
+  en: "Updating startup status"
+  zh-CN: "正在更新自启状态"
+desktop.startup_off:
+  en: "App Auto-start is off"
+  zh-CN: "客户端自启已关闭"
+desktop.startup_on:
+  en: "App Auto-start is on"
+  zh-CN: "客户端自启已开启"
+desktop.startup_disabled:
+  en: "App Auto-start is disabled by Windows"
+  zh-CN: "客户端自启已被 Windows 禁用"
+desktop.startup_unknown:
+  en: "Startup status is unavailable"
+  zh-CN: "无法读取自启状态"
+desktop.windows_startup:
+  en: "Windows startup settings"
+  zh-CN: "Windows 启动应用设置"
+desktop.start_minimized:
+  en: "Show only the tray at sign-in"
+  zh-CN: "登录自启时仅显示托盘"
+desktop.remind_keepalive:
+  en: "Remind me before releasing Distro keepalive on exit"
+  zh-CN: "退出前提醒释放发行版保活"
+desktop.command_too_long:
+  en: "Windows startup commands are limited to 260 characters. Move WSLDesktop to a shorter path to enable App Auto-start."
+  zh-CN: "Windows 自启命令最多支持 260 个字符。请将 WSLDesktop 放到更短的路径后开启客户端自启。"
+
+desktop.workloads:
+  en: "Auto-start workloads"
+  zh-CN: "开机自启工作负载"
+desktop.workloads_help:
+  en: "Selected workloads start once when WSLDesktop launches at sign-in. Changes apply at the next sign-in."
+  zh-CN: "WSLDesktop 随登录启动时会拉起所选工作负载一次。修改在下次登录时生效。"
+desktop.refresh_distros:
+  en: "Refresh WSL distros"
+  zh-CN: "刷新 WSL 发行版"
+desktop.no_workload_distros:
+  en: "Refresh to choose WSL distros."
+  zh-CN: "刷新后可选择 WSL 发行版。"
+desktop.workload_delay:
+  en: "Delay (seconds)"
+  zh-CN: "延迟（秒）"
+desktop.delay_invalid:
+  en: "Enter a non-negative whole number of seconds."
+  zh-CN: "请输入非负整数秒数。"
+desktop.workload_session:
+  en: "Start the default WSLC session at sign-in"
+  zh-CN: "登录时启动默认 WSLC 会话"
+desktop.workload_containers:
+  en: "Start specific containers in your default WSLC session. Enter a container ID or name."
+  zh-CN: "启动默认 WSLC 会话内的指定容器。请输入容器 ID 或名称。"
+desktop.container_id:
+  en: "Container ID or name"
+  zh-CN: "容器 ID 或名称"
+desktop.add_container:
+  en: "Add container"
+  zh-CN: "添加容器"
+desktop.container_required:
+  en: "Enter a container ID or name."
+  zh-CN: "请输入容器 ID 或名称。"
+desktop.link_app_title:
+  en: "Start WSLDesktop at sign-in?"
+  zh-CN: "登录时启动 WSLDesktop？"
+desktop.link_app_body:
+  en: "Workload Auto-start needs WSLDesktop to launch at sign-in. Enable App Auto-start to use this selection."
+  zh-CN: "工作负载随系统自启需要 WSLDesktop 随登录启动。开启客户端自启后将保存此选择。"
+desktop.link_app_enable:
+  en: "Enable"
+  zh-CN: "开启"

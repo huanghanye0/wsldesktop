@@ -1,0 +1,43 @@
+# Rust / Cargo build outputs
+/target/
+/debug/
+**/*.rs.bk
+*.pdb
+**/mutants.out*/
+rustc-ice-*.txt
+
+# Packaging & release artifacts (Inno Setup / portable builds)
+/dist/
+/installer/Output/
+
+# Local environment & runtime files
+.env
+.env.local
+.env.*.local
+/*.log
+/logs/
+/portable.flag
+
+# AI / agent tooling (project skills are pinned in skills-lock.json)
+.agents/skills/
+.claude/
+
+# Editors & IDEs
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.swp
+*.swo
+*~
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python bytecode (scripts/)
+__pycache__/
+*.py[cod]

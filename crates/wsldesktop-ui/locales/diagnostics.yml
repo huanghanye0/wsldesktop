@@ -1,0 +1,130 @@
+_version: 2
+diagnostics.task_failed:
+  en: Task failed
+  zh-CN: 任务失败
+diagnostics.preferences:
+  en: "Diagnostics and logs"
+  zh-CN: "诊断与日志"
+diagnostics.debug_logging:
+  en: "Debug logging (this session)"
+  zh-CN: "调试日志（仅本次运行）"
+diagnostics.background_probes:
+  en: "Include background probes"
+  zh-CN: "包含后台探测"
+diagnostics.export_title:
+  en: "Export diagnostics"
+  zh-CN: "导出诊断包"
+diagnostics.export:
+  en: "Export"
+  zh-CN: "导出"
+diagnostics.export_contents:
+  en: "Includes system versions, WSL and WSLC host information, host configuration, recent tasks and commands, unfinished migrations, active locks, and up to two app logs and three crash logs. Credentials are always redacted. Workloads stay asleep. Uncompressed size is limited to 25 MiB; older log heads may be removed."
+  zh-CN: "包含系统版本、WSL 与 WSLC 宿主机信息、宿主机配置、近期任务与命令、未完成的迁移、活跃锁，以及最多两份应用日志和三份崩溃日志。凭据始终脱敏，不唤醒工作负载。压缩前上限为 25 MiB，超限时截断旧日志头部。"
+diagnostics.anonymize:
+  en: "Anonymize this computer’s username, name, and SID"
+  zh-CN: "匿名化本机用户名、计算机名与 SID"
+diagnostics.exported:
+  en: "Diagnostics exported"
+  zh-CN: "诊断包已导出"
+diagnostics.command:
+  en: "Command"
+  zh-CN: "命令"
+diagnostics.command_id:
+  en: "Command ID"
+  zh-CN: "命令 ID"
+diagnostics.origin:
+  en: "Origin"
+  zh-CN: "来源"
+diagnostics.user_operation:
+  en: "User operation"
+  zh-CN: "用户操作"
+diagnostics.background_probe:
+  en: "Background probe"
+  zh-CN: "后台探测"
+diagnostics.duration:
+  en: "Duration"
+  zh-CN: "耗时"
+diagnostics.exit_code:
+  en: "Exit code"
+  zh-CN: "退出码"
+diagnostics.stdin:
+  en: "Standard input"
+  zh-CN: "标准输入"
+diagnostics.stdout:
+  en: "Standard output"
+  zh-CN: "标准输出"
+diagnostics.stderr:
+  en: "Standard error"
+  zh-CN: "标准错误"
+diagnostics.environment:
+  en: "Safe environment"
+  zh-CN: "安全环境变量"
+diagnostics.completed:
+  en: "Completed"
+  zh-CN: "已完成"
+diagnostics.failed:
+  en: "Failed"
+  zh-CN: "失败"
+diagnostics.running:
+  en: "Running"
+  zh-CN: "运行中"
+diagnostics.search:
+  en: "Search commands"
+  zh-CN: "搜索命令"
+diagnostics.failed_only:
+  en: "Failed only"
+  zh-CN: "仅显示失败"
+diagnostics.copy_record:
+  en: "Copy anonymized record"
+  zh-CN: "复制匿名记录"
+diagnostics.select_command:
+  en: "Select a command to inspect its details"
+  zh-CN: "选择命令以查看详情"
+diagnostics.empty:
+  en: "No matching commands"
+  zh-CN: "没有匹配的命令"
+diagnostics.count:
+  en: "Records: %{count}"
+  zh-CN: "记录：%{count}"
+diagnostics.command_missing:
+  en: "Command %{id} is no longer in this session’s 500-record log."
+  zh-CN: "命令 %{id} 已不在本次运行保留的 500 条记录中。"
+diagnostics.error_details:
+  en: "Error details"
+  zh-CN: "错误详情"
+diagnostics.view_details:
+  en: "View details"
+  zh-CN: "查看详情"
+diagnostics.view_task:
+  en: "View task"
+  zh-CN: "查看任务"
+diagnostics.copy_error:
+  en: "Copy anonymized diagnostics"
+  zh-CN: "复制匿名诊断信息"
+diagnostics.show_command:
+  en: "Locate command in log"
+  zh-CN: "在命令日志中定位"
+diagnostics.no_command:
+  en: "No command was recorded for this error."
+  zh-CN: "此错误没有关联的命令记录。"
+diagnostics.command_not_retained:
+  en: "The command is not retained in this session’s log. You can still copy the diagnostic snapshot."
+  zh-CN: "本次运行的命令日志未保留此命令，仍可复制诊断快照。"
+diagnostics.storage_settings:
+  en: "Open storage settings"
+  zh-CN: "打开存储设置"
+diagnostics.manage_disks:
+  en: "Manage WSL disks"
+  zh-CN: "管理 WSL 磁盘"
+diagnostics.enable_wsl:
+  en: "Enable WSL"
+  zh-CN: "启用 WSL"
+diagnostics.update_wsl:
+  en: "Update WSL"
+  zh-CN: "更新 WSL"
+diagnostics.install_wslc:
+  en: "WSLC releases"
+  zh-CN: "WSLC 发布下载"
+diagnostics.hide_wslc:
+  en: "Hide WSLC navigation"
+  zh-CN: "隐藏 WSLC 导航"

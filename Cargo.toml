@@ -1,0 +1,22 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/wsldesktop-core",
+    "crates/wsldesktop-adapters",
+    "crates/wsldesktop-ui",
+    "crates/wsldesktop-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+wsldesktop-core = { path = "crates/wsldesktop-core" }
+wsldesktop-adapters = { path = "crates/wsldesktop-adapters" }
+wsldesktop-ui = { path = "crates/wsldesktop-ui" }
+gpui-kit = { version = "0.12.0", default-features = false, features = ["gpui-fast", "component", "assets"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

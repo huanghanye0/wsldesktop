@@ -1,0 +1,91 @@
+_version: 2
+overview.install_import:
+  en: "Install / import"
+  zh-CN: "安装 / 导入"
+overview.open_terminal:
+  en: "Open default terminal"
+  zh-CN: "打开默认终端"
+overview.memory:
+  en: "Memory"
+  zh-CN: "内存"
+overview.storage:
+  en: "Disk storage"
+  zh-CN: "磁盘占用"
+overview.active_sessions.one:
+  en: "%{count} active session"
+  zh-CN: "%{count} 个活跃会话"
+overview.active_sessions.other:
+  en: "%{count} active sessions"
+  zh-CN: "%{count} 个活跃会话"
+overview.autostart_failed:
+  en: "Some workloads could not start. Review their tasks and retry."
+  zh-CN: "部分工作负载未能自启，请查看任务并重试。"
+overview.low_space:
+  en: "%{root} has only %{free} free. Free space before importing or growing disks."
+  zh-CN: "%{root} 仅剩 %{free} 可用空间，请先释放空间再导入或扩展磁盘。"
+overview.orphaned.one:
+  en: "%{count} orphaned Distro needs attention."
+  zh-CN: "%{count} 个孤儿发行版需要检查。"
+overview.orphaned.other:
+  en: "%{count} orphaned Distros need attention."
+  zh-CN: "%{count} 个孤儿发行版需要检查。"
+overview.review:
+  en: "Review"
+  zh-CN: "查看"
+overview.more_warnings.one:
+  en: "%{count} more notification"
+  zh-CN: "其他 %{count} 条提醒"
+overview.more_warnings.other:
+  en: "%{count} more notifications"
+  zh-CN: "其他 %{count} 条提醒"
+overview.notifications:
+  en: "Notifications"
+  zh-CN: "提醒"
+overview.wsl_actions:
+  en: "WSL actions"
+  zh-CN: "WSL 操作"
+overview.recent_tasks:
+  en: "Recent tasks"
+  zh-CN: "近期任务"
+overview.active_containers:
+  en: "Active containers"
+  zh-CN: "活跃容器"
+overview.view_all:
+  en: "View all"
+  zh-CN: "查看全部"
+overview.no_distros:
+  en: "No Distros yet. Install or import one to get started."
+  zh-CN: "暂无发行版，可先安装或导入。"
+overview.no_tasks:
+  en: "No recent tasks"
+  zh-CN: "暂无近期任务"
+overview.standby:
+  en: "No active containers. Refresh to sync external changes."
+  zh-CN: "暂无活跃容器，可刷新以同步外部变更。"
+overview.disk_free:
+  en: "%{root} — %{free} free of %{total}"
+  zh-CN: "%{root} — 可用 %{free}，总计 %{total}"
+overview.wslc_promo:
+  en: "WSLC containers are available with WSL 3.0.1 or later. You can keep using Distros."
+  zh-CN: "WSL 3.0.1 及以上支持 WSLC 容器，也可继续使用发行版。"
+overview.startup_disabled:
+  en: "Windows has disabled WSLDesktop at sign-in. Enable it in Task Manager → Startup apps."
+  zh-CN: "Windows 已禁用 WSLDesktop 登录自启，可在任务管理器 → 启动应用中启用。"
+overview.unread_crashes.one:
+  en: "%{count} unread crash log is available. Open the logs folder to review it; dismissing marks it as read."
+  zh-CN: "有 %{count} 份未读崩溃日志，可打开日志目录查看；关闭此提醒会将它标为已读。"
+overview.unread_crashes.other:
+  en: "%{count} unread crash logs are available. Open the logs folder to review them; dismissing marks them as read."
+  zh-CN: "有 %{count} 份未读崩溃日志，可打开日志目录查看；关闭此提醒会将它们标为已读。"
+overview.open_logs:
+  en: "Open logs folder"
+  zh-CN: "打开日志目录"
+overview.inaccessible_sessions:
+  en: "Only sessions owned by another user or an administrator are active. Your WSLC Session remains in standby."
+  zh-CN: "当前仅有其他用户或管理员的会话活跃，你的 WSLC 会话仍处于待机。"
+overview.open_distros:
+  en: "Open Distros"
+  zh-CN: "打开发行版"
+overview.partial_telemetry:
+  en: "Some disk readings are unavailable. The other readings are still current."
+  zh-CN: "部分磁盘读数不可用，其余数据仍为当前读数。"

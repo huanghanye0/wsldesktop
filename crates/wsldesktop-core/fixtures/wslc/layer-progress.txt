@@ -1,0 +1,12 @@
+Using default tag: latest
+latest: Pulling from library/redis
+3e1a7c8d9e0f: Pulling fs layer
+3e1a7c8d9e0f: Downloading
+3e1a7c8d9e0f: Downloading
+3e1a7c8d9e0f: Verifying Checksum
+3e1a7c8d9e0f: Download complete
+3e1a7c8d9e0f: Extracting
+3e1a7c8d9e0f: Pull complete
+3e1a7c8d9e0f: Pull complete
+812345678abc: Already exists
+Status: Downloaded newer image for redis:latest

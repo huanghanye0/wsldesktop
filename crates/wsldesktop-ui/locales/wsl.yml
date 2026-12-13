@@ -1,0 +1,412 @@
+_version: 2
+wsl.back_to_list:
+  en: "All distros"
+  zh-CN: "全部发行版"
+wsl.back_to_list_tooltip:
+  en: "All distros (Alt+Left)"
+  zh-CN: "全部发行版（Alt+Left）"
+wsl.search_placeholder:
+  en: "Search distros…"
+  zh-CN: "搜索发行版…"
+wsl.filter_empty:
+  en: "No distros match the current filter."
+  zh-CN: "没有符合筛选条件的发行版。"
+wsl.clear_filters:
+  en: "Clear filters"
+  zh-CN: "清空筛选"
+wsl.copy_path_tooltip:
+  en: "Click to copy path"
+  zh-CN: "点击复制路径"
+wsl.details:
+  en: "Details"
+  zh-CN: "详情"
+wsl.configuration:
+  en: "Configuration"
+  zh-CN: "配置"
+wsl.orphaned_config:
+  en: "The distro's disk or install folder is missing. Configuration is unavailable."
+  zh-CN: "此发行版的磁盘或安装目录缺失，无法读取配置。"
+wsl_install.advanced:
+  en: "Advanced options"
+  zh-CN: "高级选项"
+wsl_install.advanced_description:
+  en: "WSL version, virtual disk cap, and VHDX registration mode."
+  zh-CN: "WSL 版本、虚拟磁盘上限与 VHDX 注册方式。"
+wsl_install.advanced_customized:
+  en: "%{count} customized"
+  zh-CN: "已修改 %{count} 项"
+wsl_install.advanced_confirmation_needed:
+  en: "Confirmation required"
+  zh-CN: "需要确认风险"
+wsl_install.vhd_size:
+  en: "Virtual disk size (GiB)"
+  zh-CN: "虚拟磁盘上限（GiB）"
+wsl_install.vhd_size_placeholder:
+  en: "Use the global default"
+  zh-CN: "沿用全局默认值"
+wsl_install.in_place:
+  en: "Register the original VHDX in place"
+  zh-CN: "原地注册此 VHDX"
+wsl_install.in_place_risk:
+  en: "I understand unregistering this distro will permanently delete the original disk file."
+  zh-CN: "我理解注销此发行版会永久删除原始磁盘文件。"
+wsl_install.space_warning:
+  en: "Available disk space is below the recommended amount. Installation can continue, but may run out of space."
+  zh-CN: "可用磁盘空间低于建议值。可以继续安装，但可能因空间不足而失败。"
+wsl_install.waiting:
+  en: "Waiting for the installation task"
+  zh-CN: "正在等待安装任务"
+wsl_install.running_task:
+  en: "Installation continues in Tasks if you close this dialog."
+  zh-CN: "关闭此对话框后，安装仍在任务中心继续。"
+wsl_install.failed_cleanup:
+  en: "Review the log and refresh the distro list. Only for a confirmed Installing entry created by this installation, run wsl --unregister with its verified name. This permanently deletes its data. Keep uncertain entries and migration backups."
+  zh-CN: "请查看日志并刷新发行版列表。仅当确认 Installing 注册项由本次安装创建时，才使用核实后的名称运行 wsl --unregister；此命令会永久删除其数据。无法确认时请保留注册项和迁移备份。"
+wsl_install.no_log:
+  en: "No command output was recorded."
+  zh-CN: "未记录命令输出。"
+wsl_install.open_terminal:
+  en: "Open terminal"
+  zh-CN: "打开终端"
+wsl_install.close:
+  en: "Close"
+  zh-CN: "关闭"
+wsl_install.legacy_flow:
+  en: "This package first installs in its standard location, then moves to your chosen folder and name. Setup uses root; you can configure a Linux user afterward. Migration cannot be cancelled."
+  zh-CN: "此安装包会先安装到原生位置，再迁入指定目录并改名。初始化使用 root，之后可配置 Linux 用户。迁入阶段不可取消。"
+wsl_install.catalog_label:
+  en: "Online distro"
+  zh-CN: "在线发行版"
+wsl_install.source_file:
+  en: "Package or backup"
+  zh-CN: "安装包或备份"
+wsl_install.import_non_interruptible:
+  en: "Import cannot be cancelled. Keep the app open until it finishes."
+  zh-CN: "导入过程不可取消，请保持应用运行直至完成。"
+wsl_install.package_oobe:
+  en: "Open the new distro's terminal after installation to finish setup."
+  zh-CN: "安装后打开新发行版的终端，完成初始化。"
+wsl_install.title:
+  en: "Install or import a distro"
+  zh-CN: "安装或导入发行版"
+wsl_install.online_entry:
+  en: "Install"
+  zh-CN: "安装"
+wsl_install.local_entry:
+  en: "Import"
+  zh-CN: "导入"
+wsl_install.online_source:
+  en: "Online"
+  zh-CN: "在线安装"
+wsl_install.local_source:
+  en: "Local file"
+  zh-CN: "本地文件"
+wsl_install.local_source_title:
+  en: "Choose a package or backup"
+  zh-CN: "选择安装包或备份"
+wsl_install.pick_source:
+  en: "Browse"
+  zh-CN: "浏览"
+wsl_install.catalog_placeholder:
+  en: "Choose a distro"
+  zh-CN: "选择发行版"
+wsl_install.loading_catalog:
+  en: "Loading online distros"
+  zh-CN: "正在读取在线发行版"
+wsl_install.name:
+  en: "Distro name"
+  zh-CN: "发行版名称"
+wsl_install.name_placeholder:
+  en: "Up to 64 ASCII letters, digits, ., _ or -"
+  zh-CN: "最多 64 个英文字母、数字或 ._-"
+wsl_install.location:
+  en: "Install folder"
+  zh-CN: "安装目录"
+wsl_install.location_placeholder:
+  en: "Choose an empty folder"
+  zh-CN: "选择空目录"
+wsl_install.version:
+  en: "WSL version"
+  zh-CN: "WSL 版本"
+wsl_install.non_interruptible:
+  en: "Downloads can be cancelled in Tasks. Once installation starts, wait for it to finish."
+  zh-CN: "下载可在任务中心取消。开始安装后需等待完成。"
+wsl_install.import_user:
+  en: "Imported backups use root unless their wsl.conf sets a default user."
+  zh-CN: "导入的备份默认以 root 登录，除非 wsl.conf 已指定默认用户。"
+wsl_install.save_before_install:
+  en: "Save the changed default location before installing."
+  zh-CN: "先保存修改后的默认位置，再开始安装。"
+wsl_install.import:
+  en: "Import"
+  zh-CN: "导入"
+wsl_install.install:
+  en: "Install"
+  zh-CN: "安装"
+wsl_install.outcome:
+  en: "Installed %{name} at %{path}"
+  zh-CN: "已将 %{name} 安装至 %{path}"
+wsl_install.root:
+  en: "Default install location"
+  zh-CN: "默认安装位置"
+wsl_install.root_placeholder:
+  en: "Choose a host directory"
+  zh-CN: "选择宿主机目录"
+wsl_install.save_root:
+  en: "Save"
+  zh-CN: "保存"
+wsl_install.root_guidance:
+  en: "New distros get their own subfolder. A data drive leaves more room on the system drive."
+  zh-CN: "每个发行版使用独立子目录。建议选择数据盘，为系统盘保留空间。"
+wsl_install.sync_config:
+  en: "Also update .wslconfig distributionInstallPath"
+  zh-CN: "同时更新 .wslconfig 的 distributionInstallPath"
+wsl_install.reload_config:
+  en: "Reload .wslconfig"
+  zh-CN: "重新读取 .wslconfig"
+wsl_install.saving_config:
+  en: "Wait for the install location to finish saving, then close the window."
+  zh-CN: "安装位置正在保存，完成后可关闭窗口。"
+wsl.empty:
+  en: "No distros to display"
+  zh-CN: "暂无发行版"
+wsl.not_detected:
+  en: "WSL discovery is not available yet."
+  zh-CN: "WSL 发现功能尚未就绪。"
+wsl.loading:
+  en: "Checking WSL"
+  zh-CN: "正在检测 WSL"
+wsl.loading_body:
+  en: "Reading registered distros without starting them."
+  zh-CN: "正在读取注册信息，不会启动发行版。"
+wsl.missing:
+  en: "WSL is not installed"
+  zh-CN: "尚未安装 WSL"
+wsl.missing_body:
+  en: "Enable Windows Subsystem for Linux and Virtual Machine Platform. Windows may require a restart."
+  zh-CN: "请启用适用于 Linux 的 Windows 子系统和虚拟机平台，完成后可能需要重启 Windows。"
+wsl.empty_body:
+  en: "Install a distro with wsl --install, or import a backup."
+  zh-CN: "使用 wsl --install 安装发行版，或导入备份。"
+wsl.service:
+  en: "WSL service is unavailable"
+  zh-CN: "WSL 服务不可用"
+wsl.service_body:
+  en: "Check Windows virtualization settings and WslService, then refresh. You can also update WSL."
+  zh-CN: "请检查 Windows 虚拟化设置和 WslService，随后刷新；也可尝试更新 WSL。"
+wsl.enable:
+  en: "Enable WSL features"
+  zh-CN: "启用 WSL 功能"
+wsl.shutdown:
+  en: "Shut down WSL"
+  zh-CN: "关闭所有 WSL"
+wsl.update:
+  en: "Update WSL"
+  zh-CN: "更新 WSL"
+wsl.terminal:
+  en: "Open terminal"
+  zh-CN: "打开终端"
+wsl.start:
+  en: "Start"
+  zh-CN: "启动"
+wsl.stop:
+  en: "Stop"
+  zh-CN: "停止"
+wsl.restart:
+  en: "Restart"
+  zh-CN: "重启"
+wsl.default:
+  en: "Set as default"
+  zh-CN: "设为默认发行版"
+wsl.host_folder:
+  en: "Open install folder"
+  zh-CN: "打开安装目录"
+wsl.guest_folder:
+  en: "Open Linux files"
+  zh-CN: "打开 Linux 文件"
+wsl.export:
+  en: "Export"
+  zh-CN: "导出"
+wsl.clone:
+  en: "Clone"
+  zh-CN: "克隆"
+wsl.compact:
+  en: "Compact disk"
+  zh-CN: "压缩磁盘"
+wsl.unregister:
+  en: "Unregister and delete"
+  zh-CN: "注销并删除"
+wsl.actions:
+  en: "Distro actions"
+  zh-CN: "发行版操作"
+wsl.autostart:
+  en: "Auto-start"
+  zh-CN: "自动启动"
+wsl.managed:
+  en: "Managed distros · Maintained by another application"
+  zh-CN: "托管发行版 · 由其他应用维护"
+wsl.orphaned:
+  en: "Orphaned distros · Registration without a usable disk"
+  zh-CN: "孤立发行版 · 注册信息缺少可用磁盘"
+wsl.running:
+  en: "Running"
+  zh-CN: "运行中"
+wsl.stopped:
+  en: "Stopped"
+  zh-CN: "已停止"
+wsl.installing:
+  en: "Installing"
+  zh-CN: "安装中"
+wsl.uninstalling:
+  en: "Uninstalling"
+  zh-CN: "卸载中"
+wsl.converting:
+  en: "Converting"
+  zh-CN: "转换中"
+wsl.exporting:
+  en: "Exporting"
+  zh-CN: "导出中"
+wsl.compacting:
+  en: "Compacting"
+  zh-CN: "压缩中"
+wsl.interruption:
+  en: "Running distros will be stopped: %{names}. Save your work before continuing."
+  zh-CN: "将停止运行中的发行版：%{names}。请先保存工作。"
+wsl.shutdown_body:
+  en: "This stops all WSL distros. WSLC sessions and containers are unaffected."
+  zh-CN: "此操作将停止所有 WSL 发行版，不影响 WSLC 会话和容器。"
+wsl.wakeup:
+  en: "Opening Linux files will start this stopped distro."
+  zh-CN: "打开 Linux 文件将唤醒这个已停止的发行版。"
+wsl.unregister_body:
+  en: "Permanently delete \"%{name}\" and its data. Type the full distro name to continue."
+  zh-CN: "永久删除“%{name}”及其数据。请输入完整发行版名称以继续。"
+wsl.type_name:
+  en: "Full distro name"
+  zh-CN: "完整发行版名称"
+wsl.clone_name:
+  en: "New distro name"
+  zh-CN: "新发行版名称"
+wsl.clone_path:
+  en: "Empty destination folder"
+  zh-CN: "空的目标目录"
+wsl.browse:
+  en: "Browse"
+  zh-CN: "浏览"
+wsl.clone_body:
+  en: "The copy keeps the Linux user and interoperability settings. It will not become the default distro or auto-start. Export can be cancelled; import cannot."
+  zh-CN: "副本保留 Linux 用户和互操作设置，不继承默认发行版或自动启动设置。导出阶段可取消，导入阶段不可取消。"
+wsl.export_body:
+  en: "Choose a backup format, then select where to save it. Export can be cancelled in Tasks."
+  zh-CN: "请选择备份格式，随后选择保存位置。可在任务中心取消导出。"
+wsl.compact_body:
+  en: "Disk compaction cannot be interrupted. Physical disk usage will be measured before and after completion."
+  zh-CN: "磁盘压缩无法中断。完成后将显示压缩前后的物理占用。"
+wsl.sparse_body:
+  en: "Sparse already reclaims free space automatically. Force compaction will temporarily turn Sparse off and restore it afterward. A restoration failure will remain visible."
+  zh-CN: "Sparse 已自动回收空闲空间。强制整理将暂时关闭 Sparse，完成后恢复；若恢复失败，将持续显示告警。"
+wsl.legacy_body:
+  en: "Optimize-VHD requires administrator approval and shuts down all WSL distros."
+  zh-CN: "Optimize-VHD 需要管理员授权，并将关闭所有 WSL 发行版。"
+wsl.upgrade_body:
+  en: "Upgrade WSL to 3.0 or later for native disk compaction. This Windows edition or installation does not provide Optimize-VHD."
+  zh-CN: "请升级到 WSL 3.0 或更高版本以使用原生磁盘压缩。当前 Windows 版本或安装环境未提供 Optimize-VHD。"
+wsl.uac_body:
+  en: "Windows will ask for administrator approval. Enabling features may require a restart."
+  zh-CN: "Windows 将请求管理员授权。启用功能后可能需要重启。"
+wsl.checking:
+  en: "Checking"
+  zh-CN: "正在检查"
+wsl.choose_save_location:
+  en: "Choose save location"
+  zh-CN: "选择保存位置"
+wsl.unregister_commit:
+  en: "Unregister"
+  zh-CN: "永久注销"
+wsl.shutdown_commit:
+  en: "Shut down all"
+  zh-CN: "关闭全部"
+wsl.install_folder_label:
+  en: "Install folder"
+  zh-CN: "安装目录"
+wsl.physical_usage:
+  en: "Physical usage: %{value}"
+  zh-CN: "物理占用：%{value}"
+migration.title:
+  en: "Move %{name}"
+  zh-CN: "迁移 %{name}"
+migration.action:
+  en: "Move"
+  zh-CN: "迁移"
+migration.target:
+  en: "Destination"
+  zh-CN: "目标目录"
+migration.staging:
+  en: "Staging location (optional)"
+  zh-CN: "暂存位置（可选）"
+migration.staging_hint:
+  en: "Use another drive to reserve 1.1× on each drive. Leave blank to reserve 2.2× on the destination drive."
+  zh-CN: "选择另一块盘时，两盘各预留 1.1 倍空间；留空时，在目标盘预留 2.2 倍空间。"
+migration.native:
+  en: "This WSL 2 Distro uses the native move operation."
+  zh-CN: "此 WSL 2 发行版使用原生迁移。"
+migration.fallback:
+  en: "A verified backup will be kept until the imported Distro passes its startup check."
+  zh-CN: "暂存备份会保留到导入后的发行版通过启动校验。"
+migration.warning:
+  en: "The Distro will be stopped. Migration cannot be cancelled once it starts."
+  zh-CN: "发行版将先停止运行。迁移开始后无法取消。"
+migration.move:
+  en: "Move"
+  zh-CN: "迁移"
+migration.resume:
+  en: "Resume"
+  zh-CN: "继续迁移"
+migration.rollback:
+  en: "Roll back"
+  zh-CN: "安全回滚"
+migration.rollback_title:
+  en: "Roll back %{name}"
+  zh-CN: "回滚 %{name}"
+migration.rollback_body:
+  en: "Restore the Distro to %{path}. It will be stopped, and backups will be kept until startup verification passes. An existing destination must be empty."
+  zh-CN: "将发行版恢复至 %{path}。发行版会先停止运行，备份将保留到通过启动校验。已有的目标目录必须为空。"
+migration.rollback_commit:
+  en: "Roll back"
+  zh-CN: "回滚"
+migration.open_backup:
+  en: "Open backup folder"
+  zh-CN: "打开备份目录"
+migration.recovery_title:
+  en: "Distro migration needs recovery"
+  zh-CN: "发行版迁移需要恢复"
+migration.recovery_body:
+  en: "%{name}: an unfinished migration was found. Resume it or roll back safely."
+  zh-CN: "%{name}：发现未完成的迁移，可继续迁移或安全回滚。"
+migration.scan_failed:
+  en: "Migration records could not be read. Open the migration folder before starting another migration."
+  zh-CN: "无法读取迁移记录。开始新的迁移前，请先打开迁移记录目录检查。"
+migration.scan_corrupt:
+  en: "A migration record is damaged. Its original file has been preserved for recovery."
+  zh-CN: "迁移记录已损坏，原文件已保留，可用于恢复。"
+migration.open_records:
+  en: "Open migration folder"
+  zh-CN: "打开迁移记录目录"
+migration.finalize:
+  en: "Finish cleanup"
+  zh-CN: "完成清理"
+migration.backup_label:
+  en: "Migration backup"
+  zh-CN: "迁移备份"
+migration.finalize_body:
+  en: "%{name} was migrated. Finish verification, backup cleanup and archiving. The Distro will be stopped."
+  zh-CN: "%{name} 已完成迁移，仍需完成校验、备份清理和归档。发行版会先停止运行。"
+migration.outcome:
+  en: "%{name} moved to %{path}"
+  zh-CN: "%{name} 已迁移至 %{path}"
+migration.source_retained:
+  en: "The original directory was retained because it is protected or is not empty."
+  zh-CN: "原目录受保护或非空，已保留。"
+migration.backups_retained:
+  en: "Backups retained: %{paths}"
+  zh-CN: "已保留备份：%{paths}"

@@ -1,0 +1,610 @@
+_version: 2
+wslc_resource.search:
+  en: "Search resources"
+  zh-CN: "搜索资源"
+wslc_resource.actions:
+  en: "Resource actions"
+  zh-CN: "资源操作"
+wslc_resource.table:
+  en: "WSLC resources"
+  zh-CN: "WSLC 资源"
+wslc_resource.image:
+  en: "Image"
+  zh-CN: "镜像"
+wslc_resource.mirror:
+  en: "Image registry mirror (optional)"
+  zh-CN: "镜像下载源（可选）"
+wslc_resource.mirror_placeholder:
+  en: "e.g. docker.1ms.run (blank for official)"
+  zh-CN: "例如 docker.1ms.run（留空使用官方源）"
+wslc_resource.save_default_mirror:
+  en: "Save as default image registry mirror"
+  zh-CN: "保存为默认镜像下载源"
+wslc_resource.resolved_image:
+  en: "Resolved image: %{image}"
+  zh-CN: "实际拉取地址：%{image}"
+wslc_resource.search_images:
+  en: "Search"
+  zh-CN: "搜索"
+wslc_resource.searching_images:
+  en: "Searching images"
+  zh-CN: "正在搜索镜像"
+wslc_resource.no_search_results:
+  en: "No matching images found"
+  zh-CN: "未找到匹配的镜像"
+wslc_resource.official_image:
+  en: "Official"
+  zh-CN: "官方"
+wslc_resource.search_and_pull:
+  en: "Search online and pull \"%{query}\""
+  zh-CN: "在线搜索并拉取“%{query}”"
+wslc_run.default_mirror_hint:
+  en: "Default mirror %{registry} applies to short image names."
+  zh-CN: "未指定域名的短镜像名将自动使用默认镜像源 %{registry}。"
+wslc_resource.tag:
+  en: "Tag"
+  zh-CN: "标签"
+wslc_resource.size:
+  en: "Size"
+  zh-CN: "体积"
+wslc_resource.usage:
+  en: "Usage"
+  zh-CN: "使用状态"
+wslc_resource.name:
+  en: "Name"
+  zh-CN: "名称"
+wslc_resource.name_optional:
+  en: "Name (optional)"
+  zh-CN: "名称（可选）"
+wslc_resource.storage:
+  en: "Storage"
+  zh-CN: "存储类型"
+wslc_resource.capacity:
+  en: "Capacity limit"
+  zh-CN: "容量上限"
+wslc_resource.capacity_gib:
+  en: "Capacity limit (GiB)"
+  zh-CN: "容量上限（GiB）"
+wslc_resource.path:
+  en: "Path"
+  zh-CN: "路径"
+wslc_resource.driver:
+  en: "Driver"
+  zh-CN: "驱动"
+wslc_resource.subnet:
+  en: "Subnet"
+  zh-CN: "子网"
+wslc_resource.subnet_optional:
+  en: "Subnet (optional)"
+  zh-CN: "子网（可选）"
+wslc_resource.gateway:
+  en: "Gateway"
+  zh-CN: "网关"
+wslc_resource.gateway_optional:
+  en: "Gateway (optional)"
+  zh-CN: "网关（可选）"
+wslc_resource.containers:
+  en: "Connected containers"
+  zh-CN: "连接的容器"
+wslc_resource.registry:
+  en: "Registry"
+  zh-CN: "镜像仓库"
+wslc_resource.username:
+  en: "Username"
+  zh-CN: "用户名"
+wslc_resource.password:
+  en: "Password or PAT"
+  zh-CN: "密码或 PAT"
+wslc_resource.server:
+  en: "Server"
+  zh-CN: "服务器地址"
+wslc_resource.guest:
+  en: "Guest volume"
+  zh-CN: "会话卷"
+wslc_resource.vhd:
+  en: "VHD volume"
+  zh-CN: "VHD 卷"
+wslc_resource.allocation:
+  en: "Allocation"
+  zh-CN: "分配模式"
+wslc_resource.dynamic:
+  en: "Dynamic"
+  zh-CN: "动态分配"
+wslc_resource.fixed:
+  en: "Fixed"
+  zh-CN: "固定分配"
+wslc_resource.internal:
+  en: "Internal network"
+  zh-CN: "内部网络"
+wslc_resource.private:
+  en: "Private registry"
+  zh-CN: "私有仓库"
+wslc_resource.archive:
+  en: "Archive file"
+  zh-CN: "归档文件"
+wslc_resource.pull:
+  en: "Pull image"
+  zh-CN: "拉取镜像"
+wslc_resource.pull_entry:
+  en: "Pull"
+  zh-CN: "拉取"
+wslc_resource.push:
+  en: "Push image"
+  zh-CN: "推送镜像"
+wslc_resource.push_entry:
+  en: "Push"
+  zh-CN: "推送"
+wslc_resource.save:
+  en: "Save image"
+  zh-CN: "导出镜像"
+wslc_resource.save_entry:
+  en: "Save"
+  zh-CN: "导出"
+wslc_resource.load:
+  en: "Load images"
+  zh-CN: "导入镜像"
+wslc_resource.load_entry:
+  en: "Load"
+  zh-CN: "导入"
+wslc_resource.create_volume:
+  en: "Create volume"
+  zh-CN: "创建卷"
+wslc_resource.create_volume_entry:
+  en: "Create volume"
+  zh-CN: "创建卷"
+wslc_resource.create_network:
+  en: "Create network"
+  zh-CN: "创建网络"
+wslc_resource.create_network_entry:
+  en: "Create network"
+  zh-CN: "创建网络"
+wslc_resource.login:
+  en: "Sign in"
+  zh-CN: "登录"
+wslc_resource.login_entry:
+  en: "Sign in"
+  zh-CN: "登录"
+wslc_resource.logout:
+  en: "Sign out"
+  zh-CN: "退出登录"
+wslc_resource.inspect_entry:
+  en: "Inspect"
+  zh-CN: "检查"
+wslc_resource.inspect_title:
+  en: "Inspect “%{name}”"
+  zh-CN: "检查“%{name}”"
+wslc_resource.delete:
+  en: "Remove"
+  zh-CN: "删除"
+wslc_resource.delete_entry:
+  en: "Remove"
+  zh-CN: "删除"
+wslc_resource.delete_title:
+  en: "Remove “%{name}”?"
+  zh-CN: "删除“%{name}”？"
+wslc_resource.delete_vhd:
+  en: "Delete VHD volume"
+  zh-CN: "删除 VHD 卷"
+wslc_resource.prune:
+  en: "Prune"
+  zh-CN: "清理"
+wslc_resource.prune_entry:
+  en: "Prune"
+  zh-CN: "清理"
+wslc_resource.unused:
+  en: "Unused"
+  zh-CN: "未使用"
+wslc_resource.used_by:
+  en: "Used by %{count} containers"
+  zh-CN: "由 %{count} 个容器使用"
+wslc_resource.unknown_usage:
+  en: "Unknown"
+  zh-CN: "未知"
+wslc_resource.no_containers:
+  en: "None"
+  zh-CN: "无"
+wslc_resource.loading_details:
+  en: "Loading details"
+  zh-CN: "正在读取详情"
+wslc_resource.transfers:
+  en: "Transfers"
+  zh-CN: "镜像传输"
+wslc_resource.registry_standby:
+  en: "Registry credentials are available while the WSLC Session is in standby."
+  zh-CN: "WSLC 会话待机时仍可查看镜像仓库凭据。"
+wslc_resource.login_starts_session:
+  en: "Signing in starts the default WSLC Session to authenticate."
+  zh-CN: "登录将启动默认 WSLC 会话以完成鉴权。"
+wslc_resource.prune_images_notice:
+  en: "Remove unused images without tags. Review the images listed below."
+  zh-CN: "清理无标签且未使用的镜像。请核对下方镜像清单。"
+wslc_resource.prune_volumes_notice:
+  en: "Remove unused anonymous Guest volumes. Review the volumes listed below."
+  zh-CN: "清理未使用的匿名会话卷。请核对下方卷清单。"
+wslc_resource.delete_notice:
+  en: "This removes the selected resource and its data."
+  zh-CN: "此操作将删除选中的资源及其数据。"
+wslc_resource.delete_vhd_notice:
+  en: "Deleting %{name} permanently destroys its host .vhdx file and all data."
+  zh-CN: "删除 %{name} 将永久销毁宿主机 .vhdx 文件及其中所有数据。"
+wslc_resource.destroy_vhd_consent:
+  en: "Permanently delete the host virtual disk"
+  zh-CN: "永久删除宿主机虚拟磁盘"
+wslc_resource.network_connected_notice:
+  en: "This network has connected containers. Disconnect them before removing it."
+  zh-CN: "此网络仍有连接的容器，请先断开连接再删除。"
+wslc_resource.no_prune_candidates:
+  en: "No resources are eligible for pruning."
+  zh-CN: "没有符合清理条件的资源。"
+wslc_resource.volume_help:
+  en: "Guest volumes use the WSLC Session disk. VHD volumes use a separate host virtual disk."
+  zh-CN: "会话卷使用 WSLC 会话磁盘；VHD 卷使用独立的宿主机虚拟磁盘。"
+wslc_resource.network_help:
+  en: "Set a network name, then configure the optional subnet and gateway."
+  zh-CN: "设置网络名称，并按需配置子网与网关。"
+wslc_resource.registry_help:
+  en: "Choose a registry and authenticate with your account or personal access token."
+  zh-CN: "选择镜像仓库，使用账号或个人访问令牌完成鉴权。"
+wslc_resource.transfer_help:
+  en: "Review the image reference or archive file before starting the transfer."
+  zh-CN: "开始传输前，请核对镜像引用或归档文件。"
+wslc_resource.empty_images:
+  en: "No images to display"
+  zh-CN: "暂无可显示的镜像"
+wslc_resource.empty_images_help:
+  en: "Pull or load an image, or adjust the search."
+  zh-CN: "可以拉取或导入镜像，也可以调整搜索条件。"
+wslc_resource.empty_volumes:
+  en: "No volumes to display"
+  zh-CN: "暂无可显示的卷"
+wslc_resource.empty_volumes_help:
+  en: "Create a Guest volume or VHD volume, or adjust the search."
+  zh-CN: "可以创建会话卷或 VHD 卷，也可以调整搜索条件。"
+wslc_resource.empty_networks:
+  en: "No networks to display"
+  zh-CN: "暂无可显示的网络"
+wslc_resource.empty_networks_help:
+  en: "Create a network, or adjust the search."
+  zh-CN: "可以创建网络，也可以调整搜索条件。"
+wslc_resource.empty_registries:
+  en: "No registries to display"
+  zh-CN: "暂无可显示的镜像仓库"
+wslc_resource.empty_registries_help:
+  en: "Sign in to a registry, or adjust the search. Viewing saved credentials does not start a WSLC Session."
+  zh-CN: "可以登录镜像仓库，也可以调整搜索条件。查看已保存的凭据不会启动 WSLC 会话。"
+wslc.empty:
+  en: "No resources to display"
+  zh-CN: "暂无资源"
+wslc.not_detected:
+  en: "WSLC discovery is not available yet."
+  zh-CN: "WSLC 发现功能尚未就绪。"
+wslc.session_placeholder:
+  en: "Select session"
+  zh-CN: "选择会话"
+wslc.guest_volume:
+  en: "Guest volume"
+  zh-CN: "会话卷"
+wslc.vhd_volume:
+  en: "VHD volume"
+  zh-CN: "VHD 卷"
+wslc.logs:
+  en: "Logs"
+  zh-CN: "日志"
+wslc.inspect:
+  en: "Inspect"
+  zh-CN: "检查"
+wslc.stats:
+  en: "Stats"
+  zh-CN: "统计"
+wslc.logs_search:
+  en: "Search logs"
+  zh-CN: "搜索日志"
+wslc.auto_scroll:
+  en: "Follow output"
+  zh-CN: "跟随输出"
+wslc.memory:
+  en: "Memory"
+  zh-CN: "内存"
+wslc.network_io:
+  en: "Network I/O"
+  zh-CN: "网络 I/O"
+wslc.disk_io:
+  en: "Disk I/O"
+  zh-CN: "磁盘 I/O"
+wslc.select_container:
+  en: "Select a container to view its details"
+  zh-CN: "选择容器以查看详情"
+wslc.session_inaccessible:
+  en: "%{name} (different user or administrator)"
+  zh-CN: "%{name}（其他用户或管理员会话）"
+wslc.containers_search:
+  en: "Search containers"
+  zh-CN: "搜索容器"
+wslc.confirm_title:
+  en: "%{action} — %{session}"
+  zh-CN: "%{action} — %{session}"
+wslc.confirm_body:
+  en: "Affected containers: %{names}"
+  zh-CN: "受影响的容器：%{names}"
+wslc.confirm_session:
+  en: "This interrupts containers and open shells in the session. Running containers: %{names}"
+  zh-CN: "将中断此会话中的容器和已打开的 Shell。运行中的容器：%{names}"
+wslc.confirm_delete:
+  en: "Writable container layers will be deleted. Volumes remain. Containers: %{names}"
+  zh-CN: "将永久删除容器的可写层，卷将保留。容器：%{names}"
+wslc.confirm_restart:
+  en: "These containers will restart: %{names}"
+  zh-CN: "将重启以下容器：%{names}"
+wslc.confirm_stop:
+  en: "These containers will stop: %{names}"
+  zh-CN: "将停止以下容器：%{names}"
+wslc.remove_entry:
+  en: "Delete"
+  zh-CN: "删除"
+wslc.restart_entry:
+  en: "Restart"
+  zh-CN: "重启"
+wslc.stop_entry:
+  en: "Stop"
+  zh-CN: "停止"
+wslc_run.limits:
+  en: "Resource limits"
+  zh-CN: "资源限制"
+wslc.no_running:
+  en: "No running containers"
+  zh-CN: "无运行中的容器"
+wslc.select_named:
+  en: "Select %{name}"
+  zh-CN: "选择 %{name}"
+wslc.running:
+  en: "Running"
+  zh-CN: "运行中"
+wslc.stopped:
+  en: "Stopped"
+  zh-CN: "已停止"
+wslc.all:
+  en: "All"
+  zh-CN: "全部"
+wslc.container_actions:
+  en: "Container actions"
+  zh-CN: "容器操作"
+wslc.select_all:
+  en: "Select all"
+  zh-CN: "全选"
+wslc.selected_count:
+  en: "%{count} selected"
+  zh-CN: "已选 %{count} 项"
+wslc.shell:
+  en: "Shell"
+  zh-CN: "Shell"
+wslc.stop_session:
+  en: "Stop session"
+  zh-CN: "停止会话"
+wslc.stop_session_action:
+  en: "Stop session"
+  zh-CN: "停止会话"
+wslc.run_entry:
+  en: "Run"
+  zh-CN: "运行"
+wslc.run_action:
+  en: "Run"
+  zh-CN: "运行"
+wslc.start_default:
+  en: "Start default session"
+  zh-CN: "启动默认会话"
+wslc.open_settings:
+  en: "Settings"
+  zh-CN: "设置"
+wslc.start:
+  en: "Start"
+  zh-CN: "启动"
+wslc.stop:
+  en: "Stop"
+  zh-CN: "停止"
+wslc.restart:
+  en: "Restart"
+  zh-CN: "重启"
+wslc.remove:
+  en: "Delete"
+  zh-CN: "删除"
+wslc.exec:
+  en: "Terminal"
+  zh-CN: "终端"
+wslc.restore_split:
+  en: "Restore split"
+  zh-CN: "恢复分栏"
+wslc.expand_inspector:
+  en: "Expand inspector"
+  zh-CN: "展开检查器"
+wslc.inspect_drawer:
+  en: "Details"
+  zh-CN: "详情"
+wslc.close_drawer:
+  en: "Close details"
+  zh-CN: "关闭详情"
+wslc.container_details_hint:
+  en: "Click a container to inspect logs, config, and stats"
+  zh-CN: "点击容器即可打开右侧抽屉查看日志、检查与统计"
+wslc.previous_container:
+  en: "Previous container (Alt+Up)"
+  zh-CN: "上一个容器（Alt+Up）"
+wslc.next_container:
+  en: "Next container (Alt+Down)"
+  zh-CN: "下一个容器（Alt+Down）"
+wslc.stats_waiting:
+  en: "Waiting for container stats. Start the container if it is stopped."
+  zh-CN: "等待容器统计数据。如容器已停止，请先启动容器。"
+wslc.log_jump_bottom:
+  en: "Follow latest logs"
+  zh-CN: "回到底部跟踪"
+wslc.missing:
+  en: "WSLC is not installed"
+  zh-CN: "尚未安装 WSLC"
+wslc.missing_body:
+  en: "Install or update WSL 3.0.1 or later to use WSLC. You can hide WSLC navigation in Settings."
+  zh-CN: "安装或更新至 WSL 3.0.1 及以上版本以使用 WSLC。可在设置中隐藏 WSLC 导航。"
+wslc.unsupported:
+  en: "Update WSL to use WSLC"
+  zh-CN: "更新 WSL 以使用 WSLC"
+wslc.unsupported_body:
+  en: "WSLC requires WSL 3.0.1 or later. Update WSL and refresh discovery."
+  zh-CN: "WSLC 需要 WSL 3.0.1 及以上版本。更新 WSL 后重新刷新。"
+wslc.policy:
+  en: "WSLC is disabled by policy"
+  zh-CN: "WSLC 已被策略禁用"
+wslc.policy_body:
+  en: "Ask your administrator to allow WSLC, then refresh discovery."
+  zh-CN: "请联系管理员允许使用 WSLC，然后重新刷新。"
+wslc.service:
+  en: "WSLService is unavailable"
+  zh-CN: "WSLService 不可用"
+wslc.service_body:
+  en: "Restore WSLService and refresh discovery. Settings remain available for troubleshooting."
+  zh-CN: "恢复 WSLService 后重新刷新。仍可在设置中排查配置问题。"
+wslc.permission:
+  en: "This WSLC Session is inaccessible"
+  zh-CN: "无法访问此 WSLC 会话"
+wslc.permission_body:
+  en: "Use WSLDesktop as the ordinary signed-in user. Administrator sessions are isolated."
+  zh-CN: "请以当前登录用户的普通权限运行 WSLDesktop。管理员会话相互隔离。"
+wslc.standby:
+  en: "WSLC is in standby"
+  zh-CN: "WSLC 处于待机状态"
+wslc.standby_body:
+  en: "Start the default session to manage containers, or select an accessible active session."
+  zh-CN: "启动默认会话以管理容器，或选择可访问的活跃会话。"
+wslc.compact_sidebar:
+  en: "The sidebar is compact to keep both container panes visible."
+  zh-CN: "侧栏已收为图标，以完整显示容器两栏。"
+wslc_run.title:
+  en: "Run container"
+  zh-CN: "运行容器"
+wslc_run.image:
+  en: "Image"
+  zh-CN: "镜像"
+wslc_run.name:
+  en: "Container name"
+  zh-CN: "容器名称"
+wslc_run.name_hint:
+  en: "Leave the name blank to generate one automatically."
+  zh-CN: "名称留空时自动生成。"
+wslc_run.restart:
+  en: "Restart policy"
+  zh-CN: "重启策略"
+wslc_run.restart_hint:
+  en: "no: start manually. always: restart after exit unless manually stopped."
+  zh-CN: "no：手动启动。always：退出后自动重启，手动停止除外。"
+wslc_run.mode:
+  en: "Run mode"
+  zh-CN: "运行方式"
+wslc_run.background:
+  en: "Background"
+  zh-CN: "后台运行"
+wslc_run.interactive:
+  en: "Interactive terminal"
+  zh-CN: "交互终端"
+wslc_run.ports:
+  en: "Ports"
+  zh-CN: "端口映射"
+wslc_run.add_port:
+  en: "Add port"
+  zh-CN: "添加端口"
+wslc_run.host_ip:
+  en: "Host IP"
+  zh-CN: "宿主机 IP"
+wslc_run.host_port:
+  en: "Host port"
+  zh-CN: "宿主机端口"
+wslc_run.container_port:
+  en: "Container port"
+  zh-CN: "容器端口"
+wslc_run.protocol:
+  en: "Protocol"
+  zh-CN: "协议"
+wslc_run.mounts:
+  en: "Mounts"
+  zh-CN: "卷挂载"
+wslc_run.add_mount:
+  en: "Add mount"
+  zh-CN: "添加挂载"
+wslc_run.mount_type:
+  en: "Mount type"
+  zh-CN: "挂载类型"
+wslc_run.target:
+  en: "Container path"
+  zh-CN: "容器路径"
+wslc_run.volume_name:
+  en: "Named volume"
+  zh-CN: "命名卷"
+wslc_run.host_folder:
+  en: "Host folder"
+  zh-CN: "宿主机目录"
+wslc_run.browse:
+  en: "Browse"
+  zh-CN: "浏览"
+wslc_run.pick_folder:
+  en: "Choose host folder"
+  zh-CN: "选择宿主机目录"
+wslc_run.readonly:
+  en: "Readonly"
+  zh-CN: "只读"
+wslc_run.remove_row:
+  en: "Remove"
+  zh-CN: "移除"
+wslc_run.environment:
+  en: "Environment variables"
+  zh-CN: "环境变量"
+wslc_run.key:
+  en: "Key"
+  zh-CN: "键"
+wslc_run.value:
+  en: "Value"
+  zh-CN: "值"
+wslc_run.add_entry:
+  en: "Add entry"
+  zh-CN: "添加项"
+wslc_run.paste_env:
+  en: "Paste .env"
+  zh-CN: "粘贴 .env"
+wslc_run.import_env:
+  en: "Import variables"
+  zh-CN: "导入变量"
+wslc_run.advanced:
+  en: "Advanced"
+  zh-CN: "高级"
+wslc_run.advanced_description:
+  en: "Command override, working directory, resource limits, and labels."
+  zh-CN: "命令覆盖、工作目录、资源配额与容器标签。"
+wslc_run.advanced_configured:
+  en: "%{count} configured"
+  zh-CN: "已配置 %{count} 项"
+wslc_run.command:
+  en: "Command and arguments"
+  zh-CN: "命令及参数"
+wslc_run.entrypoint:
+  en: "Entrypoint"
+  zh-CN: "入口程序"
+wslc_run.workdir:
+  en: "Working directory"
+  zh-CN: "工作目录"
+wslc_run.user:
+  en: "User"
+  zh-CN: "用户"
+wslc_run.network:
+  en: "Network"
+  zh-CN: "网络"
+wslc_run.cpus:
+  en: "CPU limit (cores)"
+  zh-CN: "CPU 限制（核心数）"
+wslc_run.memory:
+  en: "Memory limit (MiB)"
+  zh-CN: "内存限制（MiB）"
+wslc_run.auto_remove:
+  en: "Remove after exit"
+  zh-CN: "退出后自动删除"
+wslc_run.labels:
+  en: "Labels"
+  zh-CN: "标签"
+wslc_run.restart_conflict:
+  en: "Automatic removal cannot be combined with always restart."
+  zh-CN: "自动删除不能与 always 重启策略同时启用。"

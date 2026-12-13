@@ -1,0 +1,202 @@
+_version: 2
+shell.search_resource:
+  en: "%{name} · %{kind} · %{session}"
+  zh-CN: "%{name} · %{kind} · %{session}"
+shell.recovered_title:
+  en: "Recovered damaged app data"
+  zh-CN: "已恢复损坏的应用数据"
+shell.recovered_body:
+  en: "%{path} was preserved as %{backup}. Default values were loaded."
+  zh-CN: "%{path} 已保留为 %{backup}，并已加载默认值。"
+shell.engine_ready:
+  en: "Ready"
+  zh-CN: "就绪"
+shell.engine_standby:
+  en: "Standby"
+  zh-CN: "待机"
+shell.overview_empty:
+  en: "Choose Distros, Containers, or Tasks in the sidebar."
+  zh-CN: "从侧栏选择发行版、容器或任务。"
+shell.tray_show:
+  en: "Show WSLDesktop"
+  zh-CN: "显示 WSLDesktop"
+shell.tray_quit:
+  en: "Quit"
+  zh-CN: "退出"
+shell.tray_tooltip.one:
+  en: "WSLDesktop — %{count} active task"
+  zh-CN: "WSLDesktop — %{count} 个活跃任务"
+shell.tray_tooltip.other:
+  en: "WSLDesktop — %{count} active tasks"
+  zh-CN: "WSLDesktop — %{count} 个活跃任务"
+shell.overview:
+  en: "Overview"
+  zh-CN: "总览"
+shell.wsl:
+  en: "Distros"
+  zh-CN: "发行版"
+shell.containers:
+  en: "Containers"
+  zh-CN: "容器"
+shell.images:
+  en: "Images"
+  zh-CN: "镜像"
+shell.volumes:
+  en: "Volumes"
+  zh-CN: "卷"
+shell.networks:
+  en: "Networks"
+  zh-CN: "网络"
+shell.registries:
+  en: "Registries"
+  zh-CN: "镜像仓库"
+shell.tasks:
+  en: "Tasks"
+  zh-CN: "任务"
+shell.settings:
+  en: "Settings"
+  zh-CN: "设置"
+shell.workspace:
+  en: "Workspace"
+  zh-CN: "工作区"
+shell.system:
+  en: "System"
+  zh-CN: "系统"
+shell.title:
+  en: "WSLDesktop — %{page}"
+  zh-CN: "WSLDesktop — %{page}"
+shell.search:
+  en: "Search"
+  zh-CN: "搜索"
+shell.search_trigger:
+  en: "Search…"
+  zh-CN: "搜索…"
+shell.search_placeholder:
+  en: "Search resources or commands"
+  zh-CN: "搜索资源或命令"
+shell.search_empty:
+  en: "No matching resources or commands"
+  zh-CN: "没有匹配的资源或命令"
+shell.search_group_navigation:
+  en: "Navigation"
+  zh-CN: "导航"
+shell.search_group_actions:
+  en: "Actions"
+  zh-CN: "快捷操作"
+shell.search_group_distros:
+  en: "WSL Distros"
+  zh-CN: "WSL 发行版"
+shell.search_group_sessions:
+  en: "WSLC Sessions"
+  zh-CN: "WSLC 会话"
+shell.search_group_resources:
+  en: "WSLC Resources"
+  zh-CN: "WSLC 资源"
+shell.search_footer_hint:
+  en: "↑↓ Navigate · Enter Open · Esc Close"
+  zh-CN: "↑↓ 选择 · Enter 确认 · Esc 关闭"
+shell.open_terminal_default:
+  en: "Open default terminal"
+  zh-CN: "打开默认终端"
+shell.toggle_sidebar:
+  en: "Toggle sidebar"
+  zh-CN: "折叠或展开侧栏"
+shell.expand_sidebar:
+  en: "Expand sidebar (Ctrl+B)"
+  zh-CN: "展开侧栏（Ctrl+B）"
+shell.collapse_sidebar:
+  en: "Collapse sidebar (Ctrl+B)"
+  zh-CN: "折叠侧栏（Ctrl+B）"
+shell.toggle_theme:
+  en: "Switch theme"
+  zh-CN: "切换主题"
+shell.switch_to_dark:
+  en: "Switch to dark theme"
+  zh-CN: "切换至深色主题"
+shell.switch_to_light:
+  en: "Switch to light theme"
+  zh-CN: "切换至浅色主题"
+shell.wsl_engine_tooltip:
+  en: "WSL: %{status} (%{running}/%{total} running) — Click to view or refresh"
+  zh-CN: "WSL：%{status}（%{running}/%{total} 运行中）— 点击查看或刷新"
+shell.wslc_engine_tooltip:
+  en: "WSLC: %{status} (%{running}/%{total} active) — Click to view or refresh"
+  zh-CN: "WSLC：%{status}（%{running}/%{total} 个活跃会话）— 点击查看或刷新"
+shell.switch_session:
+  en: "Switch WSLC session"
+  zh-CN: "切换 WSLC 会话"
+shell.open_containers:
+  en: "Open Containers"
+  zh-CN: "打开容器"
+shell.open_tasks:
+  en: "Open Tasks"
+  zh-CN: "查看任务中心"
+shell.active_tasks:
+  en: "Active tasks"
+  zh-CN: "活跃任务"
+shell.wsl_count:
+  en: "WSL %{running}/%{total}"
+  zh-CN: "WSL %{running}/%{total}"
+shell.wslc_count:
+  en: "WSLC %{running}/%{total}"
+  zh-CN: "WSLC %{running}/%{total}"
+shell.no_session:
+  en: "No session selected"
+  zh-CN: "未选择会话"
+shell.session:
+  en: "Session: %{name}"
+  zh-CN: "会话：%{name}"
+shell.idle:
+  en: "No active tasks"
+  zh-CN: "无活跃任务"
+shell.unsaved_title:
+  en: "Unsaved changes"
+  zh-CN: "有未保存的更改"
+shell.unsaved_body:
+  en: "Discard changes before closing this window?"
+  zh-CN: "放弃更改并关闭此窗口？"
+shell.quit_blocked:
+  en: "A non-interruptible task is running. Wait for it to finish."
+  zh-CN: "有不可中断任务正在运行，请等待任务完成。"
+shell.terminal_panel:
+  en: "Terminal"
+  zh-CN: "集成终端"
+shell.terminal_toggle:
+  en: "Toggle integrated terminal (Ctrl+`)"
+  zh-CN: "展开或收起集成终端（Ctrl+`）"
+shell.terminal_new:
+  en: "New terminal"
+  zh-CN: "新建终端"
+shell.terminal_jump_bottom:
+  en: "Jump to bottom"
+  zh-CN: "回到底部"
+shell.refresh_tooltip:
+  en: "Refresh (F5 / Ctrl+R)"
+  zh-CN: "刷新（F5 / Ctrl+R）"
+shell.terminal_paste:
+  en: "Paste"
+  zh-CN: "粘贴"
+shell.terminal_restart:
+  en: "Restart"
+  zh-CN: "重启会话"
+shell.terminal_expand:
+  en: "Expand terminal"
+  zh-CN: "放大终端"
+shell.terminal_restore:
+  en: "Restore terminal size"
+  zh-CN: "还原终端高度"
+shell.terminal_hide:
+  en: "Hide terminal"
+  zh-CN: "隐藏终端"
+shell.terminal_close_tab:
+  en: "Close terminal tab"
+  zh-CN: "关闭终端标签"
+shell.terminal_exited:
+  en: "Process exited (code %{code})"
+  zh-CN: "进程已退出（退出码 %{code}）"
+shell.terminal_exited_unknown:
+  en: "Process exited"
+  zh-CN: "进程已退出"
+shell.terminal_input_hint:
+  en: "Click here and type directly; Ctrl+Shift+C copy, Ctrl+Shift+V paste"
+  zh-CN: "点击终端区直接输入命令；Ctrl+Shift+C 复制，Ctrl+Shift+V 粘贴"

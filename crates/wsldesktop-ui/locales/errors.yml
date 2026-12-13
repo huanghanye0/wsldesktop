@@ -1,0 +1,115 @@
+_version: 2
+errors.default_user_unverified:
+  en: "Default Linux user “%{user}” could not be verified"
+  zh-CN: "无法验证默认 Linux 用户“%{user}”"
+errors.config_syntax:
+  en: 'Configuration syntax error at line %{line}, column %{column}. Fix the source before saving or switching to the form.'
+  zh-CN: '配置第 %{line} 行、第 %{column} 列存在语法错误。请先修正源码，再保存或切回表单。'
+errors.stopped_state_restore_failed:
+  en: 'Could not restore "%{name}" to its stopped state: %{reason} Stop the distro after checking its state.'
+  zh-CN: '无法将“%{name}”恢复为停机状态：%{reason} 请检查发行版状态后停止运行。'
+errors.confirmation_required:
+  en: "Confirm this action before continuing."
+  zh-CN: "请先确认此操作后再继续。"
+errors.sparse_restore_failed:
+  en: "Sparse mode could not be restored for %{name}. Check the task log before further disk operations."
+  zh-CN: "无法恢复 %{name} 的稀疏模式。继续操作磁盘前，请检查任务日志。"
+errors.wsl_not_installed:
+  en: "WSL is not installed."
+  zh-CN: "尚未安装 WSL。"
+errors.wsl_service_unavailable:
+  en: "The WSL service is unavailable."
+  zh-CN: "WSL 服务不可用。"
+errors.wslc_not_installed:
+  en: "WSLC is not installed."
+  zh-CN: "尚未安装 WSLC。"
+errors.wslc_disabled_by_policy:
+  en: "WSLC is disabled by policy."
+  zh-CN: "WSLC 已被策略禁用。"
+errors.permission_denied:
+  en: "Permission denied."
+  zh-CN: "权限不足。"
+errors.uac_cancelled:
+  en: "Elevation was cancelled."
+  zh-CN: "已取消权限提升。"
+errors.reboot_required:
+  en: "Restart Windows to continue."
+  zh-CN: "请重启 Windows 后继续。"
+errors.path_not_empty:
+  en: "The destination is not empty."
+  zh-CN: "目标位置非空。"
+errors.disk_space:
+  en: "Not enough disk space: %{available} available, %{required} required."
+  zh-CN: "磁盘空间不足：可用 %{available}，需要 %{required}。"
+errors.config_conflict:
+  en: "The configuration changed. Reload before saving."
+  zh-CN: "配置已发生变化，请重新加载后保存。"
+errors.command_timeout:
+  en: "The command timed out."
+  zh-CN: "命令执行超时。"
+errors.command_failed:
+  en: "The command failed."
+  zh-CN: "命令执行失败。"
+errors.cancelled:
+  en: "The task was cancelled."
+  zh-CN: "任务已取消。"
+errors.non_interruptible:
+  en: "This task cannot be interrupted."
+  zh-CN: "此任务不可中断。"
+errors.unsupported_capability:
+  en: "This capability is unavailable."
+  zh-CN: "此功能不可用。"
+errors.validation:
+  en: "%{field}: %{reason}"
+  zh-CN: "%{field}：%{reason}"
+errors.resource_locked:
+  en: "Resource locked by task %{id}: %{task}."
+  zh-CN: "资源被任务 %{id}（%{task}）锁定。"
+errors.invalid_identifier:
+  en: "Invalid identifier: %{value}."
+  zh-CN: "标识符无效：%{value}。"
+errors.unsupported_schema:
+  en: "Schema %{found} is unsupported; supported version: %{supported}."
+  zh-CN: "不支持版本 %{found}，支持的版本为 %{supported}。"
+errors.serialization_failed:
+  en: "The data could not be serialized."
+  zh-CN: "无法序列化数据。"
+errors.invalid_path:
+  en: "Invalid path: %{path}."
+  zh-CN: "路径无效：%{path}。"
+errors.io_failure:
+  en: "Could not %{operation}: %{path} (code %{code})."
+  zh-CN: "无法%{operation}：%{path}（代码 %{code}）。"
+errors.required:
+  en: "Required"
+  zh-CN: "必填"
+errors.invalid_value:
+  en: "Invalid value"
+  zh-CN: "值无效"
+errors.out_of_range:
+  en: "Out of range"
+  zh-CN: "超出范围"
+errors.path_overlap:
+  en: "Paths overlap"
+  zh-CN: "路径重叠"
+errors.incompatible_options:
+  en: "Incompatible options"
+  zh-CN: "选项不兼容"
+errors.create_directory:
+  en: "create directory"
+  zh-CN: "创建目录"
+errors.read:
+  en: "read file"
+  zh-CN: "读取文件"
+errors.write:
+  en: "write file"
+  zh-CN: "写入文件"
+errors.flush:
+  en: "flush file"
+  zh-CN: "同步文件"
+errors.replace:
+  en: "replace file"
+  zh-CN: "替换文件"
+errors.quarantine:
+  en: "quarantine file"
+  zh-CN: "隔离文件"

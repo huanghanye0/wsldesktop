@@ -1,0 +1,11 @@
+[
+  {"locale":"en","exit_code":-1,"registry_count":0,"text":"Windows Subsystem for Linux has no installed distributions.","environment":"Ready"},
+  {"locale":"zh-CN","exit_code":-1,"registry_count":0,"text":"适用于 Linux 的 Windows 子系统没有已安装的分发。","environment":"Ready"},
+  {"locale":"ja","exit_code":-1,"registry_count":0,"text":"Linux 用 Windows サブシステムには、インストールされたディストリビューションがありません。","environment":"Ready"},
+  {"locale":"en","exit_code":-1,"registry_count":0,"text":"The service cannot be started. Error code: Wsl/Service/0x80070422","environment":"ServiceUnavailable"},
+  {"locale":"zh-CN","exit_code":-1,"registry_count":0,"text":"服务无法启动。错误代码: Wsl/Service/0x80070422","environment":"ServiceUnavailable"},
+  {"locale":"ja","exit_code":-1,"registry_count":0,"text":"サービスを開始できません。エラー コード: Wsl/Service/0x80070422","environment":"ServiceUnavailable"},
+  {"locale":"en","exit_code":-1,"registry_count":0,"text":"WSL_E_WSL_OPTIONAL_COMPONENT_REQUIRED","environment":"NotInstalled"},
+  {"locale":"zh-CN","exit_code":-1,"registry_count":0,"text":"请启用可选组件。Wsl/WSL_E_WSL_OPTIONAL_COMPONENT_REQUIRED","environment":"NotInstalled"},
+  {"locale":"ja","exit_code":-1,"registry_count":0,"text":"オプション コンポーネントを有効にしてください。Wsl/WSL_E_WSL_OPTIONAL_COMPONENT_REQUIRED","environment":"NotInstalled"}
+]

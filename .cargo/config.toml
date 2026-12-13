@@ -1,0 +1,11 @@
+[alias]
+dist-build = "build --release --locked -p wsldesktop-app --target x86_64-pc-windows-msvc --config .cargo/release.toml"
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "link-arg=/STACK:8388608"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "link-arg=/STACK:8388608"]
+
+[env]
+RUST_MIN_STACK = "8388608"

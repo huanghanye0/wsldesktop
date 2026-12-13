@@ -1,0 +1,2 @@
+{"Availability":"N/A","Driver":"guest","Group":"N/A","Labels":"com.docker.volume.anonymous=","Links":"N/A","Mountpoint":"/var/lib/docker/volumes/data/_data","Name":"data","Scope":"local","Size":"N/A","Status":"N/A"}
+{"Driver":"vhd","Name":"disk-data","Labels":"","Mountpoint":"/mnt/{guid}","Scope":"local"}

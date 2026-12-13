@@ -1,0 +1,8 @@
+  NAME                  STATE           VERSION
+* Debian Work           Running         2
+  Ubuntu                Stopped         1
+  Install               Installing      2
+  Remove                Uninstalling    2
+  Convert               Converting      2
+  Export                Exporting       2
+  Compact               Compacting      2

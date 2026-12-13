@@ -1,0 +1,76 @@
+name: WinGet submission
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Published stable release tag to submit (e.g. v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: winget-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    name: Validate and submit WinGet manifests
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: scripts/requirements-packaging.txt
+      - name: Packaging validation dependencies
+        run: python -m pip install --disable-pip-version-check -r scripts/requirements-packaging.txt
+      - name: Download, verify and submit release WinGet manifests
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RELEASE_TAG -notmatch '^v((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))$') {
+            throw "Input tag must be a stable vX.Y.Z release tag (got '$($env:RELEASE_TAG)')."
+          }
+          $version = $Matches[1]
+          $archiveName = "WSLDesktop-$version-winget-manifests.zip"
+          $work = Join-Path $env:RUNNER_TEMP 'winget-dispatch'
+          $manifests = Join-Path $work 'manifests'
+          $schemas = Join-Path $work 'schemas'
+          New-Item -ItemType Directory -Path $work,$manifests,$schemas -Force | Out-Null
+
+          gh release download $env:RELEASE_TAG --pattern $archiveName --pattern 'SHA256SUMS.txt' --dir $work
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download release assets for $($env:RELEASE_TAG)." }
+
+          $expectedLine = Get-Content -LiteralPath (Join-Path $work 'SHA256SUMS.txt') | Where-Object { $_ -like "*  $archiveName" }
+          if (-not $expectedLine -or $expectedLine -notmatch '^([0-9a-f]{64})  ') {
+            throw "Checksum entry for $archiveName not found in SHA256SUMS.txt."
+          }
+          $expectedHash = $Matches[1]
+          $archivePath = Join-Path $work $archiveName
+          $actualHash = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualHash -ne $expectedHash) {
+            throw "SHA-256 mismatch for $archiveName."
+          }
+
+          Expand-Archive -LiteralPath $archivePath -DestinationPath $manifests -Force
+          foreach ($kind in @('version','installer','defaultLocale')) {
+            $name = 'manifest.' + $kind + '.1.12.0.json'
+            Invoke-WebRequest -Uri ('https://raw.githubusercontent.com/microsoft/winget-cli/v1.30.310/schemas/JSON/manifests/v1.12.0/' + $name) -OutFile (Join-Path $schemas $name) -TimeoutSec 60
+          }
+          python scripts/check_winget.py $manifests --schemas $schemas
+          if ($LASTEXITCODE -ne 0) { throw 'Winget schema validation failed.' }
+
+          scripts/submit_winget.ps1 -Version $version -ManifestDirectory $manifests -RequireToken

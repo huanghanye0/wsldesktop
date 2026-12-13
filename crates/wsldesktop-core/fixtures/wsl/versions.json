@@ -1,0 +1,5 @@
+[
+  {"version":"WSL version: 3.0.5.0\nKernel version: 6.6.87.2\n","status":"Default Distribution: Debian\nDefault Version: 2\n"},
+  {"version":"WSL 版本: 3.0.5.0\n内核版本: 6.6.87.2\n","status":"默认分发: Debian\n默认版本: 2\n"},
+  {"version":"WSL バージョン: 3.0.5.0\nカーネル バージョン: 6.6.87.2\n","status":"既定のディストリビューション: Debian\n既定のバージョン: 2\n"}
+]

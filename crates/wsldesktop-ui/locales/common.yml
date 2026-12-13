@@ -1,0 +1,94 @@
+_version: 2
+glossary.wsl_distro:
+  en: "WSL distro"
+  zh-CN: "WSL 发行版"
+glossary.default_install_location:
+  en: "Default install location"
+  zh-CN: "默认安装位置"
+glossary.distro_migration:
+  en: "Distro migration"
+  zh-CN: "发行版迁移"
+glossary.managed_distro:
+  en: "Managed distro"
+  zh-CN: "托管发行版"
+glossary.orphaned_distro:
+  en: "Orphaned distro"
+  zh-CN: "孤立发行版"
+glossary.disk_compaction:
+  en: "Disk compaction"
+  zh-CN: "磁盘压缩"
+glossary.migration_transaction:
+  en: "Migration transaction"
+  zh-CN: "迁移事务"
+glossary.wslc_container:
+  en: "WSLC container"
+  zh-CN: "WSLC 容器"
+glossary.wslc_image:
+  en: "WSLC image"
+  zh-CN: "WSLC 镜像"
+glossary.wslc_session:
+  en: "WSLC session"
+  zh-CN: "WSLC 会话"
+glossary.guest_volume:
+  en: "Guest volume"
+  zh-CN: "会话卷"
+glossary.vhd_volume:
+  en: "VHD volume"
+  zh-CN: "VHD 卷"
+glossary.app_autostart:
+  en: "Launch app at sign-in"
+  zh-CN: "开机自启应用"
+glossary.workload_autostart:
+  en: "Auto-start workloads"
+  zh-CN: "开机自启工作负载"
+glossary.portable_mode:
+  en: "Portable mode"
+  zh-CN: "便携模式"
+common.browse:
+  en: "Browse"
+  zh-CN: "浏览"
+common.cancel:
+  en: "Cancel"
+  zh-CN: "取消"
+common.close:
+  en: "Close"
+  zh-CN: "关闭"
+common.refresh:
+  en: "Refresh"
+  zh-CN: "刷新"
+common.host:
+  en: "Host"
+  zh-CN: "宿主机"
+common.not_available:
+  en: "Unavailable"
+  zh-CN: "不可用"
+common.not_detected:
+  en: "Not detected"
+  zh-CN: "未检测"
+common.discard:
+  en: "Discard changes"
+  zh-CN: "放弃更改"
+common.keep_editing:
+  en: "Keep editing"
+  zh-CN: "继续编辑"
+common.empty:
+  en: "No items"
+  zh-CN: "暂无项目"
+common.copy:
+  en: "Copy"
+  zh-CN: "复制"
+common.copied:
+  en: "Copied to clipboard"
+  zh-CN: "已复制到剪贴板"
+common.saved:
+  en: "Saved"
+  zh-CN: "已保存"
+common.clear:
+  en: "Clear"
+  zh-CN: "清空"
+common.all:
+  en: "All"
+  zh-CN: "全部"
+common.name:
+  en: "Name"
+  zh-CN: "名称"

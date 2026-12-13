@@ -1,0 +1,5 @@
+[
+  {"id":"{00000000-0000-0000-0000-000000000001}","name":"Debian Work","base_path":"\\\\?\\D:\\WSL\\Debian","vhd_file_name":"custom.vhdx","flags":15,"default_uid":1000,"is_default":true,"flavor":"debian","os_version":"13"},
+  {"id":"{00000000-0000-0000-0000-000000000002}","name":"Ubuntu","base_path":"D:\\WSL\\Ubuntu","vhd_file_name":null,"flags":7,"default_uid":1001,"is_default":false,"flavor":"ubuntu","os_version":"24.04"},
+  {"id":"{00000000-0000-0000-0000-000000000003}","name":"docker-desktop","base_path":"D:\\WSL\\Docker","vhd_file_name":null,"flags":15,"default_uid":0,"is_default":false,"flavor":null,"os_version":null}
+]

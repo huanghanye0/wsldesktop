@@ -1,0 +1,10 @@
+_version: 2
+gpui_component.Select.placeholder:
+  en: "Select"
+  zh-CN: "选择"
+gpui_component.List.empty:
+  en: "No results"
+  zh-CN: "无结果"
+gpui_component.Input.placeholder:
+  en: "Enter text"
+  zh-CN: "输入文本"

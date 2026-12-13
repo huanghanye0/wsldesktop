@@ -1,0 +1,196 @@
+_version: 2
+tasks.kind.wslc_resource_create:
+  en: "Create WSLC resource"
+  zh-CN: "创建 WSLC 资源"
+tasks.kind.wslc_registry_login:
+  en: "Sign in to registry"
+  zh-CN: "登录镜像仓库"
+tasks.kind.wslc_registry_logout:
+  en: "Sign out of registry"
+  zh-CN: "退出镜像仓库登录"
+tasks.kind.wslc_run:
+  en: "Run container"
+  zh-CN: "创建并运行容器"
+tasks.kind.wslc_start:
+  en: "Start container"
+  zh-CN: "启动容器"
+tasks.kind.wslc_stop:
+  en: "Stop container"
+  zh-CN: "停止容器"
+tasks.kind.wslc_restart:
+  en: "Restart container"
+  zh-CN: "重启容器"
+tasks.kind.wslc_session_start:
+  en: "Start WSLC session"
+  zh-CN: "启动 WSLC 会话"
+tasks.outcome.export:
+  en: "Saved to %{path}"
+  zh-CN: "已保存到 %{path}"
+tasks.outcome.clone:
+  en: "Created %{name} in %{path}"
+  zh-CN: "已在 %{path} 创建 %{name}"
+tasks.outcome.compaction:
+  en: "%{before} → %{after} (%{freed} reclaimed)"
+  zh-CN: "%{before} → %{after}（释放 %{freed}）"
+tasks.log_label:
+  en: "Task log"
+  zh-CN: "任务日志"
+tasks.queue:
+  en: "Queue"
+  zh-CN: "任务队列"
+tasks.expand_batch:
+  en: "Expand batch items"
+  zh-CN: "展开批次子项"
+tasks.collapse_batch:
+  en: "Collapse batch items"
+  zh-CN: "收起批次子项"
+tasks.background:
+  en: "Background tasks"
+  zh-CN: "后台任务"
+tasks.history:
+  en: "Recent history"
+  zh-CN: "最近历史"
+tasks.command_log:
+  en: "Command log"
+  zh-CN: "命令日志"
+tasks.empty:
+  en: "No background tasks"
+  zh-CN: "暂无后台任务"
+tasks.history_empty:
+  en: "No completed tasks"
+  zh-CN: "暂无已完成任务"
+tasks.log:
+  en: "Task log"
+  zh-CN: "任务日志"
+tasks.log_title:
+  en: "Task log — %{name}"
+  zh-CN: "任务日志 — %{name}"
+tasks.log_empty:
+  en: "No log output is available for this task."
+  zh-CN: "此任务暂无日志输出。"
+tasks.no_cancel:
+  en: "This stage cannot be interrupted"
+  zh-CN: "此阶段不可中断"
+tasks.created:
+  en: "Created"
+  zh-CN: "创建时间"
+tasks.finished:
+  en: "Finished"
+  zh-CN: "完成时间"
+tasks.name:
+  en: "Task"
+  zh-CN: "任务"
+tasks.target:
+  en: "Target"
+  zh-CN: "目标"
+tasks.state:
+  en: "State"
+  zh-CN: "状态"
+tasks.active_count.one:
+  en: "%{count} active task"
+  zh-CN: "%{count} 个活跃任务"
+tasks.active_count.other:
+  en: "%{count} active tasks"
+  zh-CN: "%{count} 个活跃任务"
+tasks.state.queued:
+  en: "Queued"
+  zh-CN: "排队中"
+tasks.state.running:
+  en: "Running"
+  zh-CN: "运行中"
+tasks.state.succeeded:
+  en: "Succeeded"
+  zh-CN: "已完成"
+tasks.state.failed:
+  en: "Failed"
+  zh-CN: "失败"
+tasks.state.cancelled:
+  en: "Cancelled"
+  zh-CN: "已取消"
+tasks.state.interrupted:
+  en: "Interrupted"
+  zh-CN: "已中断"
+tasks.state.recovery_required:
+  en: "Recovery required"
+  zh-CN: "需要恢复"
+tasks.progress.indeterminate:
+  en: "In progress"
+  zh-CN: "进行中"
+tasks.progress.count:
+  en: "%{completed} / %{total}"
+  zh-CN: "%{completed} / %{total}"
+tasks.progress.bytes:
+  en: "%{completed} transferred"
+  zh-CN: "已传输 %{completed}"
+tasks.progress.layers:
+  en: "%{completed} / %{total} layers"
+  zh-CN: "%{completed} / %{total} 层"
+tasks.kind.wsl_install:
+  en: "Install distro"
+  zh-CN: "安装发行版"
+tasks.kind.wsl_import:
+  en: "Import distro"
+  zh-CN: "导入发行版"
+tasks.kind.wsl_export:
+  en: "Export distro"
+  zh-CN: "导出发行版"
+tasks.kind.wsl_clone:
+  en: "Clone distro"
+  zh-CN: "克隆发行版"
+tasks.kind.distro_migration:
+  en: "Distro migration"
+  zh-CN: "发行版迁移"
+tasks.kind.disk_compaction:
+  en: "Disk compaction"
+  zh-CN: "磁盘压缩"
+tasks.kind.wsl_start:
+  en: "Start distro"
+  zh-CN: "启动发行版"
+tasks.kind.wsl_stop:
+  en: "Stop distro"
+  zh-CN: "停止发行版"
+tasks.kind.wsl_shutdown:
+  en: "Shut down all"
+  zh-CN: "关闭全部"
+tasks.kind.wsl_unregister:
+  en: "Unregister distro"
+  zh-CN: "永久注销发行版"
+tasks.kind.config_write:
+  en: "Save configuration"
+  zh-CN: "保存配置"
+tasks.kind.config_read:
+  en: "Read configuration"
+  zh-CN: "读取配置"
+tasks.kind.wslc_pull:
+  en: "Pull image"
+  zh-CN: "拉取镜像"
+tasks.kind.wslc_push:
+  en: "Push image"
+  zh-CN: "推送镜像"
+tasks.kind.wslc_save:
+  en: "Save image"
+  zh-CN: "保存镜像"
+tasks.kind.wslc_load:
+  en: "Load image"
+  zh-CN: "加载镜像"
+tasks.kind.wslc_prune:
+  en: "Prune resources"
+  zh-CN: "清理资源"
+tasks.kind.wslc_session_terminate:
+  en: "Terminate session"
+  zh-CN: "强制终止会话"
+tasks.kind.wslc_resource_remove:
+  en: "Remove resource"
+  zh-CN: "删除资源"
+tasks.kind.enable_wsl_features:
+  en: "Enable WSL features"
+  zh-CN: "启用 WSL 功能"
+tasks.kind.wsl_update:
+  en: "Update WSL"
+  zh-CN: "更新 WSL"
+tasks.kind.optimize_vhd_compact:
+  en: "Compact disk"
+  zh-CN: "压缩磁盘"
+tasks.kind.workload_auto_start:
+  en: "Auto-start workloads"
+  zh-CN: "开机自启工作负载"

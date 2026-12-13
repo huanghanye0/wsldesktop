@@ -1,0 +1,17 @@
+[package]
+name = "wsldesktop-ui"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+wsldesktop-core.workspace = true
+gpui-kit.workspace = true
+rust-i18n = "4.2"
+chrono = "0.4"
+
+[dev-dependencies.serde_yaml]
+package = "serde_yaml_ng"
+version = "0.10"
+
+[dev-dependencies]
+gpui-kit = { workspace = true, features = ["test-support"] }
