@@ -30,8 +30,9 @@ use windows::{
             IO::{CancelIoEx, GetOverlappedResult, OVERLAPPED},
             Pipes::{
                 ConnectNamedPipe, CreateNamedPipeW, DisconnectNamedPipe,
-                GetNamedPipeClientProcessId, GetNamedPipeServerProcessId, PIPE_READMODE_BYTE,
-                PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_WAIT, WaitNamedPipeW,
+                GetNamedPipeClientSessionId, GetNamedPipeServerProcessId,
+                GetNamedPipeServerSessionId, PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS,
+                PIPE_TYPE_BYTE, PIPE_WAIT, WaitNamedPipeW,
             },
             RemoteDesktop::ProcessIdToSessionId,
             Threading::{
@@ -178,10 +179,10 @@ fn verify_server_pipe(pipe: &OwnedHandle, identity: &Identity) -> DomainResult<u
     let mut server_pid = 0;
     unsafe { GetNamedPipeServerProcessId(raw(pipe), &mut server_pid) }
         .map_err(|error| failure(IoOperation::Read, &identity.pipe_name, io_error(error)))?;
-    if session_id(server_pid)
-        .map_err(|error| failure(IoOperation::Read, &identity.pipe_name, error))?
-        != identity.session_id
-    {
+    let mut server_session = 0;
+    unsafe { GetNamedPipeServerSessionId(raw(pipe), &mut server_session) }
+        .map_err(|error| failure(IoOperation::Read, &identity.pipe_name, io_error(error)))?;
+    if server_session != identity.session_id {
         return Err(DomainError::new(ErrorKind::PermissionDenied));
     }
     Ok(server_pid)
@@ -332,9 +333,10 @@ fn serve(
         let deadline = Instant::now() + IO_TIMEOUT;
         let mut delivery = None;
         let response = (|| -> io::Result<u8> {
-            let mut pid = 0;
-            unsafe { GetNamedPipeClientProcessId(raw(&pipe), &mut pid) }.map_err(io_error)?;
-            if session_id(pid)? != session {
+            let mut client_session = 0;
+            unsafe { GetNamedPipeClientSessionId(raw(&pipe), &mut client_session) }
+                .map_err(io_error)?;
+            if client_session != session {
                 return Ok(0);
             }
             let mut length = [0; 4];
