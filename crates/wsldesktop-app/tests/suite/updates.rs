@@ -387,7 +387,13 @@ fn manual_check_emits_update_dialog_and_clears_skip_while_auto_check_stays_silen
     coordinator.update(cx, |c, cx| c.set_update_window_open(true, cx));
     cx.run_until_parked();
     cx.executor().advance_clock(Duration::from_secs(15));
-    wait_until(cx, "auto check completed", |_| checker.calls().len() == 1);
+    wait_until(cx, "auto check completed", |cx| {
+        checker.calls().len() == 1
+            && !matches!(
+                store.read_with(cx, |s, _| s.update_check().clone()),
+                UpdateCheckState::Idle | UpdateCheckState::Checking
+            )
+    });
     assert!(prompts.lock().unwrap().is_empty());
     assert_eq!(
         store.read_with(cx, |s, _| s.preferences().skipped_version.clone()),
