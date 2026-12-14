@@ -13,7 +13,7 @@ use async_channel::{Receiver, Sender};
 use gpui_kit::assets::IconName;
 use gpui_kit::base::TestSupportExt;
 use gpui_kit::component::{
-    ActiveTheme, Icon, Sizable, StyledExt, TitleBar, WindowExt,
+    ActiveTheme, Sizable, StyledExt, TitleBar, WindowExt,
     button::{Button, ButtonVariant, ButtonVariants},
     checkbox::Checkbox,
     dialog::DialogButtonProps,
@@ -22,9 +22,9 @@ use gpui_kit::component::{
     v_flex,
 };
 use gpui_kit::{
-    AnyWindowHandle, App, AppContext, Bounds, Context, Div, Entity, Global, ParentElement,
-    QuitMode, SharedString, Styled, Subscription, SystemNotification, Task, WeakEntity, Window,
-    WindowBounds, WindowOptions, WindowVisibility, div, point, prelude::*, px, size,
+    AnyWindowHandle, App, AppContext, Bounds, Context, Entity, Global, ParentElement, QuitMode,
+    SharedString, Styled, Subscription, SystemNotification, Task, WeakEntity, Window, WindowBounds,
+    WindowOptions, WindowVisibility, div, point, prelude::*, px, size,
 };
 use std::{cell::Cell, rc::Rc, sync::Arc};
 use wsldesktop_core::{
@@ -39,8 +39,7 @@ use wsldesktop_core::{
 };
 use wsldesktop_ui::{
     primitives::{
-        StatusTone, dialog_lead_icon, dialog_notice, metadata_chip, muted_sm, muted_xs,
-        semantic_tag,
+        StatusTone, dialog_lead_icon, dialog_notice, metadata_chip, muted_xs, semantic_tag,
     },
     task, tr,
 };
@@ -457,9 +456,9 @@ impl DesktopRuntime {
             CoordinatorEvent::ShowMainWindow => {
                 let _ = self.show_main_window(cx);
             }
-            CoordinatorEvent::RequestQuit | CoordinatorEvent::QuitBlocked => {
-                self.request_departure(CloseIntent::Quit, cx)
-            }
+            CoordinatorEvent::RequestQuit
+            | CoordinatorEvent::RestartForUpdate
+            | CoordinatorEvent::QuitBlocked => self.request_departure(CloseIntent::Quit, cx),
             CoordinatorEvent::WorkloadAutoStartFinished(id) => {
                 let locale = stores.settings().read(cx).locale().tag();
                 let message = stores
@@ -589,7 +588,7 @@ impl DesktopRuntime {
         let weak = cx.entity().downgrade();
         let remember = Rc::new(Cell::new(false));
         self.show_and_update(cx, move |window, cx| {
-            window.open_dialog(cx, move |dialog, window, cx| {
+            window.open_dialog(cx, move |dialog, window, _cx| {
                 let make_action = |intent: CloseIntent| {
                     let (weak, remember) = (weak.clone(), remember.clone());
                     move |_: &gpui_kit::ClickEvent, window: &mut Window, cx: &mut App| {
@@ -604,55 +603,11 @@ impl DesktopRuntime {
                     .id("desktop-close-dialog")
                     .test_support()
                     .w_full()
-                    .gap_3()
-                    .child(
-                        h_flex()
-                            .items_start()
-                            .gap_3()
-                            .child(dialog_lead_icon(
-                                IconName::Minimize2,
-                                StatusTone::Primary,
-                                cx,
-                            ))
-                            .child(
-                                muted_sm(tr!("desktop.close_description"), cx)
-                                    .flex_1()
-                                    .min_w_0(),
-                            ),
-                    )
-                    .child(
-                        v_flex()
-                            .gap_2()
-                            .child(close_option_card(
-                                IconName::Minimize2,
-                                StatusTone::Primary,
-                                tr!("desktop.hide"),
-                                tr!("desktop.hide_description"),
-                                true,
-                                cx,
-                            ))
-                            .child(close_option_card(
-                                IconName::Power,
-                                StatusTone::Danger,
-                                tr!("desktop.quit"),
-                                tr!("desktop.quit_description"),
-                                false,
-                                cx,
-                            )),
-                    )
-                    .child(
-                        v_flex()
-                            .gap_1()
-                            .pt_2()
-                            .border_t_1()
-                            .border_color(cx.theme().border.opacity(0.7))
-                            .child(toggle_checkbox(
-                                "desktop-remember",
-                                tr!("desktop.remember"),
-                                &remember,
-                            ))
-                            .child(muted_xs(tr!("desktop.remember_hint"), cx)),
-                    );
+                    .child(toggle_checkbox(
+                        "desktop-remember",
+                        tr!("desktop.remember"),
+                        &remember,
+                    ));
                 let footer = h_flex()
                     .w_full()
                     .items_center()
@@ -684,7 +639,7 @@ impl DesktopRuntime {
                     );
                 dialog
                     .title(tr!("desktop.close_title"))
-                    .w(window.rem_size() * 29.)
+                    .w(window.rem_size() * 24.)
                     .centered()
                     .child(body)
                     .footer(footer)
@@ -1084,71 +1039,6 @@ fn toggle_checkbox(id: &'static str, label: String, state: &Rc<Cell<bool>>) -> C
                 window.refresh();
             }
         })
-}
-
-fn close_option_card(
-    icon: IconName,
-    tone: StatusTone,
-    title: String,
-    description: String,
-    recommended: bool,
-    cx: &App,
-) -> Div {
-    let theme = cx.theme();
-    let (bg, border) = if recommended {
-        (
-            theme
-                .primary
-                .opacity(if theme.is_dark() { 0.09 } else { 0.05 }),
-            theme
-                .primary
-                .opacity(if theme.is_dark() { 0.35 } else { 0.26 }),
-        )
-    } else {
-        (theme.background, theme.border.opacity(0.8))
-    };
-    h_flex()
-        .w_full()
-        .items_start()
-        .gap_2p5()
-        .px_3()
-        .py_2p5()
-        .rounded(theme.radius)
-        .bg(bg)
-        .border_1()
-        .border_color(border)
-        .child(
-            div()
-                .pt_0p5()
-                .flex_shrink_0()
-                .child(Icon::new(icon).small().text_color(tone.color(cx))),
-        )
-        .child(
-            v_flex()
-                .flex_1()
-                .min_w_0()
-                .gap_0p5()
-                .child(
-                    h_flex()
-                        .items_center()
-                        .gap_1p5()
-                        .child(
-                            div()
-                                .text_sm()
-                                .font_medium()
-                                .text_color(theme.foreground)
-                                .child(title),
-                        )
-                        .when(recommended, |row| {
-                            row.child(semantic_tag(
-                                StatusTone::Primary,
-                                tr!("desktop.recommended"),
-                                cx,
-                            ))
-                        }),
-                )
-                .child(muted_xs(description, cx)),
-        )
 }
 
 fn read_window_state(window: AnyWindowHandle, cx: &mut App) -> Option<WindowState> {

@@ -63,6 +63,7 @@ impl WslcContainerRef {
 pub struct AppSettings {
     pub theme_preference: ThemePreference,
     pub locale_preference: LocalePreference,
+    pub ui_font_family: Option<String>,
     pub close_action: CloseAction,
     pub autostart_start_minimized: bool,
     pub suppress_keepalive_exit_prompt: bool,
@@ -100,6 +101,7 @@ impl Default for AppSettings {
         Self {
             theme_preference: ThemePreference::FollowSystem,
             locale_preference: LocalePreference::FollowSystem,
+            ui_font_family: None,
             close_action: CloseAction::Ask,
             autostart_start_minimized: true,
             suppress_keepalive_exit_prompt: false,

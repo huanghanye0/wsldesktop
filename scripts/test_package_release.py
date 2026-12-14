@@ -17,15 +17,30 @@ class ReleaseArtifacts(unittest.TestCase):
     def test_installer_negotiates_shutdown_before_app_mutex_check(self):
         source = (package_release.REPOSITORY / "packaging" / "inno" / "wsldesktop.iss").read_text(encoding="utf-8")
         self.assertIn("AppMutex=Local\\WSLDesktop.SingleInstance.v1", source)
+        self.assertIn("SetupMutex=Local\\WSLDesktop.Setup", source)
         self.assertIn("CloseApplications=no", source)
         self.assertIn("RestartApplications=no", source)
         self.assertIn("function InitializeSetup: Boolean;", source)
         initialize = source.split("function InitializeSetup: Boolean;", 1)[1].split("function PrepareToInstall", 1)[0]
         self.assertIn("ExtractTemporaryFile('wsldesktop.exe');", initialize)
-        self.assertIn("ErrorText := ShutdownError(ExpandConstant('{tmp}\\wsldesktop.exe'), True);", initialize)
+        self.assertIn(
+            "ErrorText := ShutdownError(ExpandConstant('{tmp}\\wsldesktop.exe'), True);",
+            initialize,
+            "InitializeSetup must negotiate shutdown before Setup's early AppMutex check",
+        )
         self.assertIn("Result := ErrorText = '';", initialize)
-        self.assertIn("Result := ShutdownError(ExpandConstant('{tmp}\\wsldesktop.exe'), True);", source)
+        prepare = source.split("function PrepareToInstall", 1)[1].split("function HasPurgeSwitch", 1)[0]
+        self.assertIn(
+            "Result := ShutdownError(ExpandConstant('{tmp}\\wsldesktop.exe'), True);",
+            prepare,
+            "PrepareToInstall must recheck shutdown negotiation before replacing files",
+        )
         self.assertIn("ErrorText := ShutdownError(ExpandConstant('{app}\\wsldesktop.exe'), False);", source)
+        self.assertNotIn("taskkill", source.lower())
+        self.assertNotIn("terminateprocess", source.lower())
+        self.assertIn("ContainsRegisteredDistro(Root)", source)
+        self.assertIn("(GetFileAttributesW(Root) and ReparsePoint) <> 0", source)
+        self.assertIn("procedure RemoveOwnedRunEntry;", source)
 
     def test_checksums_cover_the_exact_published_artifacts(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -787,7 +787,7 @@ impl InstallDialog {
             .find(|d| d.name == name)
             .cloned();
         let log_view = div()
-            .font_family("monospace")
+            .font_family(cx.theme().mono_font_family.clone())
             .text_xs()
             .max_h(window.viewport_size().height * 0.25)
             .overflow_y_scrollbar()

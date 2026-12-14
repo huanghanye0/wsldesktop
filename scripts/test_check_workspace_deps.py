@@ -1,9 +1,11 @@
 import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
 import check_workspace_deps
-from check_workspace_deps import check_metadata
+from check_workspace_deps import check_metadata, check_repository
 
 
 def make_metadata(nodes_by_name):
@@ -205,11 +207,177 @@ class CheckWorkspaceDepsTest(unittest.TestCase):
             f"expected activated gpui-pre violation, got: {violations}",
         )
 
+    def test_rejects_direct_win32_or_i18n_in_ui_and_app(self):
+        for member, dep in (
+            ("wsldesktop-ui", "windows"),
+            ("wsldesktop-ui", "windows-sys"),
+            ("wsldesktop-ui", "windows-core"),
+            ("wsldesktop-app", "windows"),
+            ("wsldesktop-app", "windows-sys"),
+            ("wsldesktop-app", "windows-core"),
+            ("wsldesktop-app", "rust-i18n"),
+        ):
+            with self.subTest(member=member, dep=dep):
+                graph = valid_workspace_graph()
+                graph.setdefault(dep, [])
+                graph[member].append(dep)
+                violations = check_metadata(make_metadata(graph))
+                self.assertTrue(
+                    any(member in v and dep in v for v in violations),
+                    f"expected {member} -> {dep} direct violation, got: {violations}",
+                )
+
+    def test_allows_transitive_win32_in_ui_and_app(self):
+        graph = valid_workspace_graph()
+        graph["gpui-fast"].append("windows")
+        self.assertEqual(check_metadata(make_metadata(graph)), [])
+
     def test_main_reads_cargo_metadata_as_utf8(self):
         fake_proc = MagicMock(stdout=json.dumps(make_metadata(valid_workspace_graph())))
         with patch("check_workspace_deps.subprocess.run", return_value=fake_proc) as run:
             self.assertEqual(check_workspace_deps.main(), 0)
         self.assertEqual(run.call_args.kwargs.get("encoding"), "utf-8")
+
+
+def _seed_valid_repo(root: Path):
+    (root / ".cargo").mkdir(parents=True)
+    (root / ".cargo" / "config.toml").write_text(
+        '[target.x86_64-pc-windows-msvc]\n'
+        'rustflags = ["-C", "link-arg=/STACK:8388608"]\n'
+        '[target.aarch64-pc-windows-msvc]\n'
+        'rustflags = ["-C", "link-arg=/STACK:8388608"]\n'
+        '[env]\n'
+        'RUST_MIN_STACK = "8388608"\n',
+        encoding="utf-8",
+    )
+    manifest = root / "crates" / "wsldesktop-app" / "app.manifest"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text(
+        '<assembly xmlns="urn:schemas-microsoft-com:asm.v1">'
+        '<trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security>'
+        '<requestedPrivileges><requestedExecutionLevel level="asInvoker" uiAccess="false"/>'
+        "</requestedPrivileges></security></trustInfo></assembly>",
+        encoding="utf-8",
+    )
+    for rel in check_workspace_deps.FORBID_UNSAFE_ROOTS:
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("#![forbid(unsafe_code)]\n", encoding="utf-8")
+    (root / "crates" / "wsldesktop-app" / "src" / "coordinator.rs").write_text(
+        "pub struct AppStores {\n"
+        "    settings: Entity<AppSettingsStore>,\n"
+        "    navigation: Entity<NavigationStore>,\n"
+        "    wsl: Entity<WslStore>,\n"
+        "    wslc: Entity<WslcStore>,\n"
+        "    tasks: Entity<TaskCenterStore>,\n"
+        "}\n"
+        "impl AppCoordinator {\n"
+        "    pub fn apply_locale(&mut self) {\n"
+        "        gpui_kit::component::set_locale(\"en\");\n"
+        "    }\n"
+        "}\n",
+        encoding="utf-8",
+    )
+
+
+class RepositoryInvariantsTest(unittest.TestCase):
+    def test_valid_repository_snapshot_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _seed_valid_repo(root)
+            self.assertEqual(check_repository(root), [])
+
+    def test_rejects_missing_stack_settings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _seed_valid_repo(root)
+            (root / ".cargo" / "config.toml").write_text(
+                '[target.x86_64-pc-windows-msvc]\nrustflags = []\n',
+                encoding="utf-8",
+            )
+            violations = check_repository(root)
+            self.assertTrue(any("x86_64-pc-windows-msvc" in v for v in violations))
+            self.assertTrue(any("aarch64-pc-windows-msvc" in v for v in violations))
+            self.assertTrue(any("RUST_MIN_STACK" in v for v in violations))
+
+    def test_rejects_elevated_app_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _seed_valid_repo(root)
+            (root / "crates" / "wsldesktop-app" / "app.manifest").write_text(
+                '<assembly><requestedExecutionLevel level="requireAdministrator" uiAccess="false"/></assembly>',
+                encoding="utf-8",
+            )
+            violations = check_repository(root)
+            self.assertTrue(any("asInvoker" in v for v in violations))
+
+    def test_rejects_missing_forbid_unsafe_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _seed_valid_repo(root)
+            (root / "crates" / "wsldesktop-ui" / "src" / "lib.rs").write_text(
+                "// #![forbid(unsafe_code)]\npub mod theme;\n",
+                encoding="utf-8",
+            )
+            violations = check_repository(root)
+            self.assertTrue(
+                any("wsldesktop-ui/src/lib.rs" in v and "forbid(unsafe_code)" in v for v in violations)
+            )
+
+    def test_rejects_direct_set_locale_outside_apply_locale(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _seed_valid_repo(root)
+            (root / "crates" / "wsldesktop-app" / "src" / "shell.rs").write_text(
+                'fn switch() { gpui_kit::component::set_locale("zh-CN"); }\n',
+                encoding="utf-8",
+            )
+            violations = check_repository(root)
+            self.assertTrue(any("AppCoordinator::apply_locale" in v for v in violations))
+
+    def test_rejects_blocking_io_in_background_executor_spawn_and_unbounded_channels(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _seed_valid_repo(root)
+            (root / "crates" / "wsldesktop-app" / "src" / "bad.rs").write_text(
+                "fn f() {\n"
+                "    let _ = async_channel::unbounded::<u8>();\n"
+                "    cx.background_executor().spawn(async move { std::fs::read(\"x\") });\n"
+                "    let _ = std::process::Command::new(\"wsl\");\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            violations = check_repository(root)
+            self.assertTrue(any("unbounded" in v for v in violations))
+            self.assertTrue(any("background_executor().spawn" in v for v in violations))
+            self.assertTrue(any("std::process::Command" in v for v in violations))
+
+    def test_rejects_extra_global_extra_store_and_coupled_store_fields(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _seed_valid_repo(root)
+            (root / "crates" / "wsldesktop-app" / "src" / "extra.rs").write_text(
+                "struct RogueGlobal;\n"
+                "impl Global for RogueGlobal {}\n"
+                "pub struct WslStore { table: TableState, other: Entity<WslcStore> }\n",
+                encoding="utf-8",
+            )
+            (root / "crates" / "wsldesktop-app" / "src" / "coordinator.rs").write_text(
+                "pub struct AppStores {\n"
+                "    settings: Entity<AppSettingsStore>,\n"
+                "    navigation: Entity<NavigationStore>,\n"
+                "    wsl: Entity<WslStore>,\n"
+                "    wslc: Entity<WslcStore>,\n"
+                "    tasks: Entity<TaskCenterStore>,\n"
+                "    extra: Entity<ExtraStore>,\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            violations = check_repository(root)
+            self.assertTrue(any("RogueGlobal" in v for v in violations))
+            self.assertTrue(any("TableState" in v for v in violations))
+            self.assertTrue(any("Entity<" in v for v in violations))
+            self.assertTrue(any("AppStores" in v for v in violations))
 
 
 if __name__ == "__main__":

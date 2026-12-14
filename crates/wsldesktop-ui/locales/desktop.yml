@@ -14,30 +14,15 @@ desktop.tray_wslc:
 desktop.close_title:
   en: "Close WSLDesktop?"
   zh-CN: "关闭 WSLDesktop？"
-desktop.close_description:
-  en: "Choose whether to keep WSLDesktop available in the system tray or exit completely."
-  zh-CN: "选择让 WSLDesktop 在系统托盘静默待命，或彻底退出桌面客户端。"
 desktop.hide:
   en: "Hide to tray"
   zh-CN: "隐藏到托盘"
-desktop.hide_description:
-  en: "Closes the main window while staying ready in the tray without interrupting active workloads."
-  zh-CN: "关闭主窗口并在系统托盘驻留，随时一键唤起，不会中断正在运行的工作负载。"
 desktop.quit:
   en: "Quit"
-  zh-CN: "彻底退出"
-desktop.quit_description:
-  en: "Exits the desktop client and removes the tray icon. Active tasks or keepalive handles may prompt before exit."
-  zh-CN: "彻底结束桌面客户端并移除托盘图标；若有活跃任务或保活句柄将在退出前提示确认。"
-desktop.recommended:
-  en: "Recommended"
-  zh-CN: "推荐"
+  zh-CN: "退出"
 desktop.remember:
   en: "Remember this choice"
   zh-CN: "记住此选择"
-desktop.remember_hint:
-  en: "You can change this behavior anytime in Settings → General."
-  zh-CN: "可随时在「设置 → 通用」中重新调整关闭窗口行为。"
 desktop.active_tasks_count:
   en: "%{count} active"
   zh-CN: "%{count} 个活跃任务"
@@ -51,17 +36,17 @@ desktop.tasks_title:
   en: "Cancel active tasks and quit?"
   zh-CN: "取消进行中的任务并退出？"
 desktop.tasks_body:
-  en: "WSLDesktop will wait for cancellation and cleanup before quitting."
-  zh-CN: "WSLDesktop 将等待任务取消及清理完成后退出。"
+  en: "Active tasks will be cancelled before quitting."
+  zh-CN: "将取消进行中的任务后退出。"
 desktop.cancel_exit:
   en: "Cancel tasks and quit"
   zh-CN: "取消任务并退出"
 desktop.keepalive_title:
-  en: "Release Distro keepalive and quit?"
-  zh-CN: "释放发行版保活并退出？"
+  en: "Release keepalive and quit?"
+  zh-CN: "释放保活并退出？"
 desktop.keepalive_body:
-  en: "Keepalive will be released for %{distros}. Distros with no other activity may stop."
-  zh-CN: "将释放 %{distros} 的保活句柄。没有其他活动的发行版可能停止。"
+  en: "Keepalive for %{distros} will be released."
+  zh-CN: "将释放 %{distros} 的保活。"
 desktop.suppress_keepalive:
   en: "Do not remind me about releasing keepalive"
   zh-CN: "不再提醒释放保活"

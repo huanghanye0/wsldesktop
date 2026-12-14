@@ -114,9 +114,36 @@ pub type FakeCommandRunner = Fake<CommandSpec, CommandOutput>;
 pub type FakeRegistryPort = Fake<(), Vec<RegistryDistro>>;
 pub type FakeDiskMetadataPort = Fake<PathBuf, DiskObservation>;
 pub type FakeHostTelemetryPort = Fake<(), HostTelemetrySnapshot>;
-pub type FakeUpdateCheckerPort = Fake<UpdateRequest, Option<ReleaseInfo>>;
 pub type FakeWslcInspect =
     Fake<(String, WslcResourceKind, String), Vec<serde_json::Map<String, serde_json::Value>>>;
+
+#[derive(Debug)]
+pub struct FakeUpdateCheckerPort {
+    checks: Fake<UpdateRequest, Option<ReleaseInfo>>,
+    downloads: Fake<UpdateDownloadRequest, UpdateDownloadOutcome>,
+}
+
+impl Default for FakeUpdateCheckerPort {
+    fn default() -> Self {
+        Self {
+            checks: Fake::default(),
+            downloads: Fake::new(UpdateDownloadOutcome::InstallerLaunched),
+        }
+    }
+}
+
+impl std::ops::Deref for FakeUpdateCheckerPort {
+    type Target = Fake<UpdateRequest, Option<ReleaseInfo>>;
+    fn deref(&self) -> &Self::Target {
+        &self.checks
+    }
+}
+
+impl FakeUpdateCheckerPort {
+    pub fn downloads(&self) -> &Fake<UpdateDownloadRequest, UpdateDownloadOutcome> {
+        &self.downloads
+    }
+}
 
 impl DiskMetadataPort for FakeDiskMetadataPort {
     fn inspect(&self, path: &Path) -> DiskObservation {
@@ -148,7 +175,34 @@ impl HostTelemetryPort for FakeHostTelemetryPort {
 }
 impl UpdateCheckerPort for FakeUpdateCheckerPort {
     fn check(&self, request: &UpdateRequest) -> DomainResult<Option<ReleaseInfo>> {
-        self.invoke(request.clone())
+        self.checks.invoke(request.clone())
+    }
+    fn download_and_install(
+        &self,
+        request: &UpdateDownloadRequest,
+        cancellation: &CancellationToken,
+        progress: &dyn UpdateProgressSink,
+    ) -> DomainResult<UpdateDownloadOutcome> {
+        let total = match request.mode {
+            UpdateInstallMode::Installer => request
+                .release
+                .installer_asset
+                .as_ref()
+                .and_then(|a| a.size),
+            UpdateInstallMode::Portable => {
+                request.release.portable_asset.as_ref().and_then(|a| a.size)
+            }
+        };
+        if let Some(total) = total {
+            progress.progress(total / 2, Some(total));
+        }
+        let outcome = self
+            .downloads
+            .invoke_with_cancellation(request.clone(), cancellation)?;
+        if let Some(total) = total {
+            progress.progress(total, Some(total));
+        }
+        Ok(outcome)
     }
 }
 

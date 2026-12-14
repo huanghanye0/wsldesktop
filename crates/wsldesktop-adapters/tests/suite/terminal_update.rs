@@ -202,3 +202,176 @@ fn release_build_metadata_does_not_make_an_equal_version_an_upgrade() {
             .is_none()
     );
 }
+
+#[test]
+fn release_assets_and_checksums_are_parsed_and_untrusted_urls_rejected() {
+    let setup_hash = "a".repeat(64);
+    let portable_hash = "b".repeat(64);
+    let payload = serde_json::to_vec(&serde_json::json!({
+        "tag_name": "v2.0.0",
+        "html_url": "https://github.com/huanghanye0/wsldesktop/releases/tag/v2.0.0",
+        "body": "Notes",
+        "draft": false,
+        "prerelease": false,
+        "assets": [
+            {
+                "name": "WSLDesktop-2.0.0-x64-setup.exe",
+                "browser_download_url": "https://github.com/huanghanye0/wsldesktop/releases/download/v2.0.0/WSLDesktop-2.0.0-x64-setup.exe",
+                "size": 12345,
+                "digest": format!("sha256:{}", setup_hash.to_uppercase())
+            },
+            {
+                "name": "WSLDesktop-2.0.0-x64-portable.zip",
+                "browser_download_url": "https://github.com/huanghanye0/wsldesktop/releases/download/v2.0.0/WSLDesktop-2.0.0-x64-portable.zip",
+                "size": 23456,
+                "digest": format!("sha256:{portable_hash}")
+            },
+            {
+                "name": "SHA256SUMS.txt",
+                "browser_download_url": "https://github.com/huanghanye0/wsldesktop/releases/download/v2.0.0/SHA256SUMS.txt"
+            }
+        ]
+    }))
+    .unwrap();
+    let release = parse_release_response(&payload, &update_request("1.0.0"))
+        .unwrap()
+        .unwrap();
+    let installer = release.installer_asset.as_ref().unwrap();
+    assert_eq!(installer.name, "WSLDesktop-2.0.0-x64-setup.exe");
+    assert_eq!(installer.size, Some(12345));
+    assert_eq!(installer.sha256.as_deref(), Some(setup_hash.as_str()));
+    let portable = release.portable_asset.as_ref().unwrap();
+    assert_eq!(portable.name, "WSLDesktop-2.0.0-x64-portable.zip");
+    assert_eq!(portable.sha256.as_deref(), Some(portable_hash.as_str()));
+    assert_eq!(
+        release.checksums_url.as_deref(),
+        Some("https://github.com/huanghanye0/wsldesktop/releases/download/v2.0.0/SHA256SUMS.txt")
+    );
+
+    let forged = serde_json::to_vec(&serde_json::json!({
+        "tag_name": "v2.0.0",
+        "html_url": "https://github.com/huanghanye0/wsldesktop/releases/tag/v2.0.0",
+        "body": "Notes",
+        "draft": false,
+        "prerelease": false,
+        "assets": [
+            {
+                "name": "WSLDesktop-2.0.0-x64-setup.exe",
+                "browser_download_url": "https://evil.example/WSLDesktop-2.0.0-x64-setup.exe"
+            }
+        ]
+    }))
+    .unwrap();
+    let forged_release = parse_release_response(&forged, &update_request("1.0.0"))
+        .unwrap()
+        .unwrap();
+    assert!(forged_release.installer_asset.is_none());
+}
+
+#[test]
+fn sha256sums_and_download_redirect_url_validation_enforce_constraints() {
+    use wsldesktop_adapters::update::{parse_allowed_download_url, parse_sha256sums};
+    let h1 = "0123456789abcdef".repeat(4);
+    let h2 = "fedcba9876543210".repeat(4);
+    let sums = format!(
+        "{h1}  WSLDesktop-2.0.0-x64-setup.exe\n{h2} *./WSLDesktop-2.0.0-x64-portable.zip\n"
+    );
+    assert_eq!(
+        parse_sha256sums(sums.as_bytes(), "WSLDesktop-2.0.0-x64-setup.exe").as_deref(),
+        Some(h1.as_str())
+    );
+    assert_eq!(
+        parse_sha256sums(sums.as_bytes(), "WSLDesktop-2.0.0-x64-portable.zip").as_deref(),
+        Some(h2.as_str())
+    );
+    assert!(parse_sha256sums(sums.as_bytes(), "missing.exe").is_none());
+
+    assert!(
+        parse_allowed_download_url(
+            "https://objects.githubusercontent.com/github-production-release-asset/foo?token=1"
+        )
+        .is_ok()
+    );
+    assert!(
+        parse_allowed_download_url("https://release-assets.githubusercontent.com/assets/123")
+            .is_ok()
+    );
+    for rejected in [
+        "http://github.com/huanghanye0/wsldesktop/releases/download/v2.0.0/file.exe",
+        "https://evil.example/file.exe",
+        "https://user@github.com/file.exe",
+        "https://github.com:8443/file.exe",
+        "https://github.com/bad path",
+    ] {
+        assert!(
+            parse_allowed_download_url(rejected).is_err(),
+            "expected rejection for {rejected}"
+        );
+    }
+}
+
+#[test]
+fn portable_archive_extract_swap_and_backup_cleanup_preserve_data() {
+    use std::io::Write;
+    use wsldesktop_adapters::update::{
+        apply_portable_swap, cleanup_stale_portable_backup, extract_portable_archive,
+        portable_backup_path,
+    };
+
+    let root = std::env::temp_dir().join(format!(
+        "wsldesktop-portable-update-test-{}",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_dir_all(&root);
+    let app_dir = root.join("app");
+    let staging = root.join("staging");
+    std::fs::create_dir_all(&app_dir).unwrap();
+    std::fs::create_dir_all(&staging).unwrap();
+    let exe_path = app_dir.join("wsldesktop.exe");
+    let data_file = app_dir.join("data").join("settings.json");
+    std::fs::create_dir_all(data_file.parent().unwrap()).unwrap();
+    std::fs::write(&exe_path, b"old-binary").unwrap();
+    std::fs::write(&data_file, b"{\"keep\":true}").unwrap();
+
+    let zip_path = root.join("update.zip");
+    {
+        let file = std::fs::File::create(&zip_path).unwrap();
+        let mut writer = zip::ZipWriter::new(file);
+        let opts = zip::write::SimpleFileOptions::default();
+        writer.start_file("wsldesktop.exe", opts).unwrap();
+        writer.write_all(b"new-binary").unwrap();
+        writer.start_file("LICENSE", opts).unwrap();
+        writer.write_all(b"MIT").unwrap();
+        writer.start_file("portable.flag", opts).unwrap();
+        writer.finish().unwrap();
+    }
+
+    let (staged_exe, staged_license) = extract_portable_archive(&zip_path, &staging).unwrap();
+    apply_portable_swap(&exe_path, &staged_exe, staged_license.as_deref()).unwrap();
+    assert_eq!(std::fs::read(&exe_path).unwrap(), b"new-binary");
+    assert_eq!(std::fs::read(app_dir.join("LICENSE")).unwrap(), b"MIT");
+    assert_eq!(
+        std::fs::read(portable_backup_path(&exe_path)).unwrap(),
+        b"old-binary"
+    );
+    assert_eq!(std::fs::read(&data_file).unwrap(), b"{\"keep\":true}");
+
+    cleanup_stale_portable_backup(&exe_path);
+    assert!(!portable_backup_path(&exe_path).exists());
+
+    // Zip with path traversal must be rejected.
+    let bad_zip = root.join("bad.zip");
+    {
+        let file = std::fs::File::create(&bad_zip).unwrap();
+        let mut writer = zip::ZipWriter::new(file);
+        let opts = zip::write::SimpleFileOptions::default();
+        writer.start_file("../evil.exe", opts).unwrap();
+        writer.write_all(b"bad").unwrap();
+        writer.finish().unwrap();
+    }
+    let bad_staging = root.join("bad-staging");
+    std::fs::create_dir_all(&bad_staging).unwrap();
+    assert!(extract_portable_archive(&bad_zip, &bad_staging).is_err());
+
+    let _ = std::fs::remove_dir_all(&root);
+}

@@ -170,6 +170,7 @@ pub struct MainWindowView {
     focus: FocusHandle,
     search: Entity<CommandState>,
     language: Entity<SelectState<SearchableVec<SharedString>>>,
+    ui_font: Entity<SelectState<SearchableVec<FontChoice>>>,
     terminal_profile: Entity<SelectState<SearchableVec<TerminalProfileChoice>>>,
     image_registry: Entity<InputState>,
     image_registry_draft: Option<DirtyDraft>,
@@ -221,6 +222,16 @@ impl MainWindowView {
                 cx,
             )
         });
+        let (font_choices, initial_font_ix) = font_items(prefs.ui_font_family.as_deref(), cx);
+        let ui_font = cx.new(|cx| {
+            SelectState::new(
+                font_choices,
+                Some(IndexPath::new(0).row(initial_font_ix)),
+                window,
+                cx,
+            )
+            .searchable(true)
+        });
         let terminal_profile = cx.new(|cx| {
             SelectState::new(
                 terminal_profile_items(),
@@ -270,6 +281,7 @@ impl MainWindowView {
             focus,
             search,
             language,
+            ui_font,
             terminal_profile,
             image_registry,
             image_registry_draft: None,
@@ -408,6 +420,15 @@ impl MainWindowView {
                 },
             ),
             cx.subscribe(
+                &self.ui_font,
+                |this, _, event: &SelectEvent<SearchableVec<FontChoice>>, cx| {
+                    if let SelectEvent::Confirm(Some(choice)) = event {
+                        let font = choice.clone();
+                        this.update_preferences(cx, |prefs| prefs.ui_font_family = font);
+                    }
+                },
+            ),
+            cx.subscribe(
                 &self.terminal_profile,
                 |this, _, event: &SelectEvent<SearchableVec<TerminalProfileChoice>>, cx| {
                     if let SelectEvent::Confirm(Some(profile)) = event {
@@ -464,13 +485,19 @@ impl MainWindowView {
     }
 
     fn on_settings_changed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let (terminal_ix, expected) = {
+        let (terminal_ix, ui_font_pref, expected) = {
             let prefs = self.stores.settings().read(cx).preferences();
             (
                 terminal_profile_ix(&prefs.terminal_profile),
+                prefs.ui_font_family.clone(),
                 prefs.default_image_registry.clone().unwrap_or_default(),
             )
         };
+        let (font_choices, selected_font) = font_items(ui_font_pref.as_deref(), cx);
+        self.ui_font.update(cx, |state, cx| {
+            state.set_items(font_choices, window, cx);
+            state.set_selected_index(Some(IndexPath::new(0).row(selected_font)), window, cx);
+        });
         self.terminal_profile.update(cx, |state, cx| {
             state.set_selected_index(Some(IndexPath::new(0).row(terminal_ix)), window, cx);
         });
@@ -775,16 +802,22 @@ impl MainWindowView {
     }
     fn sync_locale(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         window.set_window_title(&self.window_title(cx));
-        let (lang_ix, terminal_ix) = {
+        let (lang_ix, ui_font_pref, terminal_ix) = {
             let prefs = self.stores.settings().read(cx).preferences();
             (
                 language_ix(prefs.locale_preference),
+                prefs.ui_font_family.clone(),
                 terminal_profile_ix(&prefs.terminal_profile),
             )
         };
         self.language.update(cx, |state, cx| {
             state.set_items(language_items(), window, cx);
             state.set_selected_index(Some(IndexPath::new(0).row(lang_ix)), window, cx);
+        });
+        let (font_choices, selected_font) = font_items(ui_font_pref.as_deref(), cx);
+        self.ui_font.update(cx, |state, cx| {
+            state.set_items(font_choices, window, cx);
+            state.set_selected_index(Some(IndexPath::new(0).row(selected_font)), window, cx);
         });
         self.terminal_profile.update(cx, |state, cx| {
             state.set_items(terminal_profile_items(), window, cx);
@@ -2217,6 +2250,17 @@ impl MainWindowView {
                 theme_tabs,
                 false,
             ));
+        let font_row = settings_divider_row(cx).flex_wrap().child(settings_field(
+            tr!("settings.font"),
+            div().flex_1().min_w(rems(12.)).child(
+                Select::new(&self.ui_font)
+                    .id("font-select")
+                    .small()
+                    .placeholder(tr!("settings.font_placeholder"))
+                    .accessibility_label(tr!("settings.font")),
+            ),
+            true,
+        ));
         let terminal_row = settings_divider_row(cx)
             .flex_wrap()
             .child(settings_field(
@@ -2323,6 +2367,7 @@ impl MainWindowView {
                                 .p_4()
                                 .gap_3()
                                 .child(language_row)
+                                .child(font_row)
                                 .child(terminal_row)
                                 .child(registry_row),
                         )
@@ -2812,6 +2857,55 @@ fn language_items() -> SearchableVec<SharedString> {
         "简体中文".into(),
         "English".into(),
     ])
+}
+
+#[derive(Clone)]
+struct FontChoice {
+    label: SharedString,
+    value: Option<String>,
+}
+
+impl SelectItem for FontChoice {
+    type Value = Option<String>;
+    fn title(&self) -> SharedString {
+        self.label.clone()
+    }
+    fn value(&self) -> &Self::Value {
+        &self.value
+    }
+}
+
+fn font_items(current: Option<&str>, cx: &App) -> (SearchableVec<FontChoice>, usize) {
+    let mut fonts = wsldesktop_ui::theme::installed_system_fonts(cx);
+    if let Some(selected) = current.map(str::trim).filter(|s| !s.is_empty())
+        && !fonts.iter().any(|f| f == selected)
+    {
+        fonts.push(selected.to_owned());
+        fonts.sort_by(|a, b| {
+            a.to_ascii_lowercase()
+                .cmp(&b.to_ascii_lowercase())
+                .then_with(|| a.cmp(b))
+        });
+    }
+    let mut items = Vec::with_capacity(fonts.len() + 1);
+    items.push(FontChoice {
+        label: tr!("settings.follow_system").into(),
+        value: None,
+    });
+    items.extend(fonts.into_iter().map(|name| FontChoice {
+        label: name.clone().into(),
+        value: Some(name),
+    }));
+    let selected_ix = current
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .and_then(|target| {
+            items
+                .iter()
+                .position(|item| item.value.as_deref() == Some(target))
+        })
+        .unwrap_or(0);
+    (SearchableVec::new(items), selected_ix)
 }
 
 #[derive(Clone)]
