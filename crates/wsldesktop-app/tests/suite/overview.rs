@@ -1,4 +1,6 @@
-use crate::support::{OtherWindow, UiFixture, UiFixtureOptions, lock_ui, wait_until};
+use crate::support::{
+    OtherWindow, UiFixture, UiFixtureOptions, lock_ui, open_test_window, wait_until,
+};
 use gpui_kit::{
     AppContext, ScrollDelta, TestAppContext, WindowOptions, point, px, size, test::TestWindowExt,
 };
@@ -307,11 +309,8 @@ fn overview_telemetry_stops_on_navigation_focus_loss_and_window_destruction(
     assert_eq!(h.count(), stopped);
     h.route(cx, Route::Overview);
     wait_until(cx, "resumed sample", |_| h.count() > stopped);
-    let (other, _) = cx.update(|cx| {
-        gpui_kit::open_window(WindowOptions::default(), cx, |_, cx| {
-            cx.new(|_| OtherWindow)
-        })
-        .unwrap()
+    let (other, _) = open_test_window(cx, WindowOptions::default(), |_, cx| {
+        cx.new(|_| OtherWindow)
     });
     cx.update_window(other, |_, w, _| w.activate_window())
         .unwrap();

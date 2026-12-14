@@ -1,4 +1,6 @@
-use crate::support::{OtherWindow, ServiceSetup, TestDir, install_coordinator, wait_until};
+use crate::support::{
+    OtherWindow, ServiceSetup, TestDir, install_coordinator, open_test_window, wait_until,
+};
 use gpui_kit::{AppContext, TestAppContext, WindowOptions, WindowVisibility};
 use std::{sync::Arc, time::Duration};
 use wsldesktop_app::{
@@ -35,7 +37,7 @@ fn stats_sample_only_the_selected_container_in_the_foreground_stats_tab(cx: &mut
             ..Default::default()
         },
     );
-    let (handle, inspector, stores) = cx.update(|cx| {
+    let stores = cx.update(|cx| {
         let stores = coordinator.read(cx).stores().clone();
         stores.wslc().update(cx, |s, cx| {
             s.apply_snapshot(RefreshEpoch::new(1), Ok(snapshot), cx)
@@ -46,19 +48,14 @@ fn stats_sample_only_the_selected_container_in_the_foreground_stats_tab(cx: &mut
             nav.session = Some("sandbox".into());
             store.set_snapshot(nav, cx);
         });
-        let (handle, inspector) =
-            gpui_kit::open_window(WindowOptions::default(), cx, |window, cx| {
-                let sync = cx.new(|cx| {
-                    wsldesktop_app::features::wslc::sync::WslcSynchronization::new(
-                        coordinator,
-                        window,
-                        cx,
-                    )
-                });
-                cx.new(|cx| ContainerInspector::new(stores.clone(), sync, window, cx))
-            })
-            .unwrap();
-        (handle, inspector, stores)
+        stores
+    });
+    let stores_for_window = stores.clone();
+    let (handle, inspector) = open_test_window(cx, WindowOptions::default(), move |window, cx| {
+        let sync = cx.new(|cx| {
+            wsldesktop_app::features::wslc::sync::WslcSynchronization::new(coordinator, window, cx)
+        });
+        cx.new(|cx| ContainerInspector::new(stores_for_window, sync, window, cx))
     });
     cx.update_window(handle, |_, w, cx| {
         w.activate_window();
@@ -115,11 +112,8 @@ fn stats_sample_only_the_selected_container_in_the_foreground_stats_tab(cx: &mut
         gateway.stats().calls().len() == 3
     });
 
-    let (other, _) = cx.update(|cx| {
-        gpui_kit::open_window(WindowOptions::default(), cx, |_, cx| {
-            cx.new(|_| OtherWindow)
-        })
-        .unwrap()
+    let (other, _) = open_test_window(cx, WindowOptions::default(), |_, cx| {
+        cx.new(|_| OtherWindow)
     });
     cx.update_window(other, |_, w, _| w.activate_window())
         .unwrap();

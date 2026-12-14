@@ -132,6 +132,8 @@ impl DesktopRuntime {
                     }
                     this.state = state;
                     this.terminating = true;
+                    this.opening_window = None;
+                    this.pending_window_actions.clear();
                     if let Some(window) = this.window.take() {
                         let _ = window.update(cx, |_, window, _| window.remove_window());
                     }

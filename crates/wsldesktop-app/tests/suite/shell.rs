@@ -1,6 +1,6 @@
 use crate::support::{
-    ServiceSetup, TestDir, UiFixture, contained, install_coordinator, lock_ui, separate, wait_app,
-    window_options,
+    ServiceSetup, TestDir, UiFixture, contained, install_coordinator, lock_ui, open_test_window,
+    separate, wait_app, window_options,
 };
 use gpui_kit::{
     AppContext, ClipboardItem, ElementId, Modifiers, MouseButton, MouseDownEvent, Pixels,
@@ -512,11 +512,8 @@ fn shell_renders_production_navigation_at_the_minimum_window_size(cx: &mut TestA
             ..Default::default()
         },
     );
-    let (handle, _) = cx.update(|cx| {
-        gpui_kit::open_window(window_options(960., 620.), cx, |window, cx| {
-            cx.new(|cx| MainWindowView::new(coordinator, window, cx))
-        })
-        .unwrap()
+    let (handle, _) = open_test_window(cx, window_options(960., 620.), move |window, cx| {
+        cx.new(|cx| MainWindowView::new(coordinator, window, cx))
     });
     cx.update_window(handle, |_, window, cx| {
         window.render_frame(cx);
@@ -2723,11 +2720,9 @@ fn session_selection_tracks_navigation_after_window_recreation(cx: &mut TestAppC
     drop(f.view);
     cx.run_until_parked();
     assert!(weak.upgrade().is_none());
-    let (handle, _) = cx.update(|cx| {
-        gpui_kit::open_window(window_options(960., 620.), cx, |window, cx| {
-            cx.new(|cx| MainWindowView::new(f.coordinator.clone(), window, cx))
-        })
-        .unwrap()
+    let coordinator = f.coordinator.clone();
+    let (handle, _) = open_test_window(cx, window_options(960., 620.), move |window, cx| {
+        cx.new(|cx| MainWindowView::new(coordinator, window, cx))
     });
     cx.update_window(handle, |_, w, cx| {
         w.render_frame(cx);

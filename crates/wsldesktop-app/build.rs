@@ -1,9 +1,8 @@
 fn main() {
-    println!("cargo:rerun-if-changed=app.manifest");
     println!("cargo:rerun-if-changed=assets/app-icon.ico");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
-        let directory = std::env::var_os("CARGO_MANIFEST_DIR").expect("Cargo manifest directory");
-        let manifest = std::path::PathBuf::from(directory).join("app.manifest");
+        // gpui-fast-windows embeds RT_MANIFEST #1 (asInvoker, Common-Controls v6, PerMonitorV2 DPI);
+        // passing /MANIFEST:EMBED here causes CVTRES CVT1100 duplicate manifest failure.
         winresource::WindowsResource::new()
             .set_icon_with_id("assets/app-icon.ico", "1")
             .set("ProductName", "WSLDesktop")
@@ -14,10 +13,5 @@ fn main() {
             .set("LegalCopyright", "Copyright (c) 2026 huanghanye0")
             .compile()
             .expect("compile Windows application resources");
-        println!("cargo:rustc-link-arg-bin=wsldesktop=/MANIFEST:EMBED");
-        println!(
-            "cargo:rustc-link-arg-bin=wsldesktop=/MANIFESTINPUT:{}",
-            manifest.display()
-        );
     }
 }

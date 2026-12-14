@@ -773,3 +773,22 @@ fn close_prompt_renders_centered_without_overlap_and_cancels_cleanly(cx: &mut Te
         assert!(f.desktop.read_with(cx, |d, _| d.main_window().is_some()));
     }
 }
+
+#[gpui_kit::test]
+fn repeated_show_main_window_while_opening_creates_only_one_window(cx: &mut TestAppContext) {
+    let _guard = lock_ui();
+    let f = DesktopFixture::new(cx, LocalePreference::En, 960, 620);
+    f.hide(cx);
+    assert_eq!(cx.update(|cx| cx.windows().len()), 0);
+    f.set_ask_close(cx);
+    f.desktop.update(cx, |d, cx| {
+        d.show_main_window(cx).unwrap();
+        d.show_main_window(cx).unwrap();
+        d.request_close(cx);
+    });
+    cx.run_until_parked();
+    assert_eq!(cx.update(|cx| cx.windows().len()), 1);
+    f.draw_win(cx, |w, _| {
+        assert!(w.find("desktop-close-dialog").visible());
+    });
+}

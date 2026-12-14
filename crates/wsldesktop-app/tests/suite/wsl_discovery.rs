@@ -1,4 +1,4 @@
-use crate::support::{OtherWindow, ServiceSetup, TestDir, install_coordinator};
+use crate::support::{OtherWindow, ServiceSetup, TestDir, install_coordinator, open_test_window};
 use gpui_kit::{AppContext, TestAppContext, WindowOptions, WindowVisibility};
 use std::{
     sync::Arc,
@@ -32,11 +32,8 @@ fn foreground_polling_stops_when_hidden_and_drops_with_the_main_window(cx: &mut 
             ..Default::default()
         },
     );
-    let (handle, view) = cx.update(|cx| {
-        gpui_kit::open_window(WindowOptions::default(), cx, |w, cx| {
-            cx.new(|cx| MainWindowView::new(coordinator, w, cx))
-        })
-        .unwrap()
+    let (handle, view) = open_test_window(cx, WindowOptions::default(), move |w, cx| {
+        cx.new(|cx| MainWindowView::new(coordinator, w, cx))
     });
     cx.update_window(handle, |_, w, _| w.activate_window())
         .unwrap();
@@ -62,11 +59,8 @@ fn foreground_polling_stops_when_hidden_and_drops_with_the_main_window(cx: &mut 
     cx.run_until_parked();
     wait_for_calls(cx, &gateway, hidden + 1);
 
-    let (other, _) = cx.update(|cx| {
-        gpui_kit::open_window(WindowOptions::default(), cx, |_, cx| {
-            cx.new(|_| OtherWindow)
-        })
-        .unwrap()
+    let (other, _) = open_test_window(cx, WindowOptions::default(), |_, cx| {
+        cx.new(|_| OtherWindow)
     });
     cx.update_window(other, |_, w, _| w.activate_window())
         .unwrap();

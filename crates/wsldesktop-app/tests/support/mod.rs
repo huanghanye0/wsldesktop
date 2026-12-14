@@ -263,6 +263,23 @@ pub fn window_options(width: f32, height: f32) -> WindowOptions {
     }
 }
 
+pub fn open_test_window<V: Render>(
+    cx: &mut TestAppContext,
+    options: WindowOptions,
+    build: impl FnOnce(&mut Window, &mut App) -> Entity<V> + 'static,
+) -> (AnyWindowHandle, Entity<V>) {
+    let task = cx.update(|cx| gpui_kit::open_window(options, cx, build));
+    cx.run_until_parked();
+    let mut task = std::pin::pin!(task);
+    match std::future::Future::poll(
+        task.as_mut(),
+        &mut std::task::Context::from_waker(std::task::Waker::noop()),
+    ) {
+        std::task::Poll::Ready(result) => result.unwrap(),
+        std::task::Poll::Pending => panic!("open_window task did not finish"),
+    }
+}
+
 pub struct ServiceSetup {
     pub source: AppDataSource,
     pub wsl: Arc<dyn WslGateway>,
@@ -376,14 +393,12 @@ impl UiFixture {
                 history: opts.history,
             },
         );
-        let (handle, view) = cx.update(|cx| {
-            gpui_kit::open_window(
-                window_options(opts.dimensions.width, opts.dimensions.height),
-                cx,
-                |w, cx| cx.new(|cx| MainWindowView::new(coordinator.clone(), w, cx)),
-            )
-            .unwrap()
-        });
+        let coordinator_for_window = coordinator.clone();
+        let (handle, view) = open_test_window(
+            cx,
+            window_options(opts.dimensions.width, opts.dimensions.height),
+            move |w, cx| cx.new(|cx| MainWindowView::new(coordinator_for_window, w, cx)),
+        );
         Self {
             dir: opts.dir,
             handle,

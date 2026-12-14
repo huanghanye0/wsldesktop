@@ -1,11 +1,11 @@
 import collections
 import json
-from pathlib import Path
 import re
 import subprocess
 import sys
 import tomllib
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 
@@ -110,7 +110,9 @@ _SET_LOCALE_RE = re.compile(r"\bset_locale\s*\(")
 _BG_SPAWN_RE = re.compile(r"background_executor\s*\(\s*\)\s*\.\s*spawn\s*\(")
 _UNBOUNDED_CHANNEL_RE = re.compile(r"\basync_channel::unbounded\b")
 _STD_COMMAND_RE = re.compile(r"\b(?:std::)?process::Command\b")
-_IMPL_GLOBAL_RE = re.compile(r"\bimpl\s+(?:gpui_kit::)?Global\s+for\s+([A-Za-z0-9_]+)\b")
+_IMPL_GLOBAL_RE = re.compile(
+    r"\bimpl\s+(?:gpui_kit::)?Global\s+for\s+([A-Za-z0-9_]+)\b"
+)
 _STORE_STRUCT_RE = re.compile(r"\bstruct\s+([A-Za-z0-9_]*Store)\s*\{")
 _APP_STORES_STRUCT_RE = re.compile(r"\bstruct\s+AppStores\s*\{")
 _ENTITY_TYPE_RE = re.compile(r"\bEntity\s*<\s*([A-Za-z0-9_]+)\s*>")
@@ -163,7 +165,9 @@ def _active_dep_ids(node, pkg, is_workspace_member):
     active = []
     for dep in raw_deps:
         dep_name = dep.get("name", "")
-        matches = deps_by_key.get(dep_name) or deps_by_key.get(dep_name.replace("_", "-"))
+        matches = deps_by_key.get(dep_name) or deps_by_key.get(
+            dep_name.replace("_", "-")
+        )
         if not matches:
             if dep_name in excluded_dev_keys:
                 continue
@@ -207,14 +211,14 @@ def check_metadata(metadata):
 
     adjacency = {}
     node_features = {}
-    nodes_by_id = {node["id"]: node for node in metadata.get("resolve", {}).get("nodes", [])}
+    nodes_by_id = {
+        node["id"]: node for node in metadata.get("resolve", {}).get("nodes", [])
+    }
     for node in nodes_by_id.values():
         node_id = node["id"]
         pkg = packages_by_id.get(node_id)
         node_features[node_id] = set(node.get("features", []))
-        adjacency[node_id] = _active_dep_ids(
-            node, pkg, node_id in workspace_member_ids
-        )
+        adjacency[node_id] = _active_dep_ids(node, pkg, node_id in workspace_member_ids)
 
     violations = []
     for node_id, features in sorted(node_features.items()):
@@ -232,25 +236,30 @@ def check_metadata(metadata):
         for forbidden in (*GLOBAL_FORBIDDEN, *MEMBER_FORBIDDEN.get(member_name, ())):
             checked_reachable = reachable
             if member_name == "wsldesktop-core" and forbidden == "windows-sys":
-                production_deps = set(_active_dep_ids(
-                    nodes_by_id[member_id], packages_by_id.get(member_id), False
-                ))
+                production_deps = set(
+                    _active_dep_ids(
+                        nodes_by_id[member_id], packages_by_id.get(member_id), False
+                    )
+                )
                 checked_adjacency = dict(adjacency)
                 checked_adjacency[member_id] = [
-                    dep for dep in adjacency.get(member_id, ())
+                    dep
+                    for dep in adjacency.get(member_id, ())
                     if dep in production_deps or id_to_name.get(dep) != "proptest"
                 ]
-                checked_reachable = _reachable_packages(member_id, checked_adjacency, id_to_name)
-                checked_reachable |= {id_to_name[dep] for dep in adjacency.get(member_id, ())}
+                checked_reachable = _reachable_packages(
+                    member_id, checked_adjacency, id_to_name
+                )
+                checked_reachable |= {
+                    id_to_name[dep] for dep in adjacency.get(member_id, ())
+                }
             if forbidden in checked_reachable:
                 violations.append(
                     f"{member_name}: forbidden dependency '{forbidden}' is reachable"
                 )
 
         direct = {
-            id_to_name[dep]
-            for dep in adjacency.get(member_id, ())
-            if dep in id_to_name
+            id_to_name[dep] for dep in adjacency.get(member_id, ()) if dep in id_to_name
         }
         for forbidden in MEMBER_DIRECT_FORBIDDEN.get(member_name, ()):
             if forbidden in direct:
@@ -276,7 +285,7 @@ def check_metadata(metadata):
 def _strip_rust_comments(source):
     def replace(match):
         token = match.group(0)
-        if token.startswith("//") or token.startswith("/*"):
+        if token.startswith(("//", "/*")):
             return "\n" * token.count("\n")
         return token
 
@@ -342,7 +351,7 @@ def check_app_manifest(repo_root):
     ):
         return [
             "crates/wsldesktop-app/app.manifest: must preserve "
-            "requestedExecutionLevel level='asInvoker' uiAccess='false' so GUI stays non-elevated"
+            "requestedExecutionLevel level='asInvoker' uiAccess='false' so GUI stays non-elevated",
         ]
     return []
 
@@ -442,7 +451,10 @@ def check_source_invariants(repo_root):
         else:
             body = _extract_brace_block(code, stores_match.end() - 1)
             found_stores = _ENTITY_TYPE_RE.findall(body)
-            if len(found_stores) != len(EXPECTED_APP_STORES) or set(found_stores) != EXPECTED_APP_STORES:
+            if (
+                len(found_stores) != len(EXPECTED_APP_STORES)
+                or set(found_stores) != EXPECTED_APP_STORES
+            ):
                 violations.append(
                     "crates/wsldesktop-app/src/coordinator.rs: AppStores must hold exactly the five "
                     f"decoupled App-level stores {sorted(EXPECTED_APP_STORES)}, found {found_stores}"

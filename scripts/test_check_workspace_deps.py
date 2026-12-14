@@ -1,7 +1,7 @@
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import check_workspace_deps
@@ -69,7 +69,12 @@ class CheckWorkspaceDepsTest(unittest.TestCase):
         metadata = make_metadata(graph)
         core = next(p for p in metadata["packages"] if p["name"] == "wsldesktop-core")
         core["dependencies"] = [{"name": "tempfile", "kind": None, "optional": False}]
-        self.assertTrue(any("wsldesktop-core" in v and "windows-sys" in v for v in check_metadata(metadata)))
+        self.assertTrue(
+            any(
+                "wsldesktop-core" in v and "windows-sys" in v
+                for v in check_metadata(metadata)
+            )
+        )
 
     def test_rejects_other_test_helper_transitive_windows_sys(self):
         graph = valid_workspace_graph()
@@ -78,8 +83,15 @@ class CheckWorkspaceDepsTest(unittest.TestCase):
         graph["windows-sys"] = []
         metadata = make_metadata(graph)
         core = next(p for p in metadata["packages"] if p["name"] == "wsldesktop-core")
-        core["dependencies"] = [{"name": "host-win32-test-helper", "kind": "dev", "optional": False}]
-        self.assertTrue(any("wsldesktop-core" in v and "windows-sys" in v for v in check_metadata(metadata)))
+        core["dependencies"] = [
+            {"name": "host-win32-test-helper", "kind": "dev", "optional": False}
+        ]
+        self.assertTrue(
+            any(
+                "wsldesktop-core" in v and "windows-sys" in v
+                for v in check_metadata(metadata)
+            )
+        )
 
     def test_rejects_proptest_runtime_win32_dependencies(self):
         graph = valid_workspace_graph()
@@ -90,7 +102,12 @@ class CheckWorkspaceDepsTest(unittest.TestCase):
         metadata = make_metadata(graph)
         core = next(p for p in metadata["packages"] if p["name"] == "wsldesktop-core")
         core["dependencies"] = [{"name": "proptest", "kind": None, "optional": False}]
-        self.assertTrue(any("wsldesktop-core" in v and "windows-sys" in v for v in check_metadata(metadata)))
+        self.assertTrue(
+            any(
+                "wsldesktop-core" in v and "windows-sys" in v
+                for v in check_metadata(metadata)
+            )
+        )
 
     def test_rejects_direct_test_windows_sys(self):
         graph = valid_workspace_graph()
@@ -98,8 +115,15 @@ class CheckWorkspaceDepsTest(unittest.TestCase):
         graph["windows-sys"] = []
         metadata = make_metadata(graph)
         core = next(p for p in metadata["packages"] if p["name"] == "wsldesktop-core")
-        core["dependencies"] = [{"name": "windows-sys", "kind": "dev", "optional": False}]
-        self.assertTrue(any("wsldesktop-core" in v and "windows-sys" in v for v in check_metadata(metadata)))
+        core["dependencies"] = [
+            {"name": "windows-sys", "kind": "dev", "optional": False}
+        ]
+        self.assertTrue(
+            any(
+                "wsldesktop-core" in v and "windows-sys" in v
+                for v in check_metadata(metadata)
+            )
+        )
 
     def test_valid_workspace_graph_passes(self):
         violations = check_metadata(make_metadata(valid_workspace_graph()))
@@ -135,10 +159,7 @@ class CheckWorkspaceDepsTest(unittest.TestCase):
                 graph["wsldesktop-core"].append(forbidden)
                 violations = check_metadata(make_metadata(graph))
                 self.assertTrue(
-                    any(
-                        "wsldesktop-core" in v and forbidden in v
-                        for v in violations
-                    ),
+                    any("wsldesktop-core" in v and forbidden in v for v in violations),
                     f"expected wsldesktop-core -> {forbidden} violation, got: {violations}",
                 )
 
@@ -179,7 +200,9 @@ class CheckWorkspaceDepsTest(unittest.TestCase):
     def test_ignores_unactivated_optional_dep_and_rejects_activated_gpui_pre(self):
         metadata = make_metadata(valid_workspace_graph())
         metadata["packages"].append({"id": "pkg#gpui-pre", "name": "gpui-pre"})
-        metadata["resolve"]["nodes"].append({"id": "pkg#gpui-pre", "deps": [], "features": []})
+        metadata["resolve"]["nodes"].append(
+            {"id": "pkg#gpui-pre", "deps": [], "features": []}
+        )
         for pkg in metadata["packages"]:
             if pkg["name"] == "gpui-kit":
                 pkg["features"] = {
@@ -187,8 +210,18 @@ class CheckWorkspaceDepsTest(unittest.TestCase):
                     "gpui-pre": ["dep:gpui"],
                 }
                 pkg["dependencies"] = [
-                    {"name": "gpui-fast", "rename": None, "optional": True, "kind": None},
-                    {"name": "gpui-pre", "rename": "gpui", "optional": True, "kind": None},
+                    {
+                        "name": "gpui-fast",
+                        "rename": None,
+                        "optional": True,
+                        "kind": None,
+                    },
+                    {
+                        "name": "gpui-pre",
+                        "rename": "gpui",
+                        "optional": True,
+                        "kind": None,
+                    },
                 ]
         for node in metadata["resolve"]["nodes"]:
             if node["id"] == "pkg#gpui-kit":
@@ -234,7 +267,9 @@ class CheckWorkspaceDepsTest(unittest.TestCase):
 
     def test_main_reads_cargo_metadata_as_utf8(self):
         fake_proc = MagicMock(stdout=json.dumps(make_metadata(valid_workspace_graph())))
-        with patch("check_workspace_deps.subprocess.run", return_value=fake_proc) as run:
+        with patch(
+            "check_workspace_deps.subprocess.run", return_value=fake_proc
+        ) as run:
             self.assertEqual(check_workspace_deps.main(), 0)
         self.assertEqual(run.call_args.kwargs.get("encoding"), "utf-8")
 
@@ -242,11 +277,11 @@ class CheckWorkspaceDepsTest(unittest.TestCase):
 def _seed_valid_repo(root: Path):
     (root / ".cargo").mkdir(parents=True)
     (root / ".cargo" / "config.toml").write_text(
-        '[target.x86_64-pc-windows-msvc]\n'
+        "[target.x86_64-pc-windows-msvc]\n"
         'rustflags = ["-C", "link-arg=/STACK:8388608"]\n'
-        '[target.aarch64-pc-windows-msvc]\n'
+        "[target.aarch64-pc-windows-msvc]\n"
         'rustflags = ["-C", "link-arg=/STACK:8388608"]\n'
-        '[env]\n'
+        "[env]\n"
         'RUST_MIN_STACK = "8388608"\n',
         encoding="utf-8",
     )
@@ -273,7 +308,7 @@ def _seed_valid_repo(root: Path):
         "}\n"
         "impl AppCoordinator {\n"
         "    pub fn apply_locale(&mut self) {\n"
-        "        gpui_kit::component::set_locale(\"en\");\n"
+        '        gpui_kit::component::set_locale("en");\n'
         "    }\n"
         "}\n",
         encoding="utf-8",
@@ -292,7 +327,7 @@ class RepositoryInvariantsTest(unittest.TestCase):
             root = Path(tmp)
             _seed_valid_repo(root)
             (root / ".cargo" / "config.toml").write_text(
-                '[target.x86_64-pc-windows-msvc]\nrustflags = []\n',
+                "[target.x86_64-pc-windows-msvc]\nrustflags = []\n",
                 encoding="utf-8",
             )
             violations = check_repository(root)
@@ -321,7 +356,10 @@ class RepositoryInvariantsTest(unittest.TestCase):
             )
             violations = check_repository(root)
             self.assertTrue(
-                any("wsldesktop-ui/src/lib.rs" in v and "forbid(unsafe_code)" in v for v in violations)
+                any(
+                    "wsldesktop-ui/src/lib.rs" in v and "forbid(unsafe_code)" in v
+                    for v in violations
+                )
             )
 
     def test_rejects_direct_set_locale_outside_apply_locale(self):
@@ -333,17 +371,21 @@ class RepositoryInvariantsTest(unittest.TestCase):
                 encoding="utf-8",
             )
             violations = check_repository(root)
-            self.assertTrue(any("AppCoordinator::apply_locale" in v for v in violations))
+            self.assertTrue(
+                any("AppCoordinator::apply_locale" in v for v in violations)
+            )
 
-    def test_rejects_blocking_io_in_background_executor_spawn_and_unbounded_channels(self):
+    def test_rejects_blocking_io_in_background_executor_spawn_and_unbounded_channels(
+        self,
+    ):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _seed_valid_repo(root)
             (root / "crates" / "wsldesktop-app" / "src" / "bad.rs").write_text(
                 "fn f() {\n"
                 "    let _ = async_channel::unbounded::<u8>();\n"
-                "    cx.background_executor().spawn(async move { std::fs::read(\"x\") });\n"
-                "    let _ = std::process::Command::new(\"wsl\");\n"
+                '    cx.background_executor().spawn(async move { std::fs::read("x") });\n'
+                '    let _ = std::process::Command::new("wsl");\n'
                 "}\n",
                 encoding="utf-8",
             )
