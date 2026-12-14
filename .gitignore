@@ -5,6 +5,7 @@
 *.pdb
 **/mutants.out*/
 rustc-ice-*.txt
+Cargo.lock
 
 # Packaging & release artifacts (Inno Setup / portable builds)
 /dist/

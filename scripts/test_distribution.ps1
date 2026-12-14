@@ -169,7 +169,7 @@ Push-Location -LiteralPath $repositoryRoot
 try {
     New-Item -ItemType Directory -Path $sandbox -Force | Out-Null
     [IO.File]::WriteAllText((Join-Path $sandbox '.owned'), $nonce)
-    $compiled = & cargo test -p wsldesktop-adapters --test packaging_host --no-run --locked --message-format=json
+    $compiled = & cargo test -p wsldesktop-adapters --test packaging_host --no-run --message-format=json
     if ($LASTEXITCODE -ne 0) { throw 'Could not compile the packaging helper.' }
     $helperExecutable = $null
     foreach ($line in $compiled) {

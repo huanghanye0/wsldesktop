@@ -1,4 +1,5 @@
 import hashlib
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -110,6 +111,63 @@ class ReleaseArtifacts(unittest.TestCase):
         with self.assertRaises(ValueError):
             package_release.render_release_notes("../0.1.0")
 
+        with_changes = package_release.render_release_notes(
+            "0.1.4",
+            changes="- Upgrade gpui-kit to 1.0.\n- Stop tracking Cargo.lock.",
+        )
+        self.assertIn("### What's Changed", with_changes)
+        self.assertIn("- Upgrade gpui-kit to 1.0.", with_changes)
+        self.assertIn("- Stop tracking Cargo.lock.", with_changes)
+
+    def test_extract_tag_changes_prefers_annotated_body_and_falls_back_to_commits(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            git = lambda *args: subprocess.run(
+                ["git", *args],
+                cwd=repo,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            git("init")
+            git("config", "user.email", "test@example.com")
+            git("config", "user.name", "Test")
+            (repo / "a.txt").write_text("v1", encoding="utf-8")
+            git("add", "a.txt")
+            git("commit", "-m", "Initial commit")
+            git("tag", "-a", "v0.1.0", "-m", "WSLDesktop v0.1.0")
+
+            (repo / "a.txt").write_text("v2", encoding="utf-8")
+            git("add", "a.txt")
+            git("commit", "-m", "Upgrade gpui-kit to 1.0")
+            (repo / "b.txt").write_text("bump", encoding="utf-8")
+            git("add", "b.txt")
+            git("commit", "-m", "Bump workspace version to 0.1.1")
+            git(
+                "tag",
+                "-a",
+                "v0.1.1",
+                "-m",
+                "WSLDesktop v0.1.1\n\n- Upgrade gpui-kit to 1.0 and adapt async window APIs.",
+            )
+            self.assertEqual(
+                package_release.extract_tag_changes("v0.1.1", repo_root=repo),
+                "- Upgrade gpui-kit to 1.0 and adapt async window APIs.",
+            )
+
+            git("tag", "-a", "v0.1.2", "-m", "WSLDesktop v0.1.2")
+            (repo / "c.txt").write_text("v3", encoding="utf-8")
+            git("add", "c.txt")
+            git("commit", "-m", "Fix page-wheel scrolling")
+            (repo / "d.txt").write_text("bump", encoding="utf-8")
+            git("add", "d.txt")
+            git("commit", "-m", "Bump workspace version to 0.1.3")
+            git("tag", "-a", "v0.1.3", "-m", "WSLDesktop v0.1.3")
+            self.assertEqual(
+                package_release.extract_tag_changes("v0.1.3", repo_root=repo),
+                "- Fix page-wheel scrolling",
+            )
+
     def test_release_workflow_publishes_github_release_without_winget(self):
         release_workflow = (
             package_release.REPOSITORY / ".github" / "workflows" / "release.yml"
@@ -117,6 +175,8 @@ class ReleaseArtifacts(unittest.TestCase):
         self.assertIn("publish-release:", release_workflow)
         self.assertIn("gh release create", release_workflow)
         self.assertIn("actions/download-artifact@", release_workflow)
+        self.assertIn("fetch-depth: 0", release_workflow)
+        self.assertIn('--from-tag "$TAG_NAME"', release_workflow)
         self.assertNotIn("winget", release_workflow.lower())
         self.assertFalse(
             (package_release.REPOSITORY / ".github" / "workflows" / "winget.yml").exists()

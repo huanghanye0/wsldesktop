@@ -46,10 +46,14 @@ use wsldesktop_ui::{
 
 mod shutdown;
 
+type PendingWindowAction = Box<dyn FnOnce(&mut DesktopRuntime, &mut Context<DesktopRuntime>)>;
+
 pub struct DesktopRuntime {
     coordinator: Entity<AppCoordinator>,
     window: Option<AnyWindowHandle>,
     view: Option<WeakEntity<MainWindowView>>,
+    opening_window: Option<Task<()>>,
+    pending_window_actions: Vec<PendingWindowAction>,
     state: WindowState,
     warnings: Vec<PersistenceWarning>,
     startup_error: Option<DomainError>,
@@ -125,6 +129,8 @@ impl DesktopRuntime {
                 coordinator,
                 window: None,
                 view: None,
+                opening_window: None,
+                pending_window_actions: Vec::new(),
                 state,
                 warnings,
                 startup_error,
@@ -183,10 +189,12 @@ impl DesktopRuntime {
         }
     }
 
-    fn show_and_update(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut Window, &mut App)) {
-        if self.show_main_window(cx).is_ok() {
-            self.with_window(cx, f);
-        }
+    fn show_and_update(
+        &mut self,
+        cx: &mut Context<Self>,
+        f: impl FnOnce(&mut Window, &mut App) + 'static,
+    ) {
+        let _ = self.with_main_window(cx, move |this, cx| this.with_window(cx, f));
     }
 
     fn task_records<R>(&self, cx: &App, f: impl FnOnce(&[TaskRecord]) -> R) -> R {
@@ -284,13 +292,12 @@ impl DesktopRuntime {
         self.spawn_receiver(
             receiver,
             move |this, request, cx| {
-                if this.show_main_window(cx).is_ok()
-                    && (request.sender_exe_path() != identity.sender_exe_path()
-                        || request.sender_data_dir() != identity.sender_data_dir())
-                {
+                let other_instance = request.sender_exe_path() != identity.sender_exe_path()
+                    || request.sender_data_dir() != identity.sender_data_dir();
+                if other_instance {
                     let executable = identity.sender_exe_path().display().to_string();
                     let data_dir = identity.sender_data_dir().display().to_string();
-                    this.with_window(cx, move |window, cx| {
+                    this.show_and_update(cx, move |window, cx| {
                         window.push_notification(
                             Notification::info(tr!(
                                 "desktop.other_instance",
@@ -300,10 +307,32 @@ impl DesktopRuntime {
                             cx,
                         );
                     });
+                } else {
+                    let _ = this.show_main_window(cx);
                 }
             },
             cx,
         );
+    }
+
+    fn with_main_window(
+        &mut self,
+        cx: &mut Context<Self>,
+        action: impl FnOnce(&mut Self, &mut Context<Self>) + 'static,
+    ) -> DomainResult<()> {
+        if self.terminating || self.departure.is_some() {
+            return Err(DomainError::new(ErrorKind::Cancelled));
+        }
+        if let Some(window) = self.window
+            && window.update(cx, |_, _, _| {}).is_ok()
+        {
+            self.activate_main_window(window, cx);
+            action(self, cx);
+            return Ok(());
+        }
+        self.pending_window_actions.push(Box::new(action));
+        self.ensure_opening_main_window(cx);
+        Ok(())
     }
 
     pub fn show_main_window(&mut self, cx: &mut Context<Self>) -> DomainResult<()> {
@@ -316,12 +345,20 @@ impl DesktopRuntime {
             self.activate_main_window(window, cx);
             return Ok(());
         }
+        self.ensure_opening_main_window(cx);
+        Ok(())
+    }
+
+    fn ensure_opening_main_window(&mut self, cx: &mut Context<Self>) {
+        if self.opening_window.is_some() {
+            return;
+        }
         let (coordinator, warnings, error) = (
             self.coordinator.clone(),
             self.warnings.clone(),
             self.startup_error.clone(),
         );
-        let (handle, view) = gpui_kit::open_window(
+        let open_task = gpui_kit::open_window(
             WindowOptions {
                 window_bounds: Some(restored_bounds(&self.state, cx)),
                 window_min_size: Some(size(px(960.), px(620.))),
@@ -336,16 +373,37 @@ impl DesktopRuntime {
                         .with_startup_error(error)
                 })
             },
-        )
-        .map_err(|_| DomainError::new(ErrorKind::CommandFailed))?;
-        self.window = Some(handle);
-        self.view = Some(view.downgrade());
-        self.view_subscription = Some(cx.subscribe(&view, |this, _, event, cx| match event {
-            MainWindowEvent::CloseRequested => this.request_close(cx),
-            MainWindowEvent::CloseApproved(intent) => this.approve_departure(*intent, cx),
+        );
+        self.opening_window = Some(cx.spawn(async move |this, cx| {
+            let opened = open_task.await;
+            let _ = this.update(cx, |this, cx| {
+                this.opening_window = None;
+                let pending = std::mem::take(&mut this.pending_window_actions);
+                let Ok((handle, view)) = opened else {
+                    return;
+                };
+                if this.terminating {
+                    let _ = handle.update(cx, |_, window, _| window.remove_window());
+                    return;
+                }
+                this.window = Some(handle);
+                this.view = Some(view.downgrade());
+                this.view_subscription =
+                    Some(cx.subscribe(&view, |this, _, event, cx| match event {
+                        MainWindowEvent::CloseRequested => this.request_close(cx),
+                        MainWindowEvent::CloseApproved(intent) => {
+                            this.approve_departure(*intent, cx)
+                        }
+                    }));
+                this.activate_main_window(handle, cx);
+                for action in pending {
+                    if this.terminating {
+                        break;
+                    }
+                    action(this, cx);
+                }
+            });
         }));
-        self.activate_main_window(handle, cx);
-        Ok(())
     }
 
     fn activate_main_window(&self, handle: AnyWindowHandle, cx: &mut Context<Self>) {
@@ -536,28 +594,28 @@ impl DesktopRuntime {
             .strip_prefix("wsldesktop/task-failed/")
             .and_then(|id| id.parse::<u64>().ok())
             .map(TaskId::new);
-        if (id.is_none() && tag != "wsldesktop/workload-auto-start")
-            || self.show_main_window(cx).is_err()
-        {
+        if id.is_none() && tag != "wsldesktop/workload-auto-start" {
             return;
         }
-        let record = self.task_records(cx, |records| {
-            records
-                .iter()
-                .find(|r| id.map_or(r.kind == TaskKind::WorkloadAutoStart, |id| r.id == id))
-                .cloned()
-        });
-        self.coordinator.update(cx, |_, cx| {
-            let task_id = record.as_ref().map(|r| r.id).unwrap_or(TaskId::new(0));
-            cx.emit(CoordinatorEvent::ShowTask(task_id));
-            if let Some(record) = record
-                && let Some(error) = record.error
-            {
-                cx.emit(CoordinatorEvent::ShowErrorDetails {
-                    error,
-                    task: Some(record.id),
-                });
-            }
+        let _ = self.with_main_window(cx, move |this, cx| {
+            let record = this.task_records(cx, |records| {
+                records
+                    .iter()
+                    .find(|r| id.map_or(r.kind == TaskKind::WorkloadAutoStart, |id| r.id == id))
+                    .cloned()
+            });
+            this.coordinator.update(cx, |_, cx| {
+                let task_id = record.as_ref().map(|r| r.id).unwrap_or(TaskId::new(0));
+                cx.emit(CoordinatorEvent::ShowTask(task_id));
+                if let Some(record) = record
+                    && let Some(error) = record.error
+                {
+                    cx.emit(CoordinatorEvent::ShowErrorDetails {
+                        error,
+                        task: Some(record.id),
+                    });
+                }
+            });
         });
     }
 
@@ -648,15 +706,19 @@ impl DesktopRuntime {
     }
 
     pub fn request_departure(&mut self, intent: CloseIntent, cx: &mut Context<Self>) {
-        if self.departure.is_some()
-            || self.cancelling_for_exit
-            || self.show_main_window(cx).is_err()
-        {
+        if self.departure.is_some() || self.cancelling_for_exit {
             return;
         }
-        let view = self.view.clone().unwrap();
-        self.with_window(cx, move |window, cx| {
-            let _ = view.update(cx, |view, cx| view.request_departure(intent, window, cx));
+        let _ = self.with_main_window(cx, move |this, cx| {
+            if this.departure.is_some() || this.cancelling_for_exit {
+                return;
+            }
+            let Some(view) = this.view.clone() else {
+                return;
+            };
+            this.with_window(cx, move |window, cx| {
+                let _ = view.update(cx, |view, cx| view.request_departure(intent, window, cx));
+            });
         });
     }
 
@@ -969,6 +1031,8 @@ impl DesktopRuntime {
                     return;
                 }
                 this.terminating = true;
+                this.opening_window = None;
+                this.pending_window_actions.clear();
                 if let Some(window) = this.window {
                     let _ = window.update(cx, |_, window, _| window.remove_window());
                 }

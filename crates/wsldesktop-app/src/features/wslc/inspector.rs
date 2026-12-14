@@ -498,7 +498,7 @@ impl ContainerInspector {
             .py_1p5()
             .on_scroll(cx.listener(|this, event: &ScrollEvent, _, cx| {
                 let scrolled_up = match event.delta {
-                    ScrollDelta::Lines(point) => point.y > 0.,
+                    ScrollDelta::Lines(point) | ScrollDelta::Pages(point) => point.y > 0.,
                     ScrollDelta::Pixels(point) => f32::from(point.y) > 0.,
                 };
                 if scrolled_up && this.auto_scroll {

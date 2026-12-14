@@ -20,7 +20,7 @@ Run only from a non-elevated terminal with explicit operator approval; keep sepa
 ```powershell
 $env:WSLDESKTOP_LIVE_SMOKE = '1'
 try {
-    cargo test -p wsldesktop-adapters --test live_smoke --locked -- --ignored --nocapture --test-threads=1
+    cargo test -p wsldesktop-adapters --test live_smoke -- --ignored --nocapture --test-threads=1
 } finally {
     Remove-Item Env:WSLDESKTOP_LIVE_SMOKE
 }

@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -72,7 +73,41 @@ def build_artifacts(version, executable, installer, output):
     return artifacts
 
 
-def render_release_notes(version, signed=False):
+def extract_tag_changes(tag, repo_root=REPOSITORY):
+    def run_git(*args):
+        return subprocess.run(
+            ["git", *args],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+
+    tag_body = run_git("tag", "-l", "--format=%(contents:body)", tag)
+    if tag_body.returncode == 0:
+        body = tag_body.stdout.split("-----BEGIN PGP SIGNATURE-----", 1)[0].strip()
+        if body:
+            return body
+
+    previous = run_git("describe", "--tags", "--abbrev=0", "--match", "v*", f"{tag}^")
+    if previous.returncode == 0 and previous.stdout.strip():
+        rev_range = f"{previous.stdout.strip()}..{tag}"
+        log_args = ("log", "--no-merges", "--pretty=format:%s", rev_range)
+    else:
+        log_args = ("log", "--no-merges", "-n", "10", "--pretty=format:%s", tag)
+    commits = run_git(*log_args)
+    if commits.returncode != 0:
+        return ""
+    lines = [
+        f"- {line.strip()}"
+        for line in commits.stdout.splitlines()
+        if line.strip() and not line.strip().lower().startswith("bump workspace version")
+    ]
+    return "\n".join(lines)
+
+
+def render_release_notes(version, signed=False, changes=None):
     validate_version(version)
     installer_name = f"WSLDesktop-{version}-x64-setup.exe"
     portable_name = f"WSLDesktop-{version}-x64-portable.zip"
@@ -86,11 +121,17 @@ def render_release_notes(version, signed=False):
             "`SHA256SUMS.txt` digest and GitHub Artifact Attestation below before running."
         )
     )
+    changes_text = (changes or "").strip()
+    if changes_text:
+        summary_block = f"### What's Changed\n\n{changes_text}\n\n"
+    else:
+        summary_block = (
+            "Native Windows 10/11 desktop client for WSL Distro instances and Microsoft WSLC resources.\n\n"
+        )
     return (
         f"## WSLDesktop {tag}\n"
         "\n"
-        "Native Windows 10/11 desktop client for WSL Distro instances and Microsoft WSLC resources.\n"
-        "\n"
+        f"{summary_block}"
         "### Installation\n"
         "\n"
         "Choose one of two supported distribution methods:\n"
@@ -126,6 +167,9 @@ def main():
     parser.add_argument("--print-version", action="store_true")
     parser.add_argument("--release-notes", type=Path)
     parser.add_argument("--signed", action="store_true")
+    parser.add_argument("--changes")
+    parser.add_argument("--changes-file", type=Path)
+    parser.add_argument("--from-tag")
     parser.add_argument(
         "--executable",
         type=Path,
@@ -144,9 +188,14 @@ def main():
             print(version)
             return 0
         if options.release_notes is not None:
+            changes = options.changes
+            if options.changes_file is not None:
+                changes = options.changes_file.read_text(encoding="utf-8")
+            elif changes is None and options.from_tag:
+                changes = extract_tag_changes(options.from_tag)
             options.release_notes.parent.mkdir(parents=True, exist_ok=True)
             options.release_notes.write_text(
-                render_release_notes(version, signed=options.signed),
+                render_release_notes(version, signed=options.signed, changes=changes),
                 encoding="utf-8",
                 newline="\n",
             )

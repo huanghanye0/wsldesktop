@@ -45,11 +45,11 @@ jobs:
       - name: Dependency guard tests
         run: python -m unittest discover -s scripts -p 'test_*.py'
       - name: Clippy
-        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+        run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Workspace tests
-        run: cargo test --workspace --locked
+        run: cargo test --workspace
       - name: Production build
-        run: cargo build -p wsldesktop-app --locked
+        run: cargo build -p wsldesktop-app
 
   core:
     name: Linux core L1
@@ -65,4 +65,4 @@ jobs:
       - name: Rust cache
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
       - name: Core tests
-        run: cargo test -p wsldesktop-core --locked
+        run: cargo test -p wsldesktop-core

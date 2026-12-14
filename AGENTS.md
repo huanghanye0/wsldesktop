@@ -9,15 +9,16 @@ Windows 10/11 (including Windows Home) native desktop client for **WSL Distro** 
 
    ```powershell
    cargo fmt --check
-   cargo clippy --workspace --all-targets --locked -- -D warnings
-   cargo test --workspace --locked
+   cargo clippy --workspace --all-targets -- -D warnings
+   cargo test --workspace
    python scripts/check_workspace_deps.py
    python -m unittest discover -s scripts -p 'test_*.py'
    ```
 
 3. Merge the completed branch into `main`, commit the merge, and push `main` to `origin`.
-4. Close the corresponding GitHub issue with a completion note linking merged commits, validation results, and remaining limitations.
-5. Run live host smoke (`WSLDESKTOP_LIVE_SMOKE=1`) or `scripts/test_distribution.ps1` only from a non-elevated terminal with explicit operator approval (see `packaging/README.md`).
+4. For releases, create an annotated tag (`git tag -a vX.Y.Z`) whose body concisely summarizes what changed or was upgraded in that version (rendered automatically into the GitHub Release notes by `scripts/package_release.py`).
+5. Close the corresponding GitHub issue with a completion note linking merged commits, validation results, and remaining limitations.
+6. Run live host smoke (`WSLDESKTOP_LIVE_SMOKE=1`) or `scripts/test_distribution.ps1` only from a non-elevated terminal with explicit operator approval (see `packaging/README.md`).
 
 ## Context Pointers
 

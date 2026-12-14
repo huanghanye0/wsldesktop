@@ -1,4 +1,6 @@
-use crate::support::{OtherWindow, ServiceSetup, TestDir, install_coordinator, wait_until};
+use crate::support::{
+    OtherWindow, ServiceSetup, TestDir, install_coordinator, open_test_window, wait_until,
+};
 use gpui_kit::{
     AnyWindowHandle, AppContext, Entity, TestAppContext, WindowOptions, WindowVisibility,
 };
@@ -107,21 +109,15 @@ fn open_sync_window(
     cx: &mut TestAppContext,
     coordinator: Entity<AppCoordinator>,
 ) -> (AnyWindowHandle, Entity<WindowOwner>) {
-    cx.update(|cx| {
-        gpui_kit::open_window(WindowOptions::default(), cx, |w, cx| {
-            let sync = cx.new(|cx| WslcSynchronization::new(coordinator, w, cx));
-            cx.new(|_| WindowOwner { sync })
-        })
-        .unwrap()
+    open_test_window(cx, WindowOptions::default(), move |w, cx| {
+        let sync = cx.new(|cx| WslcSynchronization::new(coordinator, w, cx));
+        cx.new(|_| WindowOwner { sync })
     })
 }
 
 fn open_other_window(cx: &mut TestAppContext) -> AnyWindowHandle {
-    let (other, _) = cx.update(|cx| {
-        gpui_kit::open_window(WindowOptions::default(), cx, |_, cx| {
-            cx.new(|_| OtherWindow)
-        })
-        .unwrap()
+    let (other, _) = open_test_window(cx, WindowOptions::default(), |_, cx| {
+        cx.new(|_| OtherWindow)
     });
     cx.update_window(other, |_, w, _| w.activate_window())
         .unwrap();
