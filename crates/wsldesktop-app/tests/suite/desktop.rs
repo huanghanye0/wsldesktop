@@ -248,6 +248,44 @@ fn installer_shutdown_flushes_hidden_state_and_releases_keepalive_and_tray(
 
 #[cfg(windows)]
 #[gpui_kit::test]
+fn installer_shutdown_completes_when_tray_fails_during_negotiated_exit(cx: &mut TestAppContext) {
+    use wsldesktop_adapters::instance::SingleInstance;
+    use wsldesktop_core::{
+        error::{DomainError, ErrorKind},
+        instance::ShutdownOutcome,
+        settings::WindowState,
+    };
+    let _guard = lock_ui();
+    let f = DesktopFixture::new(cx, LocalePreference::En, 960, 620);
+    f.hide(cx);
+    // Simulate cold-start default WindowState (x/y unset) so an unexpected tray-fallback
+    // window open during shutdown produces different bounds than the saved state.
+    let cold_desktop = cx.update(|cx| {
+        DesktopRuntime::install(
+            f.coordinator.clone(),
+            WindowState::default(),
+            Vec::new(),
+            None,
+            cx,
+        )
+    });
+    let namespace = format!("WSLDesktop.Upgrade.TrayFail.{}", std::process::id());
+    let primary = SingleInstance::acquire(&namespace).unwrap().unwrap();
+    cold_desktop.update(cx, |d, cx| d.bind_shutdown(primary.shutdown_requests(), cx));
+    let tray = f.host.tray().clone();
+    let outcome = invoke_shutdown_client(cx, namespace, |cx| {
+        wait_until(cx, "shutdown departure started", |cx| {
+            cold_desktop.read_with(cx, |d, _| d.is_departing())
+        });
+        tray.report_status(Err(DomainError::new(ErrorKind::CommandFailed)));
+        cx.run_until_parked();
+    });
+    assert_eq!(outcome, ShutdownOutcome::Completed);
+    assert!(cold_desktop.read_with(cx, |d, _| d.main_window()).is_none());
+}
+
+#[cfg(windows)]
+#[gpui_kit::test]
 fn installer_shutdown_preserves_dirty_drafts_and_active_tasks_and_reveals_the_reason(
     cx: &mut TestAppContext,
 ) {

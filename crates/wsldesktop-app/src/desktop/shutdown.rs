@@ -1,10 +1,10 @@
-use super::{DesktopRuntime, read_window_state, recv_domain};
+use super::{DesktopRuntime, ExitSnapshot, read_window_state, recv_domain};
 use crate::{io::spawn_io, services::AppServices};
 use async_channel::Receiver;
 use gpui_kit::Context;
 use gpui_kit::component::{WindowExt, notification::Notification};
 use wsldesktop_adapters::instance::ShutdownCall;
-use wsldesktop_core::instance::ShutdownOutcome;
+use wsldesktop_core::{error::DomainResult, instance::ShutdownOutcome, settings::WindowState};
 use wsldesktop_ui::tr;
 
 impl DesktopRuntime {
@@ -72,48 +72,99 @@ impl DesktopRuntime {
             .coordinator
             .update(cx, |coordinator, cx| coordinator.flush_for_exit(cx));
         self.departure = Some(cx.spawn(async move |this, cx| {
-            let result = match recv_domain(window_state).await {
-                Ok(()) => recv_domain(flush).await,
-                Err(error) => Err(error),
-            };
-            let cleanup = this.update(cx, |this, cx| {
-                let changed = this.exit_snapshot_changed(&snapshot, cx)
-                    || this.window_state_changed(&state, cx);
-                let outcome = this.shutdown_blocker(cx).or_else(|| {
-                    (result.is_err() || changed || request.is_expired())
-                        .then_some(ShutdownOutcome::Failed)
+            struct RetryState {
+                state: WindowState,
+                snapshot: ExitSnapshot,
+                window_state: Receiver<DomainResult<()>>,
+                flush: Receiver<DomainResult<()>>,
+            }
+            enum Step {
+                Proceed(Receiver<()>),
+                Retry(Box<RetryState>),
+                Abort(ShutdownOutcome),
+            }
+            let (mut state, mut snapshot, mut window_state, mut flush) =
+                (state, snapshot, window_state, flush);
+            loop {
+                let result = match recv_domain(window_state).await {
+                    Ok(()) => recv_domain(flush).await,
+                    Err(error) => Err(error),
+                };
+                let step = this.update(cx, |this, cx| {
+                    if let Some(outcome) = this.shutdown_blocker(cx) {
+                        this.departure = None;
+                        this.refuse_upgrade(outcome, cx);
+                        return Step::Abort(outcome);
+                    }
+                    if result.is_err() || request.is_expired() {
+                        this.departure = None;
+                        this.refuse_upgrade(ShutdownOutcome::Failed, cx);
+                        return Step::Abort(ShutdownOutcome::Failed);
+                    }
+                    let changed = this.exit_snapshot_changed(&snapshot, cx)
+                        || this.window_state_changed(&state, cx);
+                    if changed {
+                        let next_state = match this.window {
+                            Some(window) => match read_window_state(window, cx) {
+                                Some(next) => next,
+                                None => {
+                                    this.departure = None;
+                                    this.refuse_upgrade(ShutdownOutcome::Failed, cx);
+                                    return Step::Abort(ShutdownOutcome::Failed);
+                                }
+                            },
+                            None => this.state.clone(),
+                        };
+                        let next_snapshot = this.exit_snapshot(cx);
+                        let persistence = cx.global::<AppServices>().persistence().clone();
+                        let saved = next_state.clone();
+                        let next_window_state =
+                            spawn_io(move || persistence.save_window_state(&saved));
+                        let next_flush = this
+                            .coordinator
+                            .update(cx, |coordinator, cx| coordinator.flush_for_exit(cx));
+                        return Step::Retry(Box::new(RetryState {
+                            state: next_state,
+                            snapshot: next_snapshot,
+                            window_state: next_window_state,
+                            flush: next_flush,
+                        }));
+                    }
+                    this.state = state;
+                    this.terminating = true;
+                    if let Some(window) = this.window.take() {
+                        let _ = window.update(cx, |_, window, _| window.remove_window());
+                    }
+                    this.view = None;
+                    this.view_subscription = None;
+                    Step::Proceed(this.release_resources(cx))
                 });
-                if let Some(outcome) = outcome {
-                    this.departure = None;
-                    this.refuse_upgrade(outcome, cx);
-                    return Err(outcome);
+                match step {
+                    Ok(Step::Proceed(cleaned)) => {
+                        let _ = cleaned.recv().await;
+                        let _ = request.respond(ShutdownOutcome::Completed).recv().await;
+                        let _ = this.update(cx, |this, cx| {
+                            this.departure = None;
+                            cx.quit();
+                        });
+                        return;
+                    }
+                    Ok(Step::Retry(next)) => {
+                        state = next.state;
+                        snapshot = next.snapshot;
+                        window_state = next.window_state;
+                        flush = next.flush;
+                    }
+                    Ok(Step::Abort(outcome)) => {
+                        let _ = request.respond(outcome);
+                        return;
+                    }
+                    Err(_) => {
+                        let _ = request.respond(ShutdownOutcome::Failed);
+                        return;
+                    }
                 }
-                this.state = state;
-                this.terminating = true;
-                if let Some(window) = this.window.take() {
-                    let _ = window.update(cx, |_, window, _| window.remove_window());
-                }
-                this.view = None;
-                this.view_subscription = None;
-                Ok(this.release_resources(cx))
-            });
-            let cleaned = match cleanup {
-                Ok(Ok(receiver)) => receiver,
-                Ok(Err(outcome)) => {
-                    let _ = request.respond(outcome);
-                    return;
-                }
-                Err(_) => {
-                    let _ = request.respond(ShutdownOutcome::Failed);
-                    return;
-                }
-            };
-            let _ = cleaned.recv().await;
-            let _ = request.respond(ShutdownOutcome::Completed).recv().await;
-            let _ = this.update(cx, |this, cx| {
-                this.departure = None;
-                cx.quit();
-            });
+            }
         }));
     }
 }

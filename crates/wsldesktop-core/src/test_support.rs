@@ -468,6 +468,11 @@ impl FakeTray {
             sink.action(action);
         }
     }
+    pub fn report_status(&self, status: DomainResult<()>) {
+        if let Some(sink) = self.sink.lock().unwrap().clone() {
+            sink.status_changed(status);
+        }
+    }
 }
 
 struct FakeTrayRegistration(Arc<FakeTray>);

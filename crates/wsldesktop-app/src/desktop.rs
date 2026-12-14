@@ -155,6 +155,10 @@ impl DesktopRuntime {
         self.window
     }
 
+    pub fn is_departing(&self) -> bool {
+        self.departure.is_some()
+    }
+
     pub fn main_view(&self) -> Option<WeakEntity<MainWindowView>> {
         self.view.clone()
     }
@@ -304,7 +308,7 @@ impl DesktopRuntime {
     }
 
     pub fn show_main_window(&mut self, cx: &mut Context<Self>) -> DomainResult<()> {
-        if self.terminating {
+        if self.terminating || self.departure.is_some() {
             return Err(DomainError::new(ErrorKind::Cancelled));
         }
         if let Some(window) = self.window
@@ -400,7 +404,10 @@ impl DesktopRuntime {
             status,
             |this, result, cx| {
                 this.tray_ready = result.is_ok();
-                if let Err(error) = result {
+                if let Err(error) = result
+                    && !this.terminating
+                    && this.departure.is_none()
+                {
                     this.notify_error(error, cx);
                 }
             },
@@ -413,7 +420,9 @@ impl DesktopRuntime {
                     && let Err(error) = tray.update(snapshot)
                 {
                     this.tray_ready = false;
-                    this.notify_error(error, cx);
+                    if !this.terminating && this.departure.is_none() {
+                        this.notify_error(error, cx);
+                    }
                 }
             },
             cx,
