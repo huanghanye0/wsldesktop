@@ -41,8 +41,8 @@ def valid_workspace_graph():
             "wsldesktop-ui",
             "gpui-kit",
         ],
-        "gpui-kit": ["gpui-fast", "gpui-pre-util"],
-        "gpui-fast": [],
+        "gpui-kit": ["gpui", "gpui-pre-util"],
+        "gpui": [],
         "gpui-pre-util": [],
         "windows": [],
         "rust-i18n": [],
@@ -197,47 +197,47 @@ class CheckWorkspaceDepsTest(unittest.TestCase):
                     f"expected {src} -> {dst} violation, got: {violations}",
                 )
 
-    def test_ignores_unactivated_optional_dep_and_rejects_activated_gpui_pre(self):
+    def test_ignores_unactivated_optional_dep_and_rejects_activated_gpui_fast(self):
         metadata = make_metadata(valid_workspace_graph())
-        metadata["packages"].append({"id": "pkg#gpui-pre", "name": "gpui-pre"})
+        metadata["packages"].append({"id": "pkg#gpui-fast", "name": "gpui-fast"})
         metadata["resolve"]["nodes"].append(
-            {"id": "pkg#gpui-pre", "deps": [], "features": []}
+            {"id": "pkg#gpui-fast", "deps": [], "features": []}
         )
         for pkg in metadata["packages"]:
             if pkg["name"] == "gpui-kit":
                 pkg["features"] = {
-                    "gpui-fast": ["dep:gpui-fast"],
                     "gpui-pre": ["dep:gpui"],
+                    "gpui-fast": ["dep:gpui-fast"],
                 }
                 pkg["dependencies"] = [
+                    {
+                        "name": "gpui",
+                        "rename": None,
+                        "optional": True,
+                        "kind": None,
+                    },
                     {
                         "name": "gpui-fast",
                         "rename": None,
                         "optional": True,
                         "kind": None,
                     },
-                    {
-                        "name": "gpui-pre",
-                        "rename": "gpui",
-                        "optional": True,
-                        "kind": None,
-                    },
                 ]
         for node in metadata["resolve"]["nodes"]:
             if node["id"] == "pkg#gpui-kit":
-                node["features"] = ["gpui-fast"]
-                node["deps"].append({"pkg": "pkg#gpui-pre", "name": "gpui"})
+                node["features"] = ["gpui-pre"]
+                node["deps"].append({"pkg": "pkg#gpui-fast", "name": "gpui-fast"})
 
         self.assertEqual(check_metadata(metadata), [])
 
         for node in metadata["resolve"]["nodes"]:
             if node["id"] == "pkg#gpui-kit":
-                node["features"] = ["gpui-fast", "gpui-pre"]
+                node["features"] = ["gpui-pre", "gpui-fast"]
 
         violations = check_metadata(metadata)
         self.assertTrue(
-            any("gpui-pre" in v for v in violations),
-            f"expected activated gpui-pre violation, got: {violations}",
+            any("gpui-fast" in v for v in violations),
+            f"expected activated gpui-fast violation, got: {violations}",
         )
 
     def test_rejects_direct_win32_or_i18n_in_ui_and_app(self):
@@ -262,7 +262,7 @@ class CheckWorkspaceDepsTest(unittest.TestCase):
 
     def test_allows_transitive_win32_in_ui_and_app(self):
         graph = valid_workspace_graph()
-        graph["gpui-fast"].append("windows")
+        graph["gpui"].append("windows")
         self.assertEqual(check_metadata(make_metadata(graph)), [])
 
     def test_main_reads_cargo_metadata_as_utf8(self):

@@ -8,14 +8,14 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.4"
+version = "0.1.5"
 edition = "2024"
 
 [workspace.dependencies]
 wsldesktop-core = { path = "crates/wsldesktop-core" }
 wsldesktop-adapters = { path = "crates/wsldesktop-adapters" }
 wsldesktop-ui = { path = "crates/wsldesktop-ui" }
-gpui-kit = { version = "1", default-features = false, features = ["gpui-fast", "component", "assets"] }
+gpui-kit = { version = "1", default-features = false, features = ["gpui-pre", "component", "assets"] }
 
 [profile.release]
 lto = "thin"

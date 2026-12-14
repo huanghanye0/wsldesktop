@@ -453,7 +453,7 @@ impl IntegratedTerminalDock {
             return;
         };
         let max_scroll = tab.screen.scrollback_len();
-        let delta_lines = scroll_delta_lines(event.delta, tab.screen.rows());
+        let delta_lines = scroll_delta_lines(event.delta);
         if delta_lines > 0 {
             tab.scroll_offset = (tab.scroll_offset + delta_lines as usize).min(max_scroll);
         } else if delta_lines < 0 {
@@ -952,11 +952,10 @@ fn ansi_256_color(ix: u8) -> Hsla {
     rgba((gray << 24) | (gray << 16) | (gray << 8) | 0xff).into()
 }
 
-fn scroll_delta_lines(delta: ScrollDelta, viewport_rows: usize) -> i32 {
+fn scroll_delta_lines(delta: ScrollDelta) -> i32 {
     match delta {
         ScrollDelta::Lines(point) => (point.y * 3.).round() as i32,
         ScrollDelta::Pixels(point) => (f32::from(point.y) / 16.).round() as i32,
-        ScrollDelta::Pages(point) => (point.y * viewport_rows.max(1) as f32).round() as i32,
     }
 }
 
@@ -966,19 +965,11 @@ mod tests {
     use gpui_kit::{ScrollDelta, point, px};
 
     #[test]
-    fn scroll_delta_converts_lines_pixels_and_pages() {
-        assert_eq!(scroll_delta_lines(ScrollDelta::Lines(point(0., 2.)), 24), 6);
+    fn scroll_delta_converts_lines_and_pixels() {
+        assert_eq!(scroll_delta_lines(ScrollDelta::Lines(point(0., 2.))), 6);
         assert_eq!(
-            scroll_delta_lines(ScrollDelta::Pixels(point(px(0.), px(-48.))), 24),
+            scroll_delta_lines(ScrollDelta::Pixels(point(px(0.), px(-48.)))),
             -3
-        );
-        assert_eq!(
-            scroll_delta_lines(ScrollDelta::Pages(point(0., 1.5)), 24),
-            36
-        );
-        assert_eq!(
-            scroll_delta_lines(ScrollDelta::Pages(point(0., -1.)), 0),
-            -1
         );
     }
 }

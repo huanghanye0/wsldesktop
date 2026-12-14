@@ -9,13 +9,13 @@ from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 
-GLOBAL_FORBIDDEN = ("tokio", "gpui-pre")
+GLOBAL_FORBIDDEN = ("tokio", "gpui-pre", "gpui-fast")
 
 FORBIDDEN_FEATURES = {
-    "gpui-kit": ("gpui-pre",),
-    "gpui-base": ("gpui-pre",),
-    "gpui-component": ("gpui-pre",),
-    "gpui-kit-assets": ("gpui-pre",),
+    "gpui-kit": ("gpui-fast",),
+    "gpui-base": ("gpui-fast",),
+    "gpui-component": ("gpui-fast",),
+    "gpui-kit-assets": ("gpui-fast",),
 }
 
 MEMBER_FORBIDDEN = {
