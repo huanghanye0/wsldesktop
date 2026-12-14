@@ -36,14 +36,23 @@ settings.update_check_now:
   en: "Check now"
   zh-CN: "立即检查"
 settings.release_notes:
-  en: "Release notes"
-  zh-CN: "发行说明"
+  en: "Release notes…"
+  zh-CN: "发行说明…"
 settings.skip_version:
   en: "Skip this version"
   zh-CN: "跳过此版本"
 settings.release_title:
   en: "WSLDesktop %{version}"
   zh-CN: "WSLDesktop %{version}"
+settings.update_auto_portable_instructions:
+  en: "Click Download now to verify, replace the executable, and restart WSLDesktop automatically. Your data/ folder is preserved."
+  zh-CN: "点击「立即下载」将校验并自动更新后重启 WSLDesktop，data/ 目录中的设置与数据会完整保留。"
+settings.update_auto_standard_instructions:
+  en: "Click Download now to verify and install the update automatically. Save drafts and finish active tasks before updating."
+  zh-CN: "点击「立即下载」将校验并自动安装更新后重启。更新前请保存草稿并等待进行中的任务完成。"
+settings.update_auto_custom_instructions:
+  en: "Click Download now to verify and install the update automatically. Your custom data folder is preserved."
+  zh-CN: "点击「立即下载」将校验并自动安装更新后重启，自定义数据目录会完整保留。"
 settings.update_portable_instructions:
   en: "Close WSLDesktop before extracting the Portable package over your application folder. Keep data/ to preserve your settings."
   zh-CN: "关闭 WSLDesktop 后，将便携包解压到应用目录。保留 data/ 以保存设置。"
@@ -60,8 +69,8 @@ settings.download_release:
   en: "Open release page"
   zh-CN: "打开发行页面"
 settings.update_download_install:
-  en: "Download and update"
-  zh-CN: "下载并更新"
+  en: "Download now"
+  zh-CN: "立即下载"
 settings.update_downloading:
   en: "Downloading v%{version} (%{downloaded})…"
   zh-CN: "正在下载 v%{version}（%{downloaded}）…"
@@ -72,8 +81,8 @@ settings.update_cancel_download:
   en: "Cancel download"
   zh-CN: "取消下载"
 settings.update_installer_launched:
-  en: "Installer for v%{version} launched. Follow the wizard to finish updating."
-  zh-CN: "已启动 v%{version} 安装程序，请按向导完成更新。"
+  en: "Downloaded v%{version}. Installing update and restarting…"
+  zh-CN: "已下载 v%{version}，正在自动安装并重启…"
 settings.update_portable_restarting:
   en: "Update v%{version} ready. Restarting WSLDesktop…"
   zh-CN: "v%{version} 已准备就绪，正在重启 WSLDesktop…"

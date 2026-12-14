@@ -320,6 +320,7 @@ pub struct UiFixture {
     pub wsl: Arc<FakeWslGateway>,
     pub wslc: Arc<FakeWslcGateway>,
     pub host: Arc<FakeHostIntegration>,
+    pub updates: Arc<FakeUpdateCheckerPort>,
 }
 
 pub struct UiFixtureOptions {
@@ -333,6 +334,7 @@ pub struct UiFixtureOptions {
     pub wslc_gateway: Option<Arc<dyn WslcGateway>>,
     pub host: Arc<FakeHostIntegration>,
     pub telemetry: Arc<dyn HostTelemetryPort>,
+    pub updates: Arc<FakeUpdateCheckerPort>,
 }
 
 impl Default for UiFixtureOptions {
@@ -348,6 +350,7 @@ impl Default for UiFixtureOptions {
             wslc_gateway: None,
             host: Arc::new(FakeHostIntegration::default()),
             telemetry: Arc::new(FakeHostTelemetryPort::default()),
+            updates: Arc::new(FakeUpdateCheckerPort::default()),
         }
     }
 }
@@ -368,7 +371,7 @@ impl UiFixture {
                 wslc: gateway,
                 host: opts.host.clone(),
                 telemetry: opts.telemetry,
-                updates: Arc::new(FakeUpdateCheckerPort::default()),
+                updates: opts.updates.clone(),
                 settings: opts.settings,
                 history: opts.history,
             },
@@ -389,6 +392,7 @@ impl UiFixture {
             wsl: opts.wsl,
             wslc: opts.wslc,
             host: opts.host,
+            updates: opts.updates,
         }
     }
 

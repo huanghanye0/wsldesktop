@@ -86,6 +86,7 @@ pub enum CoordinatorEvent {
     ShowMainWindow,
     RequestQuit,
     RestartForUpdate,
+    ShowUpdateDialog(Box<wsldesktop_core::ports::ReleaseInfo>),
     QuitBlocked,
     TrayActionRequested(TrayAction),
     WslcOperationFinished(String),

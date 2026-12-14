@@ -380,14 +380,29 @@ impl AppCoordinator {
         {
             return;
         }
-        let state = match result {
+        let (state, prompt_release, clear_skip) = match result {
             Ok(Some(release)) if !release.is_prerelease || request.include_prerelease => {
-                UpdateCheckState::Available(Box::new(release))
+                let clear = manual
+                    && preferences.skipped_version.as_deref() == Some(release.version.as_str());
+                let prompt = manual.then(|| release.clone());
+                (
+                    UpdateCheckState::Available(Box::new(release)),
+                    prompt,
+                    clear,
+                )
             }
-            Ok(_) => UpdateCheckState::UpToDate,
-            Err(error) if manual => UpdateCheckState::Failed(error),
-            Err(_) => self.update_checks.previous.clone(),
+            Ok(_) => (UpdateCheckState::UpToDate, None, false),
+            Err(error) if manual => (UpdateCheckState::Failed(error), None, false),
+            Err(_) => (self.update_checks.previous.clone(), None, false),
         };
-        store.update(cx, |store, cx| store.set_update_check(state, cx));
+        store.update(cx, |store, cx| {
+            if clear_skip {
+                store.update_preferences(|p| p.skipped_version = None, cx);
+            }
+            store.set_update_check(state, cx);
+        });
+        if let Some(release) = prompt_release {
+            cx.emit(CoordinatorEvent::ShowUpdateDialog(Box::new(release)));
+        }
     }
 }

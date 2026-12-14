@@ -1,4 +1,5 @@
 use serde::Deserialize;
+use sha2::{Digest, Sha256};
 use std::{
     fs::{self, File, OpenOptions},
     io::{Read, Write},
@@ -324,6 +325,54 @@ pub fn cleanup_stale_portable_backup(executable: &Path) {
     if backup.is_file() {
         let _ = fs::remove_file(&backup);
     }
+}
+
+pub fn installer_update_args(locale_tag: &str, all_users: bool) -> Vec<&'static str> {
+    let lang = if locale_tag == "zh-CN" {
+        "/LANG=chinesesimplified"
+    } else {
+        "/LANG=english"
+    };
+    let mut args = vec!["/SILENT", "/NORESTART", "/SP-", "/RELAUNCH", lang];
+    if all_users {
+        args.push("/ALLUSERS");
+    }
+    args
+}
+
+pub fn is_path_under_program_files(exe: &Path, program_files_dirs: &[PathBuf]) -> bool {
+    let exe_str = exe.to_string_lossy().to_ascii_lowercase();
+    program_files_dirs.iter().any(|root| {
+        let root_str = root
+            .to_string_lossy()
+            .trim_end_matches(['\\', '/'])
+            .to_ascii_lowercase();
+        !root_str.is_empty()
+            && exe_str.starts_with(&root_str)
+            && matches!(exe_str.as_bytes().get(root_str.len()), Some(b'\\' | b'/'))
+    })
+}
+
+pub fn file_matches_sha256(path: &Path, expected_sha256: &str) -> bool {
+    let Ok(meta) = fs::symlink_metadata(path) else {
+        return false;
+    };
+    if !meta.file_type().is_file() || meta.len() == 0 {
+        return false;
+    }
+    let Ok(mut file) = File::open(path) else {
+        return false;
+    };
+    let mut hasher = Sha256::new();
+    let mut buf = [0u8; 64 * 1024];
+    loop {
+        match file.read(&mut buf) {
+            Ok(0) => break,
+            Ok(count) => hasher.update(&buf[..count]),
+            Err(_) => return false,
+        }
+    }
+    format!("{:x}", hasher.finalize()) == expected_sha256
 }
 
 pub fn spawn_relaunch(executable: &Path) -> DomainResult<()> {
