@@ -14,24 +14,9 @@ English | [简体中文](README.zh-CN.md)
 
 ## Installation
 
-Choose one of three supported distribution methods from [GitHub Releases](https://github.com/huanghanye0/wsldesktop/releases):
+Choose one of two supported distribution methods from [GitHub Releases](https://github.com/huanghanye0/wsldesktop/releases):
 
-### 1. WinGet
-
-```powershell
-winget install --id HuangHanye.WSLDesktop --exact
-```
-
-Per-user installation is the default (`/CURRENTUSER`). Pass `--scope machine` to install machine-wide (`/ALLUSERS`).
-
-You can also install directly from the manifest archive attached to a release (`WSLDesktop-<version>-winget-manifests.zip`):
-
-```powershell
-Expand-Archive .\WSLDesktop-<version>-winget-manifests.zip -DestinationPath .\winget-manifests
-winget install --manifest .\winget-manifests
-```
-
-### 2. Installer (`WSLDesktop-<version>-x64-setup.exe`)
+### 1. Installer (`WSLDesktop-<version>-x64-setup.exe`)
 
 Download and run the Inno Setup installer from the [Releases](https://github.com/huanghanye0/wsldesktop/releases) page:
 
@@ -39,7 +24,7 @@ Download and run the Inno Setup installer from the [Releases](https://github.com
 - Pass `/ALLUSERS` to install machine-wide under `Program Files` (prompts for UAC).
 - Pass `/LANG=english` or `/LANG=chinesesimplified` to select the installer language.
 
-### 3. Portable / No-Install (`WSLDesktop-<version>-x64-portable.zip`)
+### 2. Portable / No-Install (`WSLDesktop-<version>-x64-portable.zip`)
 
 Download and extract `WSLDesktop-<version>-x64-portable.zip` to any writable folder and launch `wsldesktop.exe`:
 

@@ -4,14 +4,13 @@ Run from the repository root in a Windows MSVC development shell with Rust,
 Python 3.11+ and Inno Setup 7.1.1 available:
 
 ```powershell
-python -m pip install -r scripts/requirements-packaging.txt
 scripts/build_release.ps1 -InnoCompiler 'C:\path\to\ISCC.exe'
 scripts/test_distribution.ps1
 ```
 
 The build uses `cargo dist-build`, validates the GUI subsystem, 8 MiB stack,
 asInvoker manifest, icon, Cargo version and static CRT imports, then produces
-the installer, Portable ZIP, winget manifest ZIP and `SHA256SUMS.txt` in `dist/`.
+the installer, Portable ZIP and `SHA256SUMS.txt` in `dist/`.
 Portable contains only `wsldesktop.exe`, `LICENSE` and `portable.flag`.
 Identical ZIP inputs produce identical ZIP bytes; this does not claim that
 independent Rust or Inno builds are reproducible.
@@ -66,19 +65,14 @@ tests do not start, stop, migrate or remove workloads. Concurrent user workload
 changes can invalidate the before/after zero-wakeup assertion.
 
 `release.yml` validates `main` pushes, `v*` tags and manual dispatches. It pins
-the tool/action versions, builds and sandboxes the distributions, validates
-winget schema 1.12.0, checks SHA-256, generates GitHub Artifact Attestations and
-uploads the files with their provenance bundle. On `v*` tag pushes, the
-`publish-release` job re-verifies `SHA256SUMS.txt` and publishes the GitHub
-Release (marking `-alpha`/`-beta`/`-rc` tags as prereleases) with the installer,
-Portable ZIP, winget manifest archive, `SHA256SUMS.txt` and provenance bundle.
-On stable `v*` tags, the `publish-winget` job invokes `scripts/submit_winget.ps1`
-using pinned, Authenticode-verified `wingetcreate.exe` (`v1.28.1.0`) to submit a
-PR to `microsoft/winget-pkgs` when the `WINGET_TOKEN` repository secret
-(`public_repo` scope) is configured; without `WINGET_TOKEN`, submission is
-skipped cleanly and can be triggered later via the manual `winget.yml` workflow.
-Attestation availability depends on GitHub's repository/plan support; a local
-build cannot substitute for a signed GitHub Actions provenance run.
+the tool/action versions, builds and sandboxes the distributions, checks
+SHA-256, generates GitHub Artifact Attestations and uploads the files with
+their provenance bundle. On `v*` tag pushes, the `publish-release` job
+re-verifies `SHA256SUMS.txt` and publishes the GitHub Release (marking
+`-alpha`/`-beta`/`-rc` tags as prereleases) with the installer, Portable ZIP,
+`SHA256SUMS.txt` and provenance bundle. Attestation availability depends on
+GitHub's repository/plan support; a local build cannot substitute for a signed
+GitHub Actions provenance run.
 
 Optional signing uses `WSLDESKTOP_SIGNING_CERTIFICATE_BASE64`,
 `WSLDESKTOP_SIGNING_CERTIFICATE_PASSWORD`, `WSLDESKTOP_SIGNTOOL` and
@@ -88,6 +82,5 @@ the expected SmartScreen/unknown-publisher prompt and the checksum/provenance
 verification steps. Signing is not a V1 prerequisite.
 
 API references: [Inno Setup help](https://jrsoftware.org/ishelp/),
-[winget manifests](https://github.com/microsoft/winget-cli/tree/v1.30.310/schemas/JSON/manifests/v1.12.0),
 [GitHub artifact attestations](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations),
 [SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool).

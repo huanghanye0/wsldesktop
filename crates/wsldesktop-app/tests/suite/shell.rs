@@ -2150,10 +2150,6 @@ fn update_badge_and_release_notes_follow_runtime_mode_locale_and_skip_policy(
                             "settings-release-notes-scroll",
                         ],
                     );
-                    assert_eq!(
-                        win.try_find("settings-winget-copy").is_some(),
-                        source == AppDataSource::LocalAppData
-                    );
                     let el = win.find("settings-release-instructions");
                     let label = el.label().unwrap();
                     if source == AppDataSource::Portable {

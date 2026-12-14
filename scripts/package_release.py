@@ -44,30 +44,6 @@ def _write_zip(output, entries):
             archive.writestr(entry, payload, compresslevel=9)
 
 
-def build_winget(version, installer, output):
-    validate_version(version)
-    installer = Path(installer)
-    expected_name = f"WSLDesktop-{version}-x64-setup.exe"
-    if installer.name != expected_name:
-        raise ValueError("installer filename differs from the release version")
-    replacements = {
-        "@VERSION@": version,
-        "@INSTALLER_URL@": f"https://github.com/huanghanye0/wsldesktop/releases/download/v{version}/{expected_name}",
-        "@INSTALLER_SHA256@": hashlib.sha256(installer.read_bytes())
-        .hexdigest()
-        .upper(),
-    }
-    output = Path(output)
-    output.mkdir(parents=True, exist_ok=True)
-    for template in sorted((REPOSITORY / "packaging" / "winget").glob("*.yaml.in")):
-        source = template.read_text(encoding="utf-8")
-        for key, value in replacements.items():
-            source = source.replace(key, value)
-        if re.search(r"@[A-Z_]+@", source):
-            raise ValueError("unresolved winget template value")
-        (output / template.stem).write_text(source, encoding="utf-8", newline="\n")
-
-
 def workspace_version():
     with (REPOSITORY / "Cargo.toml").open("rb") as source:
         return validate_version(tomllib.load(source)["workspace"]["package"]["version"])
@@ -87,14 +63,7 @@ def build_artifacts(version, executable, installer, output):
         shutil.copyfile(installer, published_installer)
     portable = output / f"WSLDesktop-{version}-x64-portable.zip"
     build_portable(executable, REPOSITORY / "LICENSE", portable)
-    manifests = output / "winget" / version
-    build_winget(version, published_installer, manifests)
-    manifest_archive = output / f"WSLDesktop-{version}-winget-manifests.zip"
-    _write_zip(
-        manifest_archive,
-        {path.name: path.read_bytes() for path in manifests.glob("*.yaml")},
-    )
-    artifacts = sorted([published_installer, portable, manifest_archive])
+    artifacts = sorted([published_installer, portable])
     checksums = "".join(
         f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
         for path in artifacts
@@ -107,7 +76,6 @@ def render_release_notes(version, signed=False):
     validate_version(version)
     installer_name = f"WSLDesktop-{version}-x64-setup.exe"
     portable_name = f"WSLDesktop-{version}-x64-portable.zip"
-    winget_archive = f"WSLDesktop-{version}-winget-manifests.zip"
     tag = f"v{version}"
     signing_note = (
         "Release executables are Authenticode-signed."
@@ -125,7 +93,7 @@ def render_release_notes(version, signed=False):
         "\n"
         "### Installation\n"
         "\n"
-        "Choose one of three supported distribution methods:\n"
+        "Choose one of two supported distribution methods:\n"
         "\n"
         "1. **Installer (Recommended)** — Download and run "
         f"`{installer_name}`.\n"
@@ -134,15 +102,6 @@ def render_release_notes(version, signed=False):
         "2. **Portable (No-Install)** — Download and extract "
         f"`{portable_name}`, then launch `wsldesktop.exe`.\n"
         "   - Contains `wsldesktop.exe`, `LICENSE`, and `portable.flag`; stores app settings and logs in `./data` beside the executable.\n"
-        "3. **WinGet** — Install from the Windows Package Manager community repository (once the manifest PR is merged):\n"
-        "   ```powershell\n"
-        "   winget install --id HuangHanye.WSLDesktop --exact\n"
-        "   ```\n"
-        f"   Or install directly from the attached manifest archive (`{winget_archive}`):\n"
-        "   ```powershell\n"
-        f"   Expand-Archive .\\{winget_archive} -DestinationPath .\\winget-{version}\n"
-        f"   winget install --manifest .\\winget-{version}\n"
-        "   ```\n"
         "\n"
         "### Security & Verification\n"
         "\n"
@@ -161,7 +120,7 @@ def render_release_notes(version, signed=False):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Build deterministic Portable and winget release artifacts"
+        description="Build deterministic Portable and installer release artifacts"
     )
     parser.add_argument("--version")
     parser.add_argument("--print-version", action="store_true")

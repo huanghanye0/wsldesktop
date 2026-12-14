@@ -14,24 +14,9 @@
 
 ## 安装方式
 
-可通过 [GitHub Releases](https://github.com/huanghanye0/wsldesktop/releases) 选择以下三种方式之一安装或使用：
+可通过 [GitHub Releases](https://github.com/huanghanye0/wsldesktop/releases) 选择以下两种方式之一安装或使用：
 
-### 1. WinGet 安装
-
-```powershell
-winget install --id HuangHanye.WSLDesktop --exact
-```
-
-默认执行当前用户安装（`/CURRENTUSER`）；如需为所有用户安装，可附加 `--scope machine`（`/ALLUSERS`）。
-
-也可以直接下载 Release 中附带的 WinGet 清单包（`WSLDesktop-<version>-winget-manifests.zip`）进行本地清单安装：
-
-```powershell
-Expand-Archive .\WSLDesktop-<version>-winget-manifests.zip -DestinationPath .\winget-manifests
-winget install --manifest .\winget-manifests
-```
-
-### 2. 安装包执行（`WSLDesktop-<version>-x64-setup.exe`）
+### 1. 安装包执行（`WSLDesktop-<version>-x64-setup.exe`）
 
 前往 [Releases](https://github.com/huanghanye0/wsldesktop/releases) 页面下载并运行 Inno Setup 安装程序：
 
@@ -39,7 +24,7 @@ winget install --manifest .\winget-manifests
 - 传入 `/ALLUSERS` 可安装到 `Program Files`（所有用户，需 UAC 确认）。
 - 传入 `/LANG=chinesesimplified` 或 `/LANG=english` 可指定安装向导语言。
 
-### 3. 免安装便携版（`WSLDesktop-<version>-x64-portable.zip`）
+### 2. 免安装便携版（`WSLDesktop-<version>-x64-portable.zip`）
 
 下载 `WSLDesktop-<version>-x64-portable.zip`，解压到任意可写目录后直接运行 `wsldesktop.exe`：
 

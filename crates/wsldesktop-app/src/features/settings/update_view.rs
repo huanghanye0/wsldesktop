@@ -1,8 +1,8 @@
 use super::{UpdateCheckState, aria_label_text, test_col};
 use crate::{coordinator::AppRuntime, services::AppServices};
 use gpui_kit::{
-    App, ClipboardItem, InteractiveElement, IntoElement, KeyBinding, ParentElement, RenderOnce,
-    Role, ScrollHandle, Styled, TestSupportExt, Window,
+    App, InteractiveElement, IntoElement, KeyBinding, ParentElement, RenderOnce, Role,
+    ScrollHandle, Styled, TestSupportExt, Window,
     base::Link,
     component::{
         ActiveTheme, Disableable, Sizable, StyledExt, WindowExt,
@@ -194,19 +194,7 @@ fn open_release_notes(release: ReleaseInfo, window: &mut Window, cx: &mut App) {
                     .text_sm(),
             )
             .child(notes_pane)
-            .child(download)
-            .when(source == AppDataSource::LocalAppData, |pane| {
-                pane.child(
-                    Button::new("settings-winget-copy")
-                        .outline()
-                        .label(tr!("settings.copy_winget"))
-                        .on_click(|_, _, cx| {
-                            cx.write_to_clipboard(ClipboardItem::new_string(
-                                "winget upgrade --id HuangHanye.WSLDesktop --exact".into(),
-                            ));
-                        }),
-                )
-            });
+            .child(download);
         dialog
             .width(window.rem_size() * 32.)
             .title(tr!("settings.release_title", version = &release.version))

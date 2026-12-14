@@ -48,8 +48,8 @@ settings.update_portable_instructions:
   en: "Close WSLDesktop before extracting the Portable package over your application folder. Keep data/ to preserve your settings."
   zh-CN: "关闭 WSLDesktop 后，将便携包解压到应用目录。保留 data/ 以保存设置。"
 settings.update_standard_instructions:
-  en: "Download the installer or copy the winget upgrade command. Save your drafts and finish active tasks before upgrading."
-  zh-CN: "下载安装程序，或复制 winget 升级命令。升级前请保存草稿并等待进行中的任务完成。"
+  en: "Download the installer to upgrade WSLDesktop. Save your drafts and finish active tasks before upgrading."
+  zh-CN: "下载安装程序以升级 WSLDesktop。升级前请保存草稿并等待进行中的任务完成。"
 settings.update_custom_instructions:
   en: "Download the package for your installation. Close WSLDesktop before upgrading and keep your custom data folder."
   zh-CN: "下载适合当前安装方式的包。升级前请关闭 WSLDesktop 并保留自定义数据目录。"
@@ -59,9 +59,6 @@ settings.release_no_notes:
 settings.download_release:
   en: "Download release"
   zh-CN: "下载新版本"
-settings.copy_winget:
-  en: "Copy winget command"
-  zh-CN: "复制 winget 命令"
 settings.release_close:
   en: "Close"
   zh-CN: "关闭"
