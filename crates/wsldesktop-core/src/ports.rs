@@ -725,11 +725,64 @@ pub struct UpdateRequest {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
+pub struct ReleaseAsset {
+    pub name: String,
+    pub url: String,
+    pub size: Option<u64>,
+    pub sha256: Option<String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct ReleaseInfo {
     pub version: String,
     pub url: String,
     pub notes: String,
     pub is_prerelease: bool,
+    pub installer_asset: Option<ReleaseAsset>,
+    pub portable_asset: Option<ReleaseAsset>,
+    pub checksums_url: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UpdateInstallMode {
+    Installer,
+    Portable,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct UpdateDownloadRequest {
+    pub release: ReleaseInfo,
+    pub mode: UpdateInstallMode,
+    pub locale_tag: String,
+    pub data_dir: PathBuf,
+}
+
+impl UpdateDownloadRequest {
+    pub fn new(
+        release: ReleaseInfo,
+        mode: UpdateInstallMode,
+        locale_tag: impl Into<String>,
+        data_dir: impl Into<PathBuf>,
+    ) -> Self {
+        Self {
+            release,
+            mode,
+            locale_tag: locale_tag.into(),
+            data_dir: data_dir.into(),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UpdateDownloadOutcome {
+    InstallerLaunched,
+    PortableReadyToRestart,
+}
+
+pub trait UpdateProgressSink: Send + Sync {
+    fn progress(&self, transferred_bytes: u64, total_bytes: Option<u64>);
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1183,4 +1236,12 @@ pub trait HostTelemetryPort: Send + Sync {
 
 pub trait UpdateCheckerPort: Send + Sync {
     fn check(&self, request: &UpdateRequest) -> DomainResult<Option<ReleaseInfo>>;
+    fn download_and_install(
+        &self,
+        _request: &UpdateDownloadRequest,
+        _cancellation: &CancellationToken,
+        _progress: &dyn UpdateProgressSink,
+    ) -> DomainResult<UpdateDownloadOutcome> {
+        unsupported()
+    }
 }

@@ -9,11 +9,16 @@ use std::{
     time::Duration,
 };
 use wsldesktop_app::{
-    coordinator::AppCoordinator, features::settings::UpdateCheckState, services::AppServices,
+    coordinator::{AppCoordinator, CoordinatorEvent},
+    features::settings::{UpdateCheckState, UpdateInstallState},
+    services::AppServices,
 };
 use wsldesktop_core::{
     error::{DomainError, DomainResult, ErrorKind},
-    ports::{ReleaseInfo, UpdateCheckerPort, UpdateRequest},
+    ports::{
+        CancellationToken, ReleaseAsset, ReleaseInfo, UpdateCheckerPort, UpdateDownloadOutcome,
+        UpdateDownloadRequest, UpdateInstallMode, UpdateProgressSink, UpdateRequest,
+    },
     settings::AppSettings,
     test_support::FakeUpdateCheckerPort,
 };
@@ -217,4 +222,142 @@ fn update_checks_are_single_flight_and_disabled_results_cannot_restore_the_badge
         UpdateCheckState::Idle
     ));
     assert_eq!(checker.entered.load(Ordering::SeqCst), 1);
+}
+
+fn release_with_assets(version: &str) -> ReleaseInfo {
+    let mut setup = ReleaseAsset::default();
+    setup.name = format!("WSLDesktop-{version}-x64-setup.exe");
+    setup.url = format!(
+        "https://github.com/huanghanye0/wsldesktop/releases/download/v{version}/WSLDesktop-{version}-x64-setup.exe"
+    );
+    setup.size = Some(10_000_000);
+    let mut portable = ReleaseAsset::default();
+    portable.name = format!("WSLDesktop-{version}-x64-portable.zip");
+    portable.url = format!(
+        "https://github.com/huanghanye0/wsldesktop/releases/download/v{version}/WSLDesktop-{version}-x64-portable.zip"
+    );
+    portable.size = Some(12_000_000);
+    let mut release = ReleaseInfo::default();
+    release.version = version.into();
+    release.url = format!("https://github.com/huanghanye0/wsldesktop/releases/tag/v{version}");
+    release.installer_asset = Some(setup);
+    release.portable_asset = Some(portable);
+    release
+}
+
+#[gpui_kit::test]
+fn download_and_install_launches_installer_and_surfaces_failures(cx: &mut TestAppContext) {
+    let dir = TestDir::new();
+    let checker = Arc::new(FakeUpdateCheckerPort::default());
+    let coordinator = install_updates(cx, &dir, checker.clone(), AppSettings::default());
+    let store = coordinator.read_with(cx, |c, _| c.stores().settings().clone());
+    let release = release_with_assets("2.0.0");
+
+    coordinator.update(cx, |c, cx| c.start_update_install(release.clone(), cx));
+    wait_until(cx, "installer launched", |cx| {
+        matches!(
+            store.read_with(cx, |s, _| s.update_install().clone()),
+            UpdateInstallState::Launched { ref version } if version == "2.0.0"
+        )
+    });
+    let calls = checker.downloads().calls();
+    assert_eq!(calls.len(), 1);
+    assert_eq!(calls[0].mode, UpdateInstallMode::Installer);
+
+    checker
+        .downloads()
+        .fail_next(DomainError::new(ErrorKind::CommandTimeout));
+    coordinator.update(cx, |c, cx| c.start_update_install(release, cx));
+    wait_until(cx, "download failed", |cx| {
+        matches!(
+            store.read_with(cx, |s, _| s.update_install().clone()),
+            UpdateInstallState::Failed(ref err) if err.kind() == &ErrorKind::CommandTimeout
+        )
+    });
+}
+
+struct BlockingDownloadChecker {
+    started: AtomicUsize,
+    cancelled: std::sync::atomic::AtomicBool,
+    gate: Mutex<mpsc::Receiver<()>>,
+}
+
+impl UpdateCheckerPort for BlockingDownloadChecker {
+    fn check(&self, _: &UpdateRequest) -> DomainResult<Option<ReleaseInfo>> {
+        Ok(None)
+    }
+    fn download_and_install(
+        &self,
+        _: &UpdateDownloadRequest,
+        cancellation: &CancellationToken,
+        progress: &dyn UpdateProgressSink,
+    ) -> DomainResult<UpdateDownloadOutcome> {
+        self.started.fetch_add(1, Ordering::SeqCst);
+        progress.progress(1024, Some(4096));
+        let _ = self
+            .gate
+            .lock()
+            .unwrap()
+            .recv_timeout(Duration::from_secs(5));
+        if cancellation.is_cancelled() {
+            self.cancelled
+                .store(true, std::sync::atomic::Ordering::SeqCst);
+            return Err(DomainError::new(ErrorKind::Cancelled));
+        }
+        Ok(UpdateDownloadOutcome::PortableReadyToRestart)
+    }
+}
+
+#[gpui_kit::test]
+fn download_cancellation_and_portable_restart_events_work(cx: &mut TestAppContext) {
+    let dir = TestDir::new();
+    let (release_gate, gate) = mpsc::channel();
+    let checker = Arc::new(BlockingDownloadChecker {
+        started: AtomicUsize::new(0),
+        cancelled: std::sync::atomic::AtomicBool::new(false),
+        gate: Mutex::new(gate),
+    });
+    let coordinator = install_updates(cx, &dir, checker.clone(), AppSettings::default());
+    let store = coordinator.read_with(cx, |c, _| c.stores().settings().clone());
+    let release = release_with_assets("2.1.0");
+
+    coordinator.update(cx, |c, cx| c.start_update_install(release.clone(), cx));
+    wait_until(cx, "download started", |_| {
+        checker.started.load(Ordering::SeqCst) == 1
+    });
+    coordinator.update(cx, |c, cx| c.cancel_update_install(cx));
+    assert!(matches!(
+        store.read_with(cx, |s, _| s.update_install().clone()),
+        UpdateInstallState::Idle
+    ));
+    release_gate.send(()).unwrap();
+    wait_until(cx, "token observed cancelled", |_| {
+        checker.cancelled.load(Ordering::SeqCst)
+    });
+
+    let dir2 = TestDir::new();
+    let checker2 = Arc::new(FakeUpdateCheckerPort::default());
+    checker2
+        .downloads()
+        .set_response(UpdateDownloadOutcome::PortableReadyToRestart);
+    let coordinator2 = install_updates(cx, &dir2, checker2, AppSettings::default());
+    let restarted = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let flag = restarted.clone();
+    let _sub = cx.update(|cx| {
+        cx.subscribe(&coordinator2, move |_, event, _| {
+            if matches!(event, CoordinatorEvent::RestartForUpdate) {
+                flag.store(true, Ordering::SeqCst);
+            }
+        })
+    });
+    coordinator2.update(cx, |c, cx| c.start_update_install(release, cx));
+    wait_until(cx, "restart event emitted", |_| {
+        restarted.load(Ordering::SeqCst)
+    });
+    let has_relaunch = cx.read(|cx| {
+        cx.global::<AppServices>()
+            .take_portable_relaunch()
+            .is_some()
+    });
+    assert!(has_relaunch);
 }

@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 pub mod command;
 pub mod error;
 pub mod i18n;

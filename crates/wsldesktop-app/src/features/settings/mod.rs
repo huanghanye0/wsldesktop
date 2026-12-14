@@ -170,8 +170,26 @@ pub enum UpdateCheckState {
     #[default]
     Idle,
     Checking,
-    Available(ReleaseInfo),
+    Available(Box<ReleaseInfo>),
     UpToDate,
+    Failed(DomainError),
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum UpdateInstallState {
+    #[default]
+    Idle,
+    Downloading {
+        version: String,
+        transferred_bytes: u64,
+        total_bytes: Option<u64>,
+    },
+    Launched {
+        version: String,
+    },
+    Restarting {
+        version: String,
+    },
     Failed(DomainError),
 }
 
@@ -199,6 +217,7 @@ pub struct AppSettingsStore {
     locale: EffectiveLocale,
     locale_epoch: u64,
     update_check: UpdateCheckState,
+    update_install: UpdateInstallState,
     autostart: AppAutostartStatus,
     autostart_other_executable: Option<PathBuf>,
     autostart_activity: AutostartActivity,
@@ -222,6 +241,7 @@ impl AppSettingsStore {
             locale: EffectiveLocale::En,
             locale_epoch: 0,
             update_check: UpdateCheckState::Idle,
+            update_install: UpdateInstallState::Idle,
             autostart: AppAutostartStatus::Unknown,
             autostart_other_executable: None,
             autostart_activity: AutostartActivity::Idle,
@@ -368,6 +388,9 @@ impl AppSettingsStore {
     pub fn update_check(&self) -> &UpdateCheckState {
         &self.update_check
     }
+    pub fn update_install(&self) -> &UpdateInstallState {
+        &self.update_install
+    }
     pub fn persistence_error(&self) -> Option<&DomainError> {
         self.persistence_error.as_ref()
     }
@@ -410,6 +433,15 @@ impl AppSettingsStore {
     pub fn set_update_check(&mut self, state: UpdateCheckState, cx: &mut Context<Self>) {
         if self.update_check != state {
             self.update_check = state;
+            if !matches!(self.update_install, UpdateInstallState::Downloading { .. }) {
+                self.update_install = UpdateInstallState::Idle;
+            }
+            cx.notify();
+        }
+    }
+    pub fn set_update_install(&mut self, state: UpdateInstallState, cx: &mut Context<Self>) {
+        if self.update_install != state {
+            self.update_install = state;
             cx.notify();
         }
     }

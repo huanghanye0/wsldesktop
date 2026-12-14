@@ -57,8 +57,26 @@ settings.release_no_notes:
   en: "No release notes provided"
   zh-CN: "此版本未提供发行说明"
 settings.download_release:
-  en: "Download release"
-  zh-CN: "下载新版本"
+  en: "Open release page"
+  zh-CN: "打开发行页面"
+settings.update_download_install:
+  en: "Download and update"
+  zh-CN: "下载并更新"
+settings.update_downloading:
+  en: "Downloading v%{version} (%{downloaded})…"
+  zh-CN: "正在下载 v%{version}（%{downloaded}）…"
+settings.update_downloading_known:
+  en: "Downloading v%{version} (%{downloaded} / %{total}, %{percent}%)…"
+  zh-CN: "正在下载 v%{version}（%{downloaded} / %{total}，%{percent}%）…"
+settings.update_cancel_download:
+  en: "Cancel download"
+  zh-CN: "取消下载"
+settings.update_installer_launched:
+  en: "Installer for v%{version} launched. Follow the wizard to finish updating."
+  zh-CN: "已启动 v%{version} 安装程序，请按向导完成更新。"
+settings.update_portable_restarting:
+  en: "Update v%{version} ready. Restarting WSLDesktop…"
+  zh-CN: "v%{version} 已准备就绪，正在重启 WSLDesktop…"
 settings.release_close:
   en: "Close"
   zh-CN: "关闭"
@@ -698,6 +716,12 @@ settings.follow_system:
 settings.appearance:
   en: "Appearance"
   zh-CN: "外观"
+settings.font:
+  en: "Font"
+  zh-CN: "字体"
+settings.font_placeholder:
+  en: "Select system font"
+  zh-CN: "选择系统字体"
 settings.light:
   en: "Light"
   zh-CN: "浅色"

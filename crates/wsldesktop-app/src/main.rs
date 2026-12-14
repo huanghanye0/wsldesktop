@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 use gpui_kit::component::{Theme, ThemeMode};
@@ -40,6 +41,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     let executable = std::env::current_exe()?;
+    wsldesktop_adapters::update::cleanup_stale_portable_backup(&executable);
     let directory = executable.parent().ok_or("executable has no directory")?;
     let local_app_data =
         PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or("LOCALAPPDATA is unavailable")?);
@@ -140,6 +142,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .filter(|error| error.kind() != &wsldesktop_core::error::ErrorKind::UnsupportedCapability);
     let show_window = !autostart || !settings.value().autostart_start_minimized;
     let startup_registration = host.reconcile_app_autostart();
+    let services = AppServices::new(
+        root,
+        wsl,
+        wslc,
+        host,
+        Arc::new(wsldesktop_adapters::telemetry::NativeHostTelemetryPort),
+        Arc::new(wsldesktop_adapters::update::NativeUpdateChecker),
+    );
+    let portable_relaunch = services.portable_relaunch_slot();
     gpui_kit::application()
         .with_assets(gpui_kit::assets::AllAssets)
         .run(move |cx| {
@@ -150,15 +161,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 ThemePreference::Dark => Theme::change(ThemeMode::Dark, None, cx),
                 ThemePreference::FollowSystem => {}
             }
+            wsldesktop_ui::theme::apply_font_family(cx, settings.value().ui_font_family.as_deref());
             let coordinator = AppCoordinator::install(
-                AppServices::new(
-                    root,
-                    wsl,
-                    wslc,
-                    host,
-                    Arc::new(wsldesktop_adapters::telemetry::NativeHostTelemetryPort),
-                    Arc::new(wsldesktop_adapters::update::NativeUpdateChecker),
-                ),
+                services,
                 settings.into_parts().0,
                 history.into_parts().0,
                 cx,
@@ -189,5 +194,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     logs.flush()?;
     #[cfg(windows)]
     drop(instance);
+    if let Some(relaunch_exe) = portable_relaunch
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .take()
+    {
+        let _ = wsldesktop_adapters::update::spawn_relaunch(&relaunch_exe);
+    }
     Ok(())
 }

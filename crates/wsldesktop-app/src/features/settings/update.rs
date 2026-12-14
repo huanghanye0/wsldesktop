@@ -1,16 +1,50 @@
-use super::UpdateCheckState;
+use super::{UpdateCheckState, UpdateInstallState};
 use crate::{
-    coordinator::{AppCoordinator, WorkerMessage, timestamp},
+    coordinator::{AppCoordinator, CoordinatorEvent, WorkerMessage, timestamp},
     io::{catch_domain, send_named_io},
     services::AppServices,
 };
+use async_channel::Sender;
 use gpui_kit::{Context, Task, WindowId};
-use std::time::Duration;
+use std::{
+    sync::Mutex,
+    time::{Duration, Instant},
+};
 use wsldesktop_core::{
     error::{DomainError, DomainResult, ErrorKind},
-    ports::{ReleaseInfo, UpdateRequest},
+    ports::{
+        CancellationToken, ReleaseInfo, UpdateDownloadOutcome, UpdateDownloadRequest,
+        UpdateInstallMode, UpdateProgressSink, UpdateRequest,
+    },
     settings::AppSettings,
 };
+
+struct ChannelProgressSink {
+    revision: u64,
+    sender: Sender<WorkerMessage>,
+    last_sent: Mutex<Option<Instant>>,
+}
+
+impl UpdateProgressSink for ChannelProgressSink {
+    fn progress(&self, transferred_bytes: u64, total_bytes: Option<u64>) {
+        let now = Instant::now();
+        let complete = total_bytes.is_some_and(|total| transferred_bytes >= total);
+        let mut last = self
+            .last_sent
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let should_send = complete
+            || last.is_none_or(|prev| now.duration_since(prev) >= Duration::from_millis(100));
+        if should_send {
+            *last = Some(now);
+            let _ = self.sender.try_send(WorkerMessage::UpdateDownloadProgress {
+                revision: self.revision,
+                transferred_bytes,
+                total_bytes,
+            });
+        }
+    }
+}
 
 pub(crate) struct UpdateChecks {
     window_open: bool,
@@ -19,6 +53,9 @@ pub(crate) struct UpdateChecks {
     initial_pending: bool,
     revision: u64,
     in_flight: Option<u64>,
+    download_revision: u64,
+    download_in_flight: Option<u64>,
+    download_cancel: Option<CancellationToken>,
     preferences: (bool, bool),
     previous: UpdateCheckState,
     delay: Option<Task<()>>,
@@ -33,6 +70,9 @@ impl Default for UpdateChecks {
             initial_pending: true,
             revision: 0,
             in_flight: None,
+            download_revision: 0,
+            download_in_flight: None,
+            download_cancel: None,
             preferences: (true, false),
             previous: UpdateCheckState::Idle,
             delay: None,
@@ -47,6 +87,29 @@ impl UpdateChecks {
             .checked_add(1)
             .expect("update revisions exhausted");
         self.revision
+    }
+
+    fn bump_download_revision(&mut self) -> u64 {
+        self.download_revision = self
+            .download_revision
+            .checked_add(1)
+            .expect("update download revisions exhausted");
+        self.download_revision
+    }
+}
+
+pub(crate) fn preferred_install_mode(services: &AppServices) -> UpdateInstallMode {
+    if services.data_dir().is_portable() {
+        UpdateInstallMode::Portable
+    } else {
+        UpdateInstallMode::Installer
+    }
+}
+
+pub(crate) fn has_downloadable_asset(release: &ReleaseInfo, mode: UpdateInstallMode) -> bool {
+    match mode {
+        UpdateInstallMode::Installer => release.installer_asset.is_some(),
+        UpdateInstallMode::Portable => release.portable_asset.is_some(),
     }
 }
 
@@ -140,6 +203,145 @@ impl AppCoordinator {
         }
     }
 
+    pub fn start_update_install(&mut self, release: ReleaseInfo, cx: &mut Context<Self>) {
+        if self.update_checks.download_in_flight.is_some() {
+            return;
+        }
+        let services = cx.global::<AppServices>();
+        let mode = preferred_install_mode(services);
+        if !has_downloadable_asset(&release, mode) {
+            return;
+        }
+        let total_bytes = match mode {
+            UpdateInstallMode::Installer => release.installer_asset.as_ref().and_then(|a| a.size),
+            UpdateInstallMode::Portable => release.portable_asset.as_ref().and_then(|a| a.size),
+        };
+        let checker = services.updates().clone();
+        let data_dir = services.data_dir().path().to_owned();
+        let store = self.stores().settings().clone();
+        let locale_tag = store.read(cx).locale().tag().to_owned();
+        let version = release.version.clone();
+        let revision = self.update_checks.bump_download_revision();
+        let cancellation = CancellationToken::default();
+        self.update_checks.download_in_flight = Some(revision);
+        self.update_checks.download_cancel = Some(cancellation.clone());
+        store.update(cx, |store, cx| {
+            store.set_update_install(
+                UpdateInstallState::Downloading {
+                    version: version.clone(),
+                    transferred_bytes: 0,
+                    total_bytes,
+                },
+                cx,
+            );
+        });
+        let request = UpdateDownloadRequest::new(release, mode, locale_tag, data_dir);
+        let progress_sender = self.worker_sender();
+        let finished_version = version.clone();
+        if send_named_io("update-download", &self.worker_sender(), move || {
+            let sink = ChannelProgressSink {
+                revision,
+                sender: progress_sender,
+                last_sent: Mutex::new(None),
+            };
+            let result =
+                catch_domain(|| checker.download_and_install(&request, &cancellation, &sink));
+            WorkerMessage::UpdateDownloadFinished {
+                revision,
+                version: finished_version,
+                result,
+            }
+        })
+        .is_err()
+        {
+            self.apply_update_download_finished(
+                revision,
+                version,
+                Err(DomainError::new(ErrorKind::CommandFailed)),
+                cx,
+            );
+        }
+    }
+
+    pub fn cancel_update_install(&mut self, cx: &mut Context<Self>) {
+        if let Some(token) = self.update_checks.download_cancel.take() {
+            token.cancel();
+        }
+        if self.update_checks.download_in_flight.take().is_some() {
+            self.update_checks.bump_download_revision();
+            self.stores().settings().clone().update(cx, |store, cx| {
+                store.set_update_install(UpdateInstallState::Idle, cx);
+            });
+        }
+    }
+
+    pub(crate) fn apply_update_download_progress(
+        &mut self,
+        revision: u64,
+        transferred_bytes: u64,
+        total_bytes: Option<u64>,
+        cx: &mut Context<Self>,
+    ) {
+        if self.update_checks.download_in_flight != Some(revision) {
+            return;
+        }
+        self.stores().settings().clone().update(cx, |store, cx| {
+            if let UpdateInstallState::Downloading { version, .. } = store.update_install().clone()
+            {
+                store.set_update_install(
+                    UpdateInstallState::Downloading {
+                        version,
+                        transferred_bytes,
+                        total_bytes,
+                    },
+                    cx,
+                );
+            }
+        });
+    }
+
+    pub(crate) fn apply_update_download_finished(
+        &mut self,
+        revision: u64,
+        version: String,
+        result: DomainResult<UpdateDownloadOutcome>,
+        cx: &mut Context<Self>,
+    ) {
+        if self.update_checks.download_in_flight != Some(revision) {
+            return;
+        }
+        self.update_checks.download_in_flight = None;
+        self.update_checks.download_cancel = None;
+        let store = self.stores().settings().clone();
+        match result {
+            Ok(UpdateDownloadOutcome::InstallerLaunched) => {
+                store.update(cx, |store, cx| {
+                    store.set_update_install(UpdateInstallState::Launched { version }, cx);
+                });
+            }
+            Ok(UpdateDownloadOutcome::PortableReadyToRestart) => {
+                store.update(cx, |store, cx| {
+                    store.set_update_install(UpdateInstallState::Restarting { version }, cx);
+                });
+                if let Ok(executable) = std::env::current_exe() {
+                    cx.global::<AppServices>()
+                        .request_portable_relaunch(executable);
+                }
+                cx.emit(CoordinatorEvent::RestartForUpdate);
+            }
+            Err(error) if error.kind() == &ErrorKind::Cancelled => {
+                store.update(cx, |store, cx| {
+                    store.set_update_install(UpdateInstallState::Idle, cx);
+                });
+            }
+            Err(error) => {
+                store.update(cx, |store, cx| {
+                    store.set_update_install(UpdateInstallState::Failed(error), cx);
+                });
+            }
+        }
+    }
+
     pub(crate) fn apply_update_preferences(
         &mut self,
         preferences: &AppSettings,
@@ -180,7 +382,7 @@ impl AppCoordinator {
         }
         let state = match result {
             Ok(Some(release)) if !release.is_prerelease || request.include_prerelease => {
-                UpdateCheckState::Available(release)
+                UpdateCheckState::Available(Box::new(release))
             }
             Ok(_) => UpdateCheckState::UpToDate,
             Err(error) if manual => UpdateCheckState::Failed(error),

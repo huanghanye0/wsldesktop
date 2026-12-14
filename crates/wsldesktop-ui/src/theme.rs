@@ -1,8 +1,34 @@
 use gpui_kit::{
-    App,
+    App, SharedString,
     component::{Theme, ThemeConfig, ThemeConfigColors, ThemeMode},
 };
-use std::rc::Rc;
+use std::{
+    collections::BTreeSet,
+    rc::Rc,
+    sync::{LazyLock, Mutex},
+};
+
+const SYSTEM_UI_FONT: &str = ".SystemUIFont";
+const PREFERRED_WINDOWS_UI_FONTS: &[&str] = &["Segoe UI Variable Text", "Segoe UI"];
+const EXCLUDED_SYMBOL_FONTS: &[&str] = &[
+    "bookshelf symbol 7",
+    "hololens mdl2 assets",
+    "marlett",
+    "ms outlook",
+    "mt extra",
+    "segoe fluent icons",
+    "segoe mdl2 assets",
+    "segoe ui emoji",
+    "segoe ui symbol",
+    "symbol",
+    "webdings",
+    "wingdings",
+    "wingdings 2",
+    "wingdings 3",
+];
+
+static SYSTEM_FONTS_CACHE: LazyLock<Mutex<Option<Vec<String>>>> =
+    LazyLock::new(|| Mutex::new(None));
 
 pub fn install(cx: &mut App) {
     if !cx.has_global::<Theme>() {
@@ -16,6 +42,80 @@ pub fn install(cx: &mut App) {
     });
     let mode = Theme::global(cx).mode;
     Theme::change(mode, None, cx);
+    apply_font_family(cx, None);
+}
+
+pub fn default_ui_font_family(installed: &[String]) -> SharedString {
+    #[cfg(windows)]
+    for candidate in PREFERRED_WINDOWS_UI_FONTS {
+        if installed.iter().any(|name| name == candidate) {
+            return (*candidate).into();
+        }
+    }
+    let _ = installed;
+    SYSTEM_UI_FONT.into()
+}
+
+pub fn selectable_system_fonts(installed: &[String]) -> Vec<String> {
+    let mut unique = BTreeSet::new();
+    for name in installed {
+        let trimmed = name.trim();
+        if trimmed.is_empty() || trimmed.starts_with('.') {
+            continue;
+        }
+        let lower = trimmed.to_ascii_lowercase();
+        if EXCLUDED_SYMBOL_FONTS.contains(&lower.as_str()) {
+            continue;
+        }
+        unique.insert(trimmed.to_owned());
+    }
+    let mut sorted: Vec<_> = unique.into_iter().collect();
+    sorted.sort_by(|a, b| {
+        a.to_ascii_lowercase()
+            .cmp(&b.to_ascii_lowercase())
+            .then_with(|| a.cmp(b))
+    });
+    sorted
+}
+
+pub fn resolve_ui_font_family(preferred: Option<&str>, installed: &[String]) -> SharedString {
+    if let Some(name) = preferred.map(str::trim).filter(|name| !name.is_empty())
+        && (installed.is_empty() || installed.iter().any(|candidate| candidate == name))
+    {
+        return name.to_owned().into();
+    }
+    default_ui_font_family(installed)
+}
+
+fn raw_installed_fonts(cx: &App) -> Vec<String> {
+    let mut guard = SYSTEM_FONTS_CACHE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(cached) = guard.as_ref() {
+        return cached.clone();
+    }
+    let names = cx.text_system().all_font_names();
+    if !names.is_empty() {
+        *guard = Some(names.clone());
+    }
+    names
+}
+
+pub fn installed_system_fonts(cx: &App) -> Vec<String> {
+    selectable_system_fonts(&raw_installed_fonts(cx))
+}
+
+pub fn apply_font_family(cx: &mut App, preferred: Option<&str>) {
+    if !cx.has_global::<Theme>() {
+        return;
+    }
+    let installed = raw_installed_fonts(cx);
+    let family = resolve_ui_font_family(preferred, &installed);
+    if Theme::global(cx).font_family != family {
+        Theme::update(cx, |theme| {
+            theme.font_family = family;
+        });
+    }
 }
 
 fn color(value: &'static str) -> Option<gpui_kit::SharedString> {
@@ -302,4 +402,68 @@ pub fn dark_theme() -> ThemeConfig {
     config.shadow = Some(true);
     config.colors = colors;
     config
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn list(names: &[&str]) -> Vec<String> {
+        names.iter().map(|s| (*s).to_owned()).collect()
+    }
+
+    #[test]
+    fn selectable_system_fonts_deduplicates_sorts_and_filters_symbol_fonts() {
+        let fonts = selectable_system_fonts(&list(&[
+            "Segoe UI",
+            "Microsoft YaHei UI",
+            "Segoe MDL2 Assets",
+            "Webdings",
+            "Wingdings",
+            ".SystemUIFont",
+            "segoe ui",
+            "Arial",
+            " ",
+            "Noto Sans SC",
+            "Segoe UI Symbol",
+        ]));
+        assert!(fonts.contains(&"Arial".to_owned()));
+        assert!(fonts.contains(&"Microsoft YaHei UI".to_owned()));
+        assert!(fonts.contains(&"Noto Sans SC".to_owned()));
+        assert!(fonts.contains(&"Segoe UI".to_owned()));
+        assert!(
+            !fonts
+                .iter()
+                .any(|f| f == "Segoe MDL2 Assets" || f == "Webdings" || f == ".SystemUIFont")
+        );
+        assert_eq!(fonts[0], "Arial");
+    }
+
+    #[test]
+    fn resolve_ui_font_family_honors_installed_preference_and_falls_back_safely() {
+        let installed = list(&["Microsoft YaHei UI", "Segoe UI", "Segoe UI Variable Text"]);
+        assert_eq!(
+            resolve_ui_font_family(Some("Microsoft YaHei UI"), &installed),
+            SharedString::from("Microsoft YaHei UI")
+        );
+        #[cfg(windows)]
+        assert_eq!(
+            resolve_ui_font_family(None, &installed),
+            SharedString::from("Segoe UI Variable Text")
+        );
+        #[cfg(windows)]
+        assert_eq!(
+            resolve_ui_font_family(Some("Missing Font"), &installed),
+            SharedString::from("Segoe UI Variable Text")
+        );
+        #[cfg(windows)]
+        assert_eq!(
+            resolve_ui_font_family(None, &list(&["Microsoft YaHei UI", "Segoe UI"])),
+            SharedString::from("Segoe UI")
+        );
+        assert_eq!(
+            resolve_ui_font_family(Some("Custom Font"), &[]),
+            SharedString::from("Custom Font")
+        );
+    }
 }

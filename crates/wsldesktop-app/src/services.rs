@@ -2,6 +2,7 @@ use async_channel::{Receiver, Sender};
 use gpui_kit::Global;
 use std::{
     collections::BTreeMap,
+    path::PathBuf,
     sync::{Arc, Mutex},
 };
 use wsldesktop_core::{
@@ -24,6 +25,7 @@ pub struct AppServices {
     commands: Arc<Mutex<CommandLogRing>>,
     keepalive: BTreeMap<String, Box<dyn Send>>,
     persistence: JsonStore,
+    portable_relaunch: Arc<Mutex<Option<PathBuf>>>,
     tray_snapshots: (Sender<TraySnapshot>, Receiver<TraySnapshot>),
     tray_actions: (Sender<TrayAction>, Receiver<TrayAction>),
 }
@@ -49,6 +51,7 @@ impl AppServices {
             commands: wsldesktop_adapters::command::command_log(),
             keepalive: BTreeMap::new(),
             persistence: JsonStore::new(root),
+            portable_relaunch: Arc::new(Mutex::new(None)),
             tray_snapshots: async_channel::bounded(1),
             tray_actions: async_channel::bounded(16),
         }
@@ -80,6 +83,21 @@ impl AppServices {
     }
     pub fn data_dir(&self) -> &AppDataDir {
         self.persistence.root()
+    }
+    pub fn portable_relaunch_slot(&self) -> Arc<Mutex<Option<PathBuf>>> {
+        Arc::clone(&self.portable_relaunch)
+    }
+    pub fn request_portable_relaunch(&self, executable: PathBuf) {
+        *self
+            .portable_relaunch
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(executable);
+    }
+    pub fn take_portable_relaunch(&self) -> Option<PathBuf> {
+        self.portable_relaunch
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .take()
     }
     pub fn tray_snapshots(&self) -> Receiver<TraySnapshot> {
         self.tray_snapshots.1.clone()

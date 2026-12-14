@@ -85,6 +85,7 @@ pub enum CoordinatorEvent {
     WorkloadAutoStartFinished(TaskId),
     ShowMainWindow,
     RequestQuit,
+    RestartForUpdate,
     QuitBlocked,
     TrayActionRequested(TrayAction),
     WslcOperationFinished(String),
@@ -99,6 +100,16 @@ pub(crate) enum WorkerMessage {
         request: wsldesktop_core::ports::UpdateRequest,
         manual: bool,
         result: DomainResult<Option<wsldesktop_core::ports::ReleaseInfo>>,
+    },
+    UpdateDownloadProgress {
+        revision: u64,
+        transferred_bytes: u64,
+        total_bytes: Option<u64>,
+    },
+    UpdateDownloadFinished {
+        revision: u64,
+        version: String,
+        result: DomainResult<wsldesktop_core::ports::UpdateDownloadOutcome>,
     },
     DataDirectoryOpened(DomainResult<()>),
     WorkloadAutoStart(
@@ -249,6 +260,8 @@ impl AppCoordinator {
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .set_include_background_probes(false);
+        let initial_font = preferences.ui_font_family.clone();
+        wsldesktop_ui::theme::apply_font_family(cx, initial_font.as_deref());
         let stores = AppStores {
             settings: cx.new(|_| AppSettingsStore::new(preferences).with_log_level(log_level)),
             navigation: cx.new(|_| NavigationStore::default()),
@@ -434,6 +447,10 @@ impl AppCoordinator {
                         }
                         ThemePreference::FollowSystem => {}
                     }
+                    wsldesktop_ui::theme::apply_font_family(
+                        cx,
+                        preferences.ui_font_family.as_deref(),
+                    );
                 }
                 self.pending_settings = Some(preferences);
                 self.flush_persistence();
@@ -786,6 +803,20 @@ impl AppCoordinator {
                 result,
             } => {
                 self.apply_update_check(revision, request, manual, result, cx);
+            }
+            WorkerMessage::UpdateDownloadProgress {
+                revision,
+                transferred_bytes,
+                total_bytes,
+            } => {
+                self.apply_update_download_progress(revision, transferred_bytes, total_bytes, cx);
+            }
+            WorkerMessage::UpdateDownloadFinished {
+                revision,
+                version,
+                result,
+            } => {
+                self.apply_update_download_finished(revision, version, result, cx);
             }
             WorkerMessage::DataDirectoryOpened(result) => {
                 if let Err(error) = result {

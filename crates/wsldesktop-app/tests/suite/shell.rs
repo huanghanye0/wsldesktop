@@ -2119,7 +2119,7 @@ fn update_badge_and_release_notes_follow_runtime_mode_locale_and_skip_policy(
             release.url = "https://github.com/huanghanye0/wsldesktop/releases/tag/v1.2.0".into();
             release.notes = "New version\n".repeat(100);
             settings.update(cx, |s, cx| {
-                s.set_update_check(UpdateCheckState::Available(release), cx)
+                s.set_update_check(UpdateCheckState::Available(Box::new(release)), cx)
             });
             f.click(cx, "nav-settings");
             f.click(cx, "settings-about-tab");
@@ -2184,7 +2184,7 @@ fn release_download_is_reachable_by_tab_and_enter_and_escape_restores_focus(
     release.url = "https://github.com/huanghanye0/wsldesktop/releases/tag/v1.2.0".into();
     let expected = release.url.clone();
     stores(&f, cx).settings().update(cx, |s, cx| {
-        s.set_update_check(UpdateCheckState::Available(release), cx)
+        s.set_update_check(UpdateCheckState::Available(Box::new(release)), cx)
     });
     f.click(cx, "nav-settings");
     f.click(cx, "settings-about-tab");
@@ -2206,6 +2206,77 @@ fn release_download_is_reachable_by_tab_and_enter_and_escape_restores_focus(
         assert!(w.try_find("settings-release-dialog").is_none());
         assert_eq!(w.find("settings-release-notes").focused(), Some(true));
     });
+}
+
+#[gpui_kit::test]
+fn update_download_button_and_system_font_selector_work_across_sizes_and_locales(
+    cx: &mut TestAppContext,
+) {
+    let _guard = lock_ui();
+    for locale in LOCALES {
+        for (w, h) in SIZES {
+            let f = UiFixture::new(cx, locale, w, h, TaskHistory::default());
+            let mut setup = wsldesktop_core::ports::ReleaseAsset::default();
+            setup.name = "WSLDesktop-2.0.0-x64-setup.exe".into();
+            setup.url = "https://github.com/huanghanye0/wsldesktop/releases/download/v2.0.0/WSLDesktop-2.0.0-x64-setup.exe".into();
+            setup.size = Some(10_000_000);
+            let mut release = ReleaseInfo::default();
+            release.version = "2.0.0".into();
+            release.url = "https://github.com/huanghanye0/wsldesktop/releases/tag/v2.0.0".into();
+            release.notes = "Release 2.0.0".into();
+            release.installer_asset = Some(setup);
+            let settings = stores(&f, cx).settings().clone();
+            settings.update(cx, |s, cx| {
+                s.set_update_check(UpdateCheckState::Available(Box::new(release)), cx)
+            });
+
+            f.click(cx, "nav-settings");
+            f.inspect(cx, |win, _| {
+                contained(
+                    win,
+                    "settings-appearance-panel",
+                    &["language-select", "font-select", "terminal-profile-select"],
+                );
+            });
+            settings.update(cx, |s, cx| {
+                let mut prefs = s.preferences().clone();
+                prefs.ui_font_family = Some("Microsoft YaHei UI".into());
+                s.set_preferences(prefs, cx);
+            });
+            cx.run_until_parked();
+            cx.read(|cx| {
+                assert_eq!(
+                    gpui_kit::component::Theme::global(cx).font_family.as_ref(),
+                    "Microsoft YaHei UI"
+                );
+            });
+            assert_value(&f, cx, "font-select", "Microsoft YaHei UI");
+
+            f.click(cx, "settings-about-tab");
+            f.inspect(cx, |win, _| {
+                contained(
+                    win,
+                    "settings-update-card",
+                    &[
+                        "settings-check-update",
+                        "settings-update-download",
+                        "settings-release-notes",
+                    ],
+                );
+            });
+            f.click(cx, "settings-release-notes");
+            f.inspect(cx, |win, _| {
+                assert!(win.find("settings-release-update").visible());
+            });
+            f.click(cx, "settings-release-update");
+            f.wait_for(cx, "settings-update-install-status");
+            f.inspect(cx, |win, _| {
+                assert!(win.try_find("settings-release-dialog").is_none());
+                assert!(win.find("settings-update-install-status").visible());
+            });
+            f.close(cx);
+        }
+    }
 }
 
 #[gpui_kit::test]
