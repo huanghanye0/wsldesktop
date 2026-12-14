@@ -11,11 +11,17 @@ def validate_manifests(directory, schemas):
     documents = []
     errors = []
     for path in sorted(Path(directory).glob("*.yaml")):
-        document = yaml.safe_load(path.read_text(encoding="utf-8"))
+        raw = path.read_text(encoding="utf-8")
+        document = yaml.safe_load(raw)
         manifest_type = document.get("ManifestType") if isinstance(document, dict) else None
         if manifest_type not in {"version", "defaultLocale", "installer"} or document.get("ManifestVersion") != "1.12.0":
             errors.append(f"{path.name}: unsupported manifest type or schema version")
             continue
+        expected_header = (
+            f"# yaml-language-server: $schema=https://aka.ms/winget-manifest.{manifest_type}.1.12.0.schema.json"
+        )
+        if not raw.splitlines() or raw.splitlines()[0].strip() != expected_header:
+            errors.append(f"{path.name}: missing required schema header '{expected_header}'")
         schema_path = Path(schemas) / f"manifest.{manifest_type}.1.12.0.json"
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         validator_type = jsonschema.validators.validator_for(schema)

@@ -99,9 +99,21 @@ try {
         throw 'wingetcreate.exe Authenticode signature is invalid.'
     }
 
-    & $wingetCreate submit --no-open --prtitle ("New version: HuangHanye.WSLDesktop version $Version") $resolvedManifestDir
-    if ($LASTEXITCODE -ne 0) {
-        throw "wingetcreate submit exited with code $LASTEXITCODE."
+    $previousRollForward = [Environment]::GetEnvironmentVariable('DOTNET_ROLL_FORWARD', 'Process')
+    if ([string]::IsNullOrEmpty($previousRollForward)) {
+        $env:DOTNET_ROLL_FORWARD = 'Major'
+    }
+    try {
+        & $wingetCreate submit --no-open --prtitle ("New version: HuangHanye.WSLDesktop version $Version") $resolvedManifestDir
+        if ($LASTEXITCODE -ne 0) {
+            throw "wingetcreate submit exited with code $LASTEXITCODE."
+        }
+    } finally {
+        if ([string]::IsNullOrEmpty($previousRollForward)) {
+            Remove-Item Env:DOTNET_ROLL_FORWARD -ErrorAction SilentlyContinue
+        } else {
+            $env:DOTNET_ROLL_FORWARD = $previousRollForward
+        }
     }
 
     if (-not [string]::IsNullOrEmpty($env:GITHUB_STEP_SUMMARY)) {

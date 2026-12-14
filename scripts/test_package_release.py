@@ -84,6 +84,14 @@ class ReleaseArtifacts(unittest.TestCase):
             self.assertIn("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", source.lower())
             self.assertIn("https://github.com/huanghanye0/wsldesktop/releases/download/v1.0.0/WSLDesktop-1.0.0-x64-setup.exe", source)
             self.assertNotIn("@VERSION@", source)
+            expected_headers = {
+                "HuangHanye.WSLDesktop.installer.yaml": "# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json",
+                "HuangHanye.WSLDesktop.locale.en-US.yaml": "# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json",
+                "HuangHanye.WSLDesktop.yaml": "# yaml-language-server: $schema=https://aka.ms/winget-manifest.version.1.12.0.schema.json",
+            }
+            for filename, header in expected_headers.items():
+                first_line = (output / filename).read_text(encoding="utf-8").splitlines()[0]
+                self.assertEqual(first_line, header)
 
     def test_release_notes_cover_all_three_distribution_methods_and_verification(self):
         unsigned = package_release.render_release_notes("0.1.0", signed=False)
