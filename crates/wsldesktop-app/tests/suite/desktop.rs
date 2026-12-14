@@ -524,6 +524,10 @@ fn hiding_releases_the_production_view_and_rebuilding_preserves_all_five_stores(
         f.desktop.update(cx, |d, cx| d.request_close(cx));
         f.wait_win(cx, false);
         assert!(old_view.upgrade().is_none());
+        wait_until(cx, "in-flight discoveries settled after hide", |cx| {
+            !stores.wsl().read_with(cx, |s, _| s.is_refreshing())
+                && !stores.wslc().read_with(cx, |s, _| s.is_refreshing())
+        });
         let calls = (
             f.wsl.discovery().calls().len(),
             f.wslc.discovery().calls().len(),

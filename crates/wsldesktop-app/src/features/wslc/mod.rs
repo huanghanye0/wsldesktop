@@ -274,6 +274,9 @@ impl WslcStore {
     pub fn snapshot(&self) -> &WslcSnapshot {
         self.refresh.snapshot()
     }
+    pub fn is_refreshing(&self) -> bool {
+        self.refresh.is_in_flight()
+    }
     pub fn error(&self) -> Option<&DomainError> {
         self.refresh.error().or(self.snapshot().diagnostic.as_ref())
     }
