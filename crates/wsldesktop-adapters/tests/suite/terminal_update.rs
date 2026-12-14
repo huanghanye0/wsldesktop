@@ -375,3 +375,87 @@ fn portable_archive_extract_swap_and_backup_cleanup_preserve_data() {
 
     let _ = std::fs::remove_dir_all(&root);
 }
+
+#[test]
+fn installer_update_args_enable_silent_relaunch_and_respect_locale_and_install_scope() {
+    use wsldesktop_adapters::update::installer_update_args;
+
+    assert_eq!(
+        installer_update_args("zh-CN", false),
+        vec![
+            "/SILENT",
+            "/NORESTART",
+            "/SP-",
+            "/RELAUNCH",
+            "/LANG=chinesesimplified"
+        ]
+    );
+    assert_eq!(
+        installer_update_args("en", false),
+        vec![
+            "/SILENT",
+            "/NORESTART",
+            "/SP-",
+            "/RELAUNCH",
+            "/LANG=english"
+        ]
+    );
+    assert_eq!(
+        installer_update_args("zh-CN", true),
+        vec![
+            "/SILENT",
+            "/NORESTART",
+            "/SP-",
+            "/RELAUNCH",
+            "/LANG=chinesesimplified",
+            "/ALLUSERS"
+        ]
+    );
+}
+
+#[test]
+fn program_files_detection_and_cached_sha256_verification_enforce_boundaries() {
+    use std::path::{Path, PathBuf};
+    use wsldesktop_adapters::update::{file_matches_sha256, is_path_under_program_files};
+
+    let roots = vec![
+        PathBuf::from(r"C:\Program Files"),
+        PathBuf::from(r"C:\Program Files (x86)"),
+    ];
+    assert!(is_path_under_program_files(
+        Path::new(r"C:\Program Files\WSLDesktop\wsldesktop.exe"),
+        &roots
+    ));
+    assert!(is_path_under_program_files(
+        Path::new(r"c:\program files\wsldesktop\wsldesktop.exe"),
+        &roots
+    ));
+    assert!(!is_path_under_program_files(
+        Path::new(r"C:\Program Files2\WSLDesktop\wsldesktop.exe"),
+        &roots
+    ));
+    assert!(!is_path_under_program_files(
+        Path::new(r"C:\Users\alice\AppData\Local\Programs\WSLDesktop\wsldesktop.exe"),
+        &roots
+    ));
+
+    let root = std::env::temp_dir().join(format!(
+        "wsldesktop-sha256-cache-test-{}",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+    let sample = root.join("setup.exe");
+    std::fs::write(&sample, b"hello update").unwrap();
+    let expected = "ed70ed98d448ff57ee2b137e52bfcc54729095de8dd049f8432c1bbc06581687";
+    assert!(file_matches_sha256(&sample, expected));
+    assert!(!file_matches_sha256(&sample, &"0".repeat(64)));
+    assert!(!file_matches_sha256(&root.join("missing.exe"), expected));
+    let empty = root.join("empty.exe");
+    std::fs::write(&empty, b"").unwrap();
+    assert!(!file_matches_sha256(
+        &empty,
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ));
+    let _ = std::fs::remove_dir_all(&root);
+}

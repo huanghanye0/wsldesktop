@@ -1082,6 +1082,12 @@ impl MainWindowView {
                     .update(cx, |dock, cx| dock.open(target.clone(), window, cx));
                 cx.notify();
             }
+            CoordinatorEvent::ShowUpdateDialog(release)
+                if self.stores.navigation().read(cx).route() == Route::Settings
+                    && self.settings_page == SettingsPage::About =>
+            {
+                crate::features::settings::open_release_notes((**release).clone(), window, cx);
+            }
             _ => {}
         }
     }

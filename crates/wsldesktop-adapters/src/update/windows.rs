@@ -1,5 +1,6 @@
 use super::{
-    RESPONSE_LIMIT, apply_portable_swap, extract_portable_archive, normalize_sha256_hex,
+    RESPONSE_LIMIT, apply_portable_swap, extract_portable_archive, file_matches_sha256,
+    installer_update_args, is_path_under_program_files, normalize_sha256_hex,
     parse_allowed_download_url, parse_sha256sums, unique_staging_dir,
 };
 use crate::{
@@ -401,23 +402,33 @@ pub(super) fn download_and_install(
     let _pinned = PinnedDirectory::open(&updates_dir, false)?;
 
     let destination = updates_dir.join(&asset.name);
-    download_https_to_file(
-        &session,
-        &asset.url,
-        &destination,
-        &expected_sha256,
-        cancellation,
-        progress,
-    )?;
+    if file_matches_sha256(&destination, &expected_sha256) {
+        if let Ok(meta) = fs::metadata(&destination) {
+            progress.progress(meta.len(), Some(meta.len()));
+        }
+    } else {
+        download_https_to_file(
+            &session,
+            &asset.url,
+            &destination,
+            &expected_sha256,
+            cancellation,
+            progress,
+        )?;
+    }
 
     match request.mode {
         UpdateInstallMode::Installer => {
-            let lang = if request.locale_tag == "zh-CN" {
-                "/LANG=chinesesimplified"
-            } else {
-                "/LANG=english"
-            };
-            spawn_detached(&destination, &[lang])?;
+            let program_files: Vec<PathBuf> = ["ProgramFiles", "ProgramW6432"]
+                .into_iter()
+                .filter_map(std::env::var_os)
+                .map(PathBuf::from)
+                .collect();
+            let all_users = std::env::current_exe()
+                .ok()
+                .is_some_and(|exe| is_path_under_program_files(&exe, &program_files));
+            let args = installer_update_args(&request.locale_tag, all_users);
+            spawn_detached(&destination, &args)?;
             Ok(UpdateDownloadOutcome::InstallerLaunched)
         }
         UpdateInstallMode::Portable => {

@@ -42,6 +42,19 @@ class ReleaseArtifacts(unittest.TestCase):
         self.assertIn("(GetFileAttributesW(Root) and ReparsePoint) <> 0", source)
         self.assertIn("procedure RemoveOwnedRunEntry;", source)
 
+    def test_installer_supports_opt_in_silent_relaunch_without_breaking_ci_silent_install(self):
+        source = (package_release.REPOSITORY / "packaging" / "inno" / "wsldesktop.iss").read_text(encoding="utf-8")
+        self.assertIn(
+            'Filename: "{app}\\wsldesktop.exe"; Description: "{cm:LaunchProgram,WSLDesktop}"; Flags: nowait postinstall skipifsilent runasoriginaluser',
+            source,
+        )
+        self.assertIn(
+            'Filename: "{app}\\wsldesktop.exe"; Flags: nowait runasoriginaluser; Check: ShouldRelaunchAfterSilentUpdate',
+            source,
+        )
+        self.assertIn("function ShouldRelaunchAfterSilentUpdate: Boolean;", source)
+        self.assertIn("Result := WizardSilent and HasSwitch('/RELAUNCH');", source)
+
     def test_checksums_cover_the_exact_published_artifacts(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

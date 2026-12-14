@@ -2280,6 +2280,60 @@ fn update_download_button_and_system_font_selector_work_across_sizes_and_locales
 }
 
 #[gpui_kit::test]
+fn manual_check_opens_update_dialog_without_winget_and_starts_auto_update(cx: &mut TestAppContext) {
+    let _guard = lock_ui();
+    for locale in LOCALES {
+        for (w, h) in SIZES {
+            let f = UiFixture::new(cx, locale, w, h, TaskHistory::default());
+            let mut setup = wsldesktop_core::ports::ReleaseAsset::default();
+            setup.name = "WSLDesktop-2.1.0-x64-setup.exe".into();
+            setup.url = "https://github.com/huanghanye0/wsldesktop/releases/download/v2.1.0/WSLDesktop-2.1.0-x64-setup.exe".into();
+            setup.size = Some(13_500_000);
+            let mut release = ReleaseInfo::default();
+            release.version = "2.1.0".into();
+            release.url = "https://github.com/huanghanye0/wsldesktop/releases/tag/v2.1.0".into();
+            release.notes = "Highlights for 2.1.0".into();
+            release.installer_asset = Some(setup);
+            f.updates.set_response(Some(release));
+
+            f.click(cx, "nav-settings");
+            f.click(cx, "settings-about-tab");
+            f.click(cx, "settings-check-update");
+            f.wait_for(cx, "settings-release-dialog");
+            f.inspect(cx, |win, _| {
+                assert!(win.try_find("settings-winget-copy").is_none());
+                contained(
+                    win,
+                    "settings-release-dialog",
+                    &[
+                        "settings-release-instructions",
+                        "settings-release-notes-scroll",
+                    ],
+                );
+                assert!(win.find("settings-release-update").visible());
+            });
+
+            f.press(cx, "escape");
+            f.inspect(cx, |win, _| {
+                assert!(win.try_find("settings-release-dialog").is_none());
+                assert_eq!(win.find("settings-check-update").focused(), Some(true));
+            });
+
+            f.click(cx, "settings-check-update");
+            f.wait_for(cx, "settings-release-dialog");
+            f.click(cx, "settings-release-update");
+            f.wait_for(cx, "settings-update-install-status");
+            f.inspect(cx, |win, _| {
+                assert!(win.try_find("settings-release-dialog").is_none());
+                assert!(win.find("settings-update-install-status").visible());
+            });
+            assert_eq!(f.updates.downloads().calls().len(), 1);
+            f.close(cx);
+        }
+    }
+}
+
+#[gpui_kit::test]
 fn language_and_theme_controls_update_retained_ui_and_the_tray(cx: &mut TestAppContext) {
     let _guard = lock_ui();
     for (w, h) in SIZES {

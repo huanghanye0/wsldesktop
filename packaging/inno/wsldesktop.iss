@@ -60,6 +60,7 @@ Name: "{autodesktop}\WSLDesktop"; Filename: "{app}\wsldesktop.exe"; Tasks: deskt
 
 [Run]
 Filename: "{app}\wsldesktop.exe"; Description: "{cm:LaunchProgram,WSLDesktop}"; Flags: nowait postinstall skipifsilent runasoriginaluser
+Filename: "{app}\wsldesktop.exe"; Flags: nowait runasoriginaluser; Check: ShouldRelaunchAfterSilentUpdate
 
 [CustomMessages]
 english.ShutdownTask=WSLDesktop is completing a noninterruptible task. Wait for it to finish, then retry.
@@ -136,13 +137,23 @@ begin
   Result := ShutdownError(ExpandConstant('{tmp}\wsldesktop.exe'), True);
 end;
 
-function HasPurgeSwitch: Boolean;
+function HasSwitch(const Name: String): Boolean;
 var
   Index: Integer;
 begin
   Result := False;
   for Index := 1 to ParamCount do
-    if CompareText(ParamStr(Index), '/PURGEDATA') = 0 then Result := True;
+    if CompareText(ParamStr(Index), Name) = 0 then Result := True;
+end;
+
+function HasPurgeSwitch: Boolean;
+begin
+  Result := HasSwitch('/PURGEDATA');
+end;
+
+function ShouldRelaunchAfterSilentUpdate: Boolean;
+begin
+  Result := WizardSilent and HasSwitch('/RELAUNCH');
 end;
 
 function AskPurgeData: Boolean;

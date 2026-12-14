@@ -36,7 +36,7 @@ mod workload_autostart;
 mod workload_preferences;
 
 pub(crate) use diagnostic_export::open_export_dialog;
-pub(crate) use update_view::init as init_update_view;
+pub(crate) use update_view::{init as init_update_view, open_release_notes};
 pub use workload_autostart::WorkloadAutostartChange;
 
 pub(in crate::features::settings) type LeaveAction = Rc<dyn Fn(&mut Window, &mut App)>;

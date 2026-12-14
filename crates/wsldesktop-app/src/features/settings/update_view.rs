@@ -38,6 +38,10 @@ pub(super) struct AboutUpdate;
 
 impl RenderOnce for AboutUpdate {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let check_focus = window
+            .use_keyed_state("settings-check-update-focus", cx, |_, cx| cx.focus_handle())
+            .read(cx)
+            .clone();
         let notes_focus = window
             .use_keyed_state("settings-release-notes-focus", cx, |_, cx| {
                 cx.focus_handle()
@@ -79,6 +83,7 @@ impl RenderOnce for AboutUpdate {
         let check_btn = Button::new("settings-check-update")
             .outline()
             .small()
+            .track_focus(&check_focus)
             .label(tr!("settings.update_check_now"))
             .disabled(
                 !enabled
@@ -86,7 +91,8 @@ impl RenderOnce for AboutUpdate {
                     || is_downloading
                     || is_restarting,
             )
-            .on_click(move |_, _, cx| {
+            .on_click(move |_, window, cx| {
+                check_focus.focus(window, cx);
                 check_coordinator.update(cx, |c, cx| c.request_update_check(true, cx))
             });
         let install_status = match &install_state {
@@ -283,7 +289,7 @@ impl RenderOnce for AboutUpdate {
     }
 }
 
-fn open_release_notes(release: ReleaseInfo, window: &mut Window, cx: &mut App) {
+pub(crate) fn open_release_notes(release: ReleaseInfo, window: &mut Window, cx: &mut App) {
     let services = cx.global::<AppServices>();
     let source = services.data_dir().source();
     let install_mode = preferred_install_mode(services);
@@ -297,12 +303,29 @@ fn open_release_notes(release: ReleaseInfo, window: &mut Window, cx: &mut App) {
             })
             .read(cx)
             .clone();
-        let (link_color, ring_color) = (cx.theme().link, cx.theme().ring);
+        let is_busy = {
+            let coordinator = cx.global::<AppRuntime>().coordinator();
+            let store = coordinator.read(cx).stores().settings();
+            matches!(
+                store.read(cx).update_install(),
+                UpdateInstallState::Downloading { .. } | UpdateInstallState::Restarting { .. }
+            )
+        };
+        let (link_color, ring_color, border_color, surface_bg) = (
+            cx.theme().link,
+            cx.theme().ring,
+            cx.theme().border,
+            cx.theme().secondary.opacity(0.35),
+        );
         let download_url = release.url.clone();
-        let instructions = tr!(match source {
-            AppDataSource::Portable => "settings.update_portable_instructions",
-            AppDataSource::LocalAppData => "settings.update_standard_instructions",
-            AppDataSource::CommandLine | AppDataSource::Environment =>
+        let instructions = tr!(match (can_download, source) {
+            (true, AppDataSource::Portable) => "settings.update_auto_portable_instructions",
+            (true, AppDataSource::LocalAppData) => "settings.update_auto_standard_instructions",
+            (true, AppDataSource::CommandLine | AppDataSource::Environment) =>
+                "settings.update_auto_custom_instructions",
+            (false, AppDataSource::Portable) => "settings.update_portable_instructions",
+            (false, AppDataSource::LocalAppData) => "settings.update_standard_instructions",
+            (false, AppDataSource::CommandLine | AppDataSource::Environment) =>
                 "settings.update_custom_instructions",
         });
         let notes_body = if notes.is_empty() {
@@ -317,6 +340,11 @@ fn open_release_notes(release: ReleaseInfo, window: &mut Window, cx: &mut App) {
             .w_full()
             .min_w_0()
             .h(rems(12.))
+            .rounded_md()
+            .border_1()
+            .border_color(border_color)
+            .bg(surface_bg)
+            .p_3()
             .overflow_y_scroll()
             .track_scroll(&scroll)
             .vertical_scrollbar(&scroll)
@@ -365,6 +393,7 @@ fn open_release_notes(release: ReleaseInfo, window: &mut Window, cx: &mut App) {
                     Button::new("settings-release-update")
                         .primary()
                         .label(tr!("settings.update_download_install"))
+                        .disabled(is_busy)
                         .on_click(move |_, window, cx| {
                             let coordinator = cx.global::<AppRuntime>().coordinator().clone();
                             coordinator.update(cx, |c, cx| {

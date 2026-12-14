@@ -361,3 +361,47 @@ fn download_cancellation_and_portable_restart_events_work(cx: &mut TestAppContex
     });
     assert!(has_relaunch);
 }
+
+#[gpui_kit::test]
+fn manual_check_emits_update_dialog_and_clears_skip_while_auto_check_stays_silent(
+    cx: &mut TestAppContext,
+) {
+    let dir = TestDir::new();
+    let checker = Arc::new(FakeUpdateCheckerPort::default());
+    let release = release_with_assets("2.5.0");
+    checker.set_response(Some(release.clone()));
+    let mut settings = AppSettings::default();
+    settings.skipped_version = Some("2.5.0".into());
+    let coordinator = install_updates(cx, &dir, checker.clone(), settings);
+    let store = coordinator.read_with(cx, |c, _| c.stores().settings().clone());
+    let prompts = Arc::new(Mutex::new(Vec::<String>::new()));
+    let prompts_sink = prompts.clone();
+    let _sub = cx.update(|cx| {
+        cx.subscribe(&coordinator, move |_, event, _| {
+            if let CoordinatorEvent::ShowUpdateDialog(info) = event {
+                prompts_sink.lock().unwrap().push(info.version.clone());
+            }
+        })
+    });
+
+    coordinator.update(cx, |c, cx| c.set_update_window_open(true, cx));
+    cx.run_until_parked();
+    cx.executor().advance_clock(Duration::from_secs(15));
+    wait_until(cx, "auto check completed", |_| checker.calls().len() == 1);
+    assert!(prompts.lock().unwrap().is_empty());
+    assert_eq!(
+        store.read_with(cx, |s, _| s.preferences().skipped_version.clone()),
+        Some("2.5.0".into())
+    );
+
+    coordinator.update(cx, |c, cx| c.request_update_check(true, cx));
+    wait_until(cx, "manual check prompted dialog", |_| {
+        prompts.lock().unwrap().as_slice() == ["2.5.0"]
+    });
+    assert!(
+        store
+            .read_with(cx, |s, _| s.preferences().skipped_version.clone())
+            .is_none()
+    );
+    assert!(store.read_with(cx, |s, _| s.has_update_badge()));
+}
