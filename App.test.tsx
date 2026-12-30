@@ -164,12 +164,19 @@ test("font setting is a searchable dropdown that applies and resets", async () =
   await app.type("text:Search fonts…", "Segoe UI");
   await app.waitFor("text:Segoe UI", { timeout: 10_000 });
   await app.press("text:Segoe UI");
-  await app.waitUntil(() => app.texts().includes("Segoe UI"), { timeout: 10_000 });
+  // Wait for the list to close and the persisted value to reach the trigger before reopening.
+  await app.waitUntil(() => !app.shows("text:Search fonts…") && app.texts().includes("Segoe UI"), {
+    timeout: 10_000,
+  });
 
   // Reset to the default theme font so later tests keep the shipped theme.
   await app.press("id:settings-font-select");
+  await app.waitFor("text:Default theme font", { timeout: 10_000 });
   await app.press("text:Default theme font");
-  await app.waitUntil(() => app.texts().includes("Default theme font"), { timeout: 10_000 });
+  await app.waitUntil(
+    () => !app.shows("text:Search fonts…") && app.texts().includes("Default theme font"),
+    { timeout: 10_000 },
+  );
 });
 
 test("task output drawer fills the sheet and shows meta once", async () => {
