@@ -6,7 +6,7 @@ WSLDesktop 是 Windows 上管理 WSL 发行版、WSLC 容器/资源、任务、�
 
 - 架构分工：TSX 负责页面、状态镜像与交互；Rust 仅承担 Windows 原生能力（注册表、Win32、ConPTY、VHDX、遥测采样、WSL/WSLC CLI、任务引擎、持久化与配置解析）。
 - `nsh.json` **不声明 `capabilities`**；URL 白名单、访客配置校验、符号链接/大小检查、脱敏与提权审批全部在 Rust 内部强制执行。
-- 仓库无 `README.md` / `DESIGN.md` / 重写计划文档；权威依据是本文件、`nsh.json`、`theme.json`、`locales/` 与 `.agents/skills/`。
+- 项目说明见 `README.md`；权威依据是本文件、`nsh.json`、`theme.json`、`locales/` 与 `.agents/skills/`。
 
 ## Architecture & Data Flow（架构与数据流）
 
@@ -114,6 +114,7 @@ cargo test --release --manifest-path ext/wsldesktop-native/Cargo.toml --test mem
 - `src/pages/ConfigEditor.tsx`、`src/pages/Wslc.tsx`、`src/pages/Settings.tsx` — 最复杂页面组件。
 - `src/lib/constants.ts`、`src/lib/errors.ts`、`src/lib/theme.ts` — 尺寸、错误码与主题基础。
 - `assets/icon.svg` — 应用图标。
+- `README.md` — 面向用户与贡献者的项目说明（功能、下载、开发命令、架构速览）。
 
 ## Runtime/Tooling Preferences（运行时与工具链）
 
