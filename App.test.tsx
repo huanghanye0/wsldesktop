@@ -176,9 +176,17 @@ test("task output drawer fills the sheet and shows meta once", async () => {
   const app = await openApp();
   await waitReady(app);
 
+  // Queue a fast, non-destructive WSL task so task history has a row on a clean host.
+  await app.press("label:Distros >> nth=0");
+  await app.waitFor("WSL Distros");
+  await app.press("label:Actions >> nth=0");
+  await app.waitFor("Set as default");
+  await app.press("Set as default");
+  await app.waitFor("Task queued in background");
+
   await app.press("label:Tasks >> nth=0");
   await app.waitFor("Tasks & Logs");
-  await app.waitFor("View logs", { timeout: 10_000 });
+  await app.waitUntil(() => app.shows("View logs"), { timeout: 15_000 });
   await app.press("View logs >> nth=0");
   await app.waitFor("Task Output");
   await app.waitFor("id:task-log-block");
@@ -197,9 +205,10 @@ test("task output drawer fills the sheet and shows meta once", async () => {
   expect(close).not.toBeNull();
   expect(close!.y).toBeGreaterThanOrEqual(44);
 
-  const texts = app.texts();
+  const taskIds = app.texts().filter((t) => /^#\d+$/.test(t));
   // Only the header meta row carries the task id, not three duplicated copies.
-  expect(texts.filter((t) => t === "#16").length).toBeLessThanOrEqual(1);
+  expect(new Set(taskIds).size).toBe(1);
+  expect(taskIds.length).toBe(1);
 });
 
 
