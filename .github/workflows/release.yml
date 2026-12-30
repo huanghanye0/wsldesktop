@@ -129,17 +129,125 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+
           $previous = git describe --tags --abbrev=0 HEAD^ 2>$null
-          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($previous)) {
-            $range = 'HEAD'
-          } else {
-            $range = "$previous..HEAD"
+          $hasPrevious = ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($previous))
+          $range = if ($hasPrevious) { "$previous..HEAD" } else { 'HEAD' }
+
+          function Test-UserVisibleFile([string]$path) {
+            if ($path -match '(^|/)tests?/' -or $path -match '\.(test|spec)\.tsx?$') { return $false }
+            return [bool]($path -match '^App\.tsx$' -or $path -match '^src/' -or $path -match '^locales/' -or
+              $path -match '^theme\.json$' -or $path -match '^assets/' -or $path -match '^ext/wsldesktop-native/src/')
           }
-          $changes = @(git log $range --no-merges --pretty=format:"- %s")
+
+          $changes = [System.Collections.Generic.List[string]]::new()
+          $commits = @(git log $range --no-merges --pretty=format:"%H%x09%s")
           if ($LASTEXITCODE -ne 0) { throw "Failed to list changes for $($env:RELEASE_TAG)." }
-          if ($changes.Count -eq 0) { throw "No changes found for $($env:RELEASE_TAG)." }
+          foreach ($line in $commits) {
+            if ([string]::IsNullOrWhiteSpace($line)) { continue }
+            $sha, $subject = $line -split "`t", 2
+            $files = @(git diff-tree --no-commit-id --name-only -r --root $sha)
+            if ($LASTEXITCODE -ne 0) { throw "Failed to inspect commit $sha." }
+            if (@($files | Where-Object { Test-UserVisibleFile $_ }).Count -gt 0) {
+              $changes.Add("- $subject")
+            }
+          }
+
+          function Get-NshDependencies([string]$ref) {
+            $raw = @(git show "${ref}:nsh.json" 2>$null)
+            if ($LASTEXITCODE -ne 0) { return @{} }
+            $config = ($raw -join "`n") | ConvertFrom-Json
+            $deps = @{}
+            if ($config.dependencies) {
+              foreach ($prop in $config.dependencies.PSObject.Properties) {
+                if ($prop.Value -is [string]) { $deps[$prop.Name] = $prop.Value }
+                elseif ($prop.Value.version) { $deps[$prop.Name] = [string]$prop.Value.version }
+              }
+            }
+            return $deps
+          }
+
+          function Get-CargoDependencies([string]$ref) {
+            $lines = @(git show "${ref}:ext/wsldesktop-native/Cargo.toml" 2>$null)
+            if ($LASTEXITCODE -ne 0) { return @{} }
+            $deps = @{}
+            $inDeps = $false
+            foreach ($line in $lines) {
+              if ($line -match '^\s*\[([^\]]+)\]\s*$') {
+                $section = $Matches[1].Trim()
+                $inDeps = ($section -eq 'dependencies') -or $section.EndsWith('.dependencies')
+                continue
+              }
+              if (-not $inDeps) { continue }
+              if ($line -match '^\s*([A-Za-z0-9_-]+)\s*=\s*"([^"]+)"') {
+                $deps[$Matches[1]] = $Matches[2]
+              } elseif ($line -match '^\s*([A-Za-z0-9_-]+)\s*=\s*\{.*\bversion\s*=\s*"([^"]+)"') {
+                $deps[$Matches[1]] = $Matches[2]
+              }
+            }
+            return $deps
+          }
+
+          function Get-NshCliVersion([string]$ref) {
+            $lines = @(git show "${ref}:.github/workflows/ci.yml" 2>$null)
+            if ($LASTEXITCODE -ne 0) { return $null }
+            $text = $lines -join "`n"
+            if ($text -match '(?s)setup-nsh@\S+\s+with:\s+version:\s+([^\s#]+)') { return $Matches[1] }
+            return $null
+          }
+
+          function Get-DependencyChanges($before, $after, [string]$label) {
+            $result = [System.Collections.Generic.List[string]]::new()
+            $names = @($after.Keys + $before.Keys | Sort-Object -Unique)
+            foreach ($name in $names) {
+              $old = $before[$name]
+              $new = $after[$name]
+              if ($old -eq $new) { continue }
+              $display = if ($label) { "$label $name" } else { $name }
+              if ($null -eq $old -or $old -eq '') {
+                $result.Add("- $display $new (new)")
+              } elseif ($null -eq $new -or $new -eq '') {
+                $result.Add("- $display $old -> removed")
+              } else {
+                $result.Add("- $display $old -> $new")
+              }
+            }
+            return $result
+          }
+
+          $dependencyChanges = [System.Collections.Generic.List[string]]::new()
+          if ($hasPrevious) {
+            foreach ($item in @(Get-DependencyChanges (Get-NshDependencies $previous) (Get-NshDependencies 'HEAD'))) {
+              $dependencyChanges.Add($item)
+            }
+            foreach ($item in @(Get-DependencyChanges (Get-CargoDependencies $previous) (Get-CargoDependencies 'HEAD'))) {
+              $dependencyChanges.Add($item)
+            }
+            $oldCli = Get-NshCliVersion $previous
+            $newCli = Get-NshCliVersion 'HEAD'
+            if ($oldCli -ne $newCli -and -not [string]::IsNullOrWhiteSpace($newCli)) {
+              if ([string]::IsNullOrWhiteSpace($oldCli)) {
+                $dependencyChanges.Add("- nsh CLI $newCli (new)")
+              } else {
+                $dependencyChanges.Add("- nsh CLI $oldCli -> $newCli")
+              }
+            }
+          }
+
+          $lines = [System.Collections.Generic.List[string]]::new()
+          if ($changes.Count -gt 0) {
+            $lines.Add('Changes:')
+            $lines.AddRange($changes)
+          }
+          if ($dependencyChanges.Count -gt 0) {
+            if ($lines.Count -gt 0) { $lines.Add('') }
+            $lines.Add('Dependencies:')
+            $lines.AddRange($dependencyChanges)
+          }
+          if ($lines.Count -eq 0) { $lines.Add('- No user-facing changes') }
+
           New-Item -ItemType Directory -Path '.nsh/release' -Force | Out-Null
-          $notes = ($changes -join "`n") + "`n"
+          $notes = (($lines -join "`n").TrimEnd()) + "`n"
           [System.IO.File]::WriteAllText((Join-Path (Get-Location) '.nsh/release/notes.md'), $notes, [System.Text.UTF8Encoding]::new($false))
       - name: Type check
         run: nsh check
