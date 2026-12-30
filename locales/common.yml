@@ -1,0 +1,172 @@
+_version: 2
+common.app_name:
+  en: WSLDesktop
+  zh-CN: WSLDesktop
+common.save:
+  en: Save
+  zh-CN: 保存
+common.cancel:
+  en: Cancel
+  zh-CN: 取消
+common.close:
+  en: Close
+  zh-CN: 关闭
+common.confirm:
+  en: Confirm
+  zh-CN: 确认
+common.continue:
+  en: Continue
+  zh-CN: 继续
+common.remove:
+  en: Remove
+  zh-CN: 移除
+common.refresh:
+  en: Refresh
+  zh-CN: 刷新
+common.retry:
+  en: Retry
+  zh-CN: 重试
+common.search:
+  en: Search
+  zh-CN: 搜索
+common.filter:
+  en: Filter
+  zh-CN: 筛选
+common.sort:
+  en: Sort
+  zh-CN: 排序
+common.no:
+  en: "No"
+  zh-CN: 否
+common.back:
+  en: Back
+  zh-CN: 返回
+common.reset:
+  en: Reset
+  zh-CN: 重置
+common.add:
+  en: Add
+  zh-CN: 添加
+common.copy:
+  en: Copy
+  zh-CN: 复制
+common.copied:
+  en: Copied to clipboard
+  zh-CN: 已复制到剪贴板
+common.browse:
+  en: Browse…
+  zh-CN: 浏览…
+common.open:
+  en: Open
+  zh-CN: 打开
+common.open_folder:
+  en: Open folder
+  zh-CN: 打开文件夹
+common.export:
+  en: Export
+  zh-CN: 导出
+common.install:
+  en: Install
+  zh-CN: 安装
+common.start:
+  en: Start
+  zh-CN: 启动
+common.stop:
+  en: Stop
+  zh-CN: 停止
+common.restart:
+  en: Restart
+  zh-CN: 重启
+common.loading:
+  en: Loading…
+  zh-CN: 正在加载…
+common.details:
+  en: Details
+  zh-CN: 详情
+common.actions:
+  en: Actions
+  zh-CN: 操作
+common.status:
+  en: Status
+  zh-CN: 状态
+common.name:
+  en: Name
+  zh-CN: 名称
+common.type:
+  en: Type
+  zh-CN: 类型
+common.size:
+  en: Size
+  zh-CN: 大小
+common.version:
+  en: Version
+  zh-CN: 版本
+common.path:
+  en: Path
+  zh-CN: 路径
+common.enabled:
+  en: Enabled
+  zh-CN: 已启用
+common.disabled:
+  en: Disabled
+  zh-CN: 已禁用
+common.unknown:
+  en: Unknown
+  zh-CN: 未知
+common.running:
+  en: Running
+  zh-CN: 运行中
+common.stopped:
+  en: Stopped
+  zh-CN: 已停止
+common.ready:
+  en: Ready
+  zh-CN: 就绪
+common.standby:
+  en: Standby
+  zh-CN: 待机
+common.warning:
+  en: Warning
+  zh-CN: 警告
+common.error:
+  en: Error
+  zh-CN: 错误
+common.required:
+  en: Required
+  zh-CN: 必填
+common.default:
+  en: Default
+  zh-CN: 默认
+common.custom:
+  en: Custom
+  zh-CN: 自定义
+common.no_results:
+  en: No matching results.
+  zh-CN: 没有匹配的结果。
+common.discard:
+  en: Discard
+  zh-CN: 放弃更改
+common.advanced:
+  en: Advanced
+  zh-CN: 高级选项
+common.experimental:
+  en: Experimental
+  zh-CN: 实验性
+common.read_only:
+  en: Read-only
+  zh-CN: 只读
+common.view_logs:
+  en: View logs
+  zh-CN: 查看日志
+common.copy_diagnostics:
+  en: Copy anonymized diagnostics
+  zh-CN: 复制匿名诊断
+common.collapse:
+  en: Collapse
+  zh-CN: 收起
+common.done:
+  en: Done
+  zh-CN: 完成
+common.created:
+  en: Created
+  zh-CN: 创建时间

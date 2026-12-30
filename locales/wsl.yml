@@ -1,0 +1,319 @@
+_version: 2
+wsl.title:
+  en: WSL Distros
+  zh-CN: WSL 发行版
+wsl.description:
+  en: Manage installed Linux distributions, disks, migrations, and per-distro settings.
+  zh-CN: 管理已安装的 Linux 发行版、虚拟磁盘、迁移与独立配置。
+wsl.search_placeholder:
+  en: Search distros…
+  zh-CN: 搜索发行版…
+wsl.filter_all:
+  en: All distros
+  zh-CN: 全部发行版
+wsl.filter_running:
+  en: Running
+  zh-CN: 运行中
+wsl.filter_stopped:
+  en: Stopped
+  zh-CN: 已停止
+wsl.filter_managed:
+  en: Managed
+  zh-CN: 受管理
+wsl.filter_orphaned:
+  en: Orphaned
+  zh-CN: 孤立项
+wsl.sort_name:
+  en: Name
+  zh-CN: 名称
+wsl.sort_state:
+  en: Status
+  zh-CN: 状态
+wsl.sort_disk:
+  en: Disk usage
+  zh-CN: 磁盘占用
+wsl.action_install:
+  en: Install / Import
+  zh-CN: 安装 / 导入
+wsl.action_shutdown_all:
+  en: Shut down all
+  zh-CN: 全部关闭
+wsl.action_update_wsl:
+  en: Update WSL
+  zh-CN: 更新 WSL
+wsl.action_enable_features:
+  en: Enable Windows features
+  zh-CN: 启用 Windows 功能
+wsl.action_set_default:
+  en: Set as default
+  zh-CN: 设为默认
+wsl.action_terminal:
+  en: Open terminal
+  zh-CN: 打开终端
+wsl.action_export:
+  en: Export…
+  zh-CN: 导出…
+wsl.action_clone:
+  en: Clone…
+  zh-CN: 克隆…
+wsl.action_move:
+  en: Move…
+  zh-CN: 迁移…
+wsl.action_compact:
+  en: Compact disk…
+  zh-CN: 压缩磁盘…
+wsl.action_sparse_enable:
+  en: Enable sparse VHD
+  zh-CN: 启用稀疏 VHD
+wsl.action_sparse_disable:
+  en: Disable sparse VHD
+  zh-CN: 禁用稀疏 VHD
+wsl.action_open_install_dir:
+  en: Open install folder
+  zh-CN: 打开安装目录
+wsl.action_open_linux_files:
+  en: Open Linux files
+  zh-CN: 打开 Linux 文件
+wsl.action_unregister:
+  en: Unregister…
+  zh-CN: 注销…
+wsl.col_name:
+  en: Distro
+  zh-CN: 发行版
+wsl.col_version:
+  en: WSL
+  zh-CN: WSL 版本
+wsl.col_state:
+  en: State
+  zh-CN: 状态
+wsl.col_disk_usage:
+  en: Logical / Capacity
+  zh-CN: 逻辑 / 容量
+wsl.col_allocated:
+  en: On disk
+  zh-CN: 物理占用
+wsl.col_vhdx_mode:
+  en: Disk mode
+  zh-CN: 磁盘模式
+wsl.col_actions:
+  en: Actions
+  zh-CN: 操作
+wsl.badge_default:
+  en: Default
+  zh-CN: 默认
+wsl.badge_managed:
+  en: Managed
+  zh-CN: 受管理
+wsl.badge_orphaned:
+  en: Orphaned
+  zh-CN: 孤立
+wsl.mode_sparse:
+  en: Sparse
+  zh-CN: 稀疏
+wsl.mode_fixed:
+  en: Fixed
+  zh-CN: 固定
+wsl.mode_dynamic:
+  en: Dynamic
+  zh-CN: 动态
+wsl.empty_title:
+  en: No distributions found
+  zh-CN: 未找到发行版
+wsl.empty_desc:
+  en: Install a Linux distribution from Microsoft's catalog or import a local archive or VHDX file.
+  zh-CN: 从微软在线目录安装 Linux 发行版，或导入本地归档/VHDX 文件。
+wsl.env_not_installed_title:
+  en: WSL is not installed
+  zh-CN: 未检测到 WSL
+wsl.env_not_installed_desc:
+  en: Enable Windows Subsystem for Linux and Virtual Machine Platform features to get started.
+  zh-CN: 启用“适用于 Linux 的 Windows 子系统”和“虚拟机平台”功能后即可开始使用。
+wsl.env_unavailable_title:
+  en: WSL service unavailable
+  zh-CN: WSL 服务不可用
+wsl.detail_overview_tab:
+  en: Overview
+  zh-CN: 概览
+wsl.detail_config_tab:
+  en: "/etc/wsl.conf"
+  zh-CN: "/etc/wsl.conf"
+wsl.detail_uid:
+  en: Default UID
+  zh-CN: 默认 UID
+wsl.detail_registry_id:
+  en: Registry ID
+  zh-CN: 注册表 ID
+wsl.detail_base_path:
+  en: Install path
+  zh-CN: 安装路径
+wsl.detail_disk_path:
+  en: Virtual disk path
+  zh-CN: 虚拟磁盘路径
+wsl.detail_flavor:
+  en: Flavor
+  zh-CN: 发行版类型
+wsl.detail_autostart:
+  en: Auto-start with WSLDesktop
+  zh-CN: 随 WSLDesktop 自动启动
+wsl.detail_autostart_desc:
+  en: Keep this distribution running in the background when WSLDesktop launches.
+  zh-CN: 启动 WSLDesktop 时在后台保持该发行版运行。
+wsl.detail_keepalive_active:
+  en: Keepalive active
+  zh-CN: 保活中
+wsl.detail_managed_warning:
+  en: This distribution is managed by an external tool. Modifying or unregistering it may break that tool.
+  zh-CN: 该发行版由外部工具托管，修改或注销可能导致对应工具异常。
+wsl.detail_orphaned_warning:
+  en: The virtual disk or base path for this registration does not exist on disk.
+  zh-CN: 该注册项对应的虚拟磁盘或安装目录在磁盘上不存在。
+wsl.install_title:
+  en: Install or import distribution
+  zh-CN: 安装或导入发行版
+wsl.install_tab_online:
+  en: Online catalog
+  zh-CN: 在线目录
+wsl.install_tab_local:
+  en: Local file
+  zh-CN: 本地文件
+wsl.install_catalog_search:
+  en: Search online distributions…
+  zh-CN: 搜索在线发行版…
+wsl.install_catalog_empty:
+  en: No distributions available in the catalog.
+  zh-CN: 在线目录中没有可用发行版。
+wsl.install_catalog_no_match:
+  en: No distributions match your search.
+  zh-CN: 没有匹配的发行版。
+wsl.install_source_file:
+  en: Archive or VHDX file
+  zh-CN: 归档或 VHDX 文件
+wsl.install_distro_name:
+  en: Distribution name
+  zh-CN: 发行版名称
+wsl.install_distro_name_hint:
+  en: 1–64 ASCII letters, digits, dots, underscores, or hyphens.
+  zh-CN: 1–64 个 ASCII 字母、数字、点、下划线或连字符。
+wsl.install_location:
+  en: Install directory
+  zh-CN: 安装目录
+wsl.install_version:
+  en: WSL version
+  zh-CN: WSL 版本
+wsl.install_vhd_size:
+  en: Max VHD size (GiB)
+  zh-CN: 最大 VHD 容量（GiB）
+wsl.install_in_place:
+  en: Register VHDX in place
+  zh-CN: 原地注册 VHDX
+wsl.install_in_place_confirm:
+  en: I understand the existing VHDX file will be used directly without copying.
+  zh-CN: 我了解将直接使用现有 VHDX 文件而不进行复制。
+wsl.install_non_interruptible_note:
+  en: The final import phase cannot be cancelled once started.
+  zh-CN: 导入的最后阶段一旦开始便无法取消。
+wsl.export_title:
+  en: Export distribution
+  zh-CN: 导出发行版
+wsl.export_format:
+  en: Archive format
+  zh-CN: 导出格式
+wsl.export_destination:
+  en: Output file
+  zh-CN: 输出文件
+wsl.clone_title:
+  en: Clone distribution
+  zh-CN: 克隆发行版
+wsl.clone_new_name:
+  en: New distribution name
+  zh-CN: 新发行版名称
+wsl.clone_target_dir:
+  en: Target directory (must be empty)
+  zh-CN: 目标目录（必须为空）
+wsl.clone_note:
+  en: Default distribution and auto-start settings are not copied to the clone.
+  zh-CN: 克隆不会继承默认发行版与自动启动设置。
+wsl.move_title:
+  en: Move distribution
+  zh-CN: 迁移发行版
+wsl.move_target_dir:
+  en: Destination directory
+  zh-CN: 目标目录
+wsl.move_staging_dir:
+  en: Staging directory (optional)
+  zh-CN: 临时暂存目录（可选）
+wsl.move_strategy_native:
+  en: Native WSL move (fast, non-interruptible)
+  zh-CN: 原生 WSL 迁移（快速、不可中断）
+wsl.move_strategy_export:
+  en: Export/import transaction with recovery journal
+  zh-CN: 导出/导入事务迁移（带恢复记录）
+wsl.move_recovery_title:
+  en: Incomplete migrations detected
+  zh-CN: 检测到未完成的迁移记录
+wsl.move_resume:
+  en: Resume
+  zh-CN: 恢复继续
+wsl.move_rollback:
+  en: Roll back
+  zh-CN: 回滚
+wsl.compact_title:
+  en: Compact virtual disk
+  zh-CN: 压缩虚拟磁盘
+wsl.compact_desc:
+  en: Reclaims unused blocks from the distribution's VHDX. This operation cannot be interrupted once started.
+  zh-CN: 回收发行版 VHDX 中未使用的空间。该操作一旦开始便无法中断。
+wsl.compact_legacy_note:
+  en: Older WSL versions require administrator elevation (UAC) for Optimize-VHD.
+  zh-CN: 较旧版本的 WSL 需要管理员权限（UAC）以运行 Optimize-VHD。
+wsl.unregister_title:
+  en: Unregister distribution
+  zh-CN: 注销发行版
+wsl.unregister_desc:
+  en: "This permanently deletes all Linux files and data inside %{name}. Type the exact name below to confirm."
+  zh-CN: "此操作将永久删除 %{name} 内的所有 Linux 文件与数据。请在下方输入完整名称以确认。"
+wsl.unregister_confirm_label:
+  en: Type distribution name to confirm
+  zh-CN: 输入发行版名称以确认
+wsl.shutdown_title:
+  en: Shut down all WSL distributions?
+  zh-CN: 关闭全部 WSL 发行版？
+wsl.shutdown_desc:
+  en: "All running distributions will be stopped: %{names}."
+  zh-CN: "以下运行中的发行版将被停止：%{names}。"
+wsl.elevated_uac_note:
+  en: Windows will prompt for administrator permission (UAC) to complete this operation.
+  zh-CN: Windows 将弹出管理员权限确认（UAC）以完成此操作。
+wsl.action_submitted:
+  en: Task queued in background
+  zh-CN: 任务已提交至后台队列
+wsl.distro_name_invalid:
+  en: Enter a valid distro name (1–64 ASCII letters, digits, dots, underscores, or hyphens).
+  zh-CN: 请输入有效的发行版名称（1–64 个 ASCII 字母、数字、点、下划线或连字符）。
+wsl.disk_space_warning:
+  en: Destination drive may not have enough free space for this operation.
+  zh-CN: 目标磁盘可用空间可能不足以完成此操作。
+wsl.move_cleanup:
+  en: Cleanup
+  zh-CN: 清理
+wsl.move_space_plan:
+  en: "Needs about %{need} free in target (available %{free})."
+  zh-CN: "目标位置约需 %{need} 可用空间（当前可用 %{free}）。"
+wsl.move_space_staging:
+  en: "Staging requires about %{need} free."
+  zh-CN: "暂存目录约需 %{need} 可用空间。"
+wsl.move_space_insufficient:
+  en: Not enough free disk space for this move. Choose another target or free space.
+  zh-CN: 磁盘可用空间不足，无法完成移动。请更换目标位置或释放空间。
+wsl.move_plan_native:
+  en: Native move available; no extra disk space required.
+  zh-CN: 可使用原生移动，无需额外磁盘空间。
+wsl.move_resume_desc:
+  en: Resume the interrupted move from its journal. The source distribution remains unchanged until the move completes.
+  zh-CN: 根据迁移日志继续未完成的任务。移动完成前源发行版保持不变。
+wsl.move_rollback_desc:
+  en: Restore the source distribution and discard the incomplete target artifacts.
+  zh-CN: 恢复源发行版并丢弃未完成的目标产物。
+wsl.move_cleanup_desc:
+  en: Delete the migration journal and leftover temporary files. Only use after verifying the move result.
+  zh-CN: 删除迁移日志与遗留临时文件。请仅在确认迁移结果后使用。

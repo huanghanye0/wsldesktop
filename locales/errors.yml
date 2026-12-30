@@ -1,0 +1,76 @@
+_version: 2
+errors.unknown:
+  en: An unexpected error occurred.
+  zh-CN: 发生了未知错误。
+errors.ERR_INVALID_ARGUMENT:
+  en: Invalid input or argument.
+  zh-CN: 输入或参数无效。
+errors.ERR_NOT_FOUND:
+  en: The requested item was not found.
+  zh-CN: 未找到目标项目。
+errors.ERR_RESOURCE_LOCKED:
+  en: Resource is locked by another running task.
+  zh-CN: 资源正被其他运行中的任务占用。
+errors.ERR_NON_INTERRUPTIBLE:
+  en: This task is in a non-interruptible phase and cannot be cancelled.
+  zh-CN: 该任务处于不可中断阶段，无法取消。
+errors.ERR_CONFIG_CONFLICT:
+  en: Configuration changed on disk. Reload or resolve the conflict.
+  zh-CN: 配置文件在磁盘上已变更，请重新载入或解决冲突。
+errors.ERR_DEFAULT_USER_UNVERIFIED:
+  en: Default Linux user could not be verified.
+  zh-CN: 无法验证指定的默认 Linux 用户。
+errors.ERR_SYMLINK_REJECTED:
+  en: Refusing to read or write a symbolic link.
+  zh-CN: 出于安全原因，拒绝读写符号链接。
+errors.ERR_TOO_LARGE:
+  en: File exceeds the maximum allowed size.
+  zh-CN: 文件大小超过允许上限。
+errors.ERR_UAC_CANCELLED:
+  en: Administrator elevation (UAC) was cancelled.
+  zh-CN: 管理员权限确认（UAC）已取消。
+errors.ERR_AUTOSTART_TOO_LONG:
+  en: Startup command exceeds Windows 260-character limit.
+  zh-CN: 开机启动命令超过 Windows 260 字符上限。
+errors.ERR_UNSUPPORTED_PLATFORM:
+  en: This feature is only supported on Windows.
+  zh-CN: 此功能仅在 Windows 上受支持。
+errors.ERR_WSL_NOT_INSTALLED:
+  en: WSL is not installed or unavailable.
+  zh-CN: WSL 未安装或不可用。
+errors.ERR_WSLC_NOT_INSTALLED:
+  en: WSLC is not installed (requires wslc.exe 3.0.1+).
+  zh-CN: 未安装 WSLC（需要 wslc.exe 3.0.1+）。
+errors.ERR_WSLC_UNSUPPORTED_VERSION:
+  en: WSLC version is older than 3.0.1.
+  zh-CN: WSLC 版本低于 3.0.1。
+errors.ERR_WSLC_DISABLED:
+  en: WSLC containers are disabled by policy.
+  zh-CN: WSLC 容器功能已被策略禁用。
+errors.ERR_WSLC_SESSION_NOT_FOUND:
+  en: WSLC session is no longer active.
+  zh-CN: WSLC 会话已失效或不存在。
+errors.ERR_DISK_SPACE:
+  en: Not enough free disk space for this operation.
+  zh-CN: 磁盘可用空间不足，无法完成操作。
+errors.ERR_NETWORK:
+  en: Network request failed or target host is blocked.
+  zh-CN: 网络请求失败或目标主机不在允许列表中。
+errors.ERR_COMMAND_FAILED:
+  en: External command failed.
+  zh-CN: 外部命令执行失败。
+errors.ERR_TIMEOUT:
+  en: Operation timed out.
+  zh-CN: 操作超时。
+errors.ERR_CANCELLED:
+  en: Operation was cancelled.
+  zh-CN: 操作已取消。
+errors.ERR_APPROVAL_REQUIRED:
+  en: Explicit confirmation is required before saving.
+  zh-CN: 保存前需要明确确认。
+errors.ERR_NETWORK_IN_USE:
+  en: Network still has connected containers and cannot be removed.
+  zh-CN: 该网络仍有已连接的容器，无法删除。
+errors.ERR_INVALID_TEMPLATE:
+  en: Terminal template must contain {command} exactly once and no other braces.
+  zh-CN: 终端模板必须且仅能包含一次 {command}，且不能有其他花括号。

@@ -1,0 +1,142 @@
+_version: 2
+config.target_wslconfig:
+  en: ".wslconfig"
+  zh-CN: ".wslconfig"
+config.target_wsl_conf:
+  en: "/etc/wsl.conf"
+  zh-CN: "/etc/wsl.conf"
+config.target_wslc_settings:
+  en: "settings.yaml"
+  zh-CN: "settings.yaml"
+config.loaded_target:
+  en: "Loaded:"
+  zh-CN: "已加载："
+config.mode_form:
+  en: Form
+  zh-CN: 表单
+config.mode_source:
+  en: Source
+  zh-CN: 源码
+config.search_fields:
+  en: Filter settings…
+  zh-CN: 搜索配置项…
+config.only_customized:
+  en: Modified only
+  zh-CN: 仅显示已修改
+config.backups:
+  en: Backups
+  zh-CN: 备份
+config.backups_empty:
+  en: No backups recorded yet.
+  zh-CN: 暂无备份记录。
+config.backup_load:
+  en: Load into draft
+  zh-CN: 载入草稿
+config.backup_restore:
+  en: Restore backup
+  zh-CN: 恢复备份
+config.syntax_error:
+  en: "Syntax error at line %{line}, column %{col}: %{message}"
+  zh-CN: "语法错误（第 %{line} 行，第 %{col} 列）：%{message}"
+config.conflict_title:
+  en: Configuration changed on disk
+  zh-CN: 磁盘上的配置已被修改
+config.conflict_desc:
+  en: The file changed since you loaded it. Review the diff, reload from disk, or overwrite.
+  zh-CN: 文件自载入以来已发生变化。请查看差异后选择重新载入或覆盖保存。
+config.conflict_reload:
+  en: Reload disk
+  zh-CN: 重新载入
+config.conflict_overwrite:
+  en: Overwrite
+  zh-CN: 覆盖保存
+config.conflict_view_diff:
+  en: View diff
+  zh-CN: 查看差异
+config.restart_wsl_banner:
+  en: Changes saved. Shut down WSL for .wslconfig changes to take effect.
+  zh-CN: 更改已保存。请关闭 WSL 以使 .wslconfig 更改生效。
+config.restart_distro_banner:
+  en: Changes saved. Terminate this distro for /etc/wsl.conf changes to take effect.
+  zh-CN: 更改已保存。请停止该发行版以使 /etc/wsl.conf 更改生效。
+config.restart_session_banner:
+  en: Changes saved. Restart the WSLC session for settings.yaml changes to take effect.
+  zh-CN: 更改已保存。请重启 WSLC 会话以使 settings.yaml 更改生效。
+config.select_distro:
+  en: Distribution
+  zh-CN: 选择发行版
+config.managed_readonly:
+  en: Managed distro configuration is read-only until explicitly unlocked.
+  zh-CN: 受管理发行版的配置默认只读，解锁后方可编辑。
+config.unlock_managed:
+  en: Unlock editing
+  zh-CN: 解锁编辑
+config.approval_unknown_keys:
+  en: File contains unknown keys. Confirm to save anyway.
+  zh-CN: 文件包含未知字段，请确认是否继续保存。
+config.approval_unverified_user:
+  en: Default user could not be verified inside the distro. Save anyway?
+  zh-CN: 无法在发行版内验证默认用户，确定继续保存吗？
+config.approval_sparse_change:
+  en: Changing sparseVhd may affect disk behavior. Confirm to continue.
+  zh-CN: 修改 sparseVhd 可能影响虚拟磁盘行为，请确认继续。
+config.reset_confirm_title:
+  en: Reset configuration to defaults?
+  zh-CN: 重置配置为默认值？
+config.reset_confirm_desc:
+  en: A backup of the current file will be saved before resetting.
+  zh-CN: 重置前将自动备份当前文件。
+config.group_wsl2:
+  en: WSL2 VM
+  zh-CN: WSL2 虚拟机
+config.group_general:
+  en: General
+  zh-CN: 常规
+config.group_experimental:
+  en: Experimental
+  zh-CN: 实验性
+config.group_boot:
+  en: Boot
+  zh-CN: 启动
+config.group_user:
+  en: User
+  zh-CN: 用户
+config.group_automount:
+  en: Automount
+  zh-CN: 自动挂载
+config.group_network:
+  en: Network
+  zh-CN: 网络
+config.group_interop:
+  en: Interop
+  zh-CN: 互操作
+config.group_gpu:
+  en: GPU
+  zh-CN: GPU
+config.group_time:
+  en: Time
+  zh-CN: 时间
+config.group_session:
+  en: Session
+  zh-CN: 会话
+config.unsaved_badge:
+  en: Unsaved
+  zh-CN: 未保存
+config.saved_toast:
+  en: Configuration saved
+  zh-CN: 配置已保存
+config.approval_credential_store:
+  en: Changing credentialStore requires confirmation.
+  zh-CN: 更改 credentialStore 需要确认。
+config.approval_storage_path:
+  en: Changing storagePath requires confirmation.
+  zh-CN: 更改 storagePath 需要确认。
+config.requires_wsl_version:
+  en: "Requires WSL %{version} or newer."
+  zh-CN: "需要 WSL %{version} 或更高版本。"
+config.requires_windows_build:
+  en: "Requires Windows build %{build} or newer."
+  zh-CN: "需要 Windows 内部版本 %{build} 或更高。"
+config.backup_restore_confirm_desc:
+  en: "Restore backup %{id}? Current unsaved edits will be replaced."
+  zh-CN: "恢复备份 %{id}？当前未保存的修改将被替换。"

@@ -1,177 +1,141 @@
-name: Release and distribution
+name: Release
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to rebuild and republish (for example v0.2.0)
+        required: true
+        type: string
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: distribution-${{ github.ref }}
-  cancel-in-progress: true
+  group: release-${{ inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
 
 jobs:
-  windows:
-    name: Static Windows distribution and installer sandbox
+  release:
+    name: Package and publish Windows release
     runs-on: windows-latest
     timeout-minutes: 60
-    permissions:
-      contents: read
-      id-token: write
-      attestations: write
-    outputs:
-      version: ${{ steps.meta.outputs.version }}
-      signed: ${{ steps.meta.outputs.signed }}
     env:
-      CARGO_INCREMENTAL: "0"
-      CARGO_TERM_COLOR: always
-      RUST_BACKTRACE: "1"
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
           persist-credentials: false
+      - name: NSH
+        uses: native-shell/setup-nsh@1c198b17b9d7af36855917cf8c1934652c70e54c
+        with:
+          version: 0.11.1
       - name: Rust toolchain
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
-      - name: Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: "3.13"
-      - name: MSVC environment
-        shell: pwsh
-        run: scripts/setup_msvc_env.ps1
       - name: Rust cache
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          workspaces: ext/wsldesktop-native
       - name: Resolve release metadata
         id: meta
         shell: pwsh
-        env:
-          WSLDESKTOP_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WSLDESKTOP_SIGNING_CERTIFICATE_BASE64 }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $version = (& python scripts/package_release.py --print-version).Trim()
-          if ($LASTEXITCODE -ne 0) { throw 'Could not resolve release version.' }
-          $signed = if ([string]::IsNullOrEmpty($env:WSLDESKTOP_SIGNING_CERTIFICATE_BASE64)) { 'false' } else { 'true' }
-          "version=$version" >> $env:GITHUB_OUTPUT
-          "signed=$signed" >> $env:GITHUB_OUTPUT
-      - name: Install pinned Inno Setup compiler
-        id: inno
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $compilerRoot = Join-Path $env:RUNNER_TEMP 'inno-7.1.1'
-          $compilerInstaller = Join-Path $env:RUNNER_TEMP 'innosetup-7.1.1-x64.exe'
-          Invoke-WebRequest -Uri 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe' -OutFile $compilerInstaller -TimeoutSec 120
-          if ((Get-AuthenticodeSignature -LiteralPath $compilerInstaller).Status -ne 'Valid') { throw 'Inno compiler installer signature is invalid.' }
-          $process = Start-Process -FilePath $compilerInstaller -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER','/NOICONS','/TASKS=',('/DIR=' + $compilerRoot)) -WindowStyle Hidden -Wait -PassThru
-          if ($process.ExitCode -ne 0) { throw 'Inno compiler installation failed.' }
-          "compiler-path=$compilerRoot\ISCC.exe" >> $env:GITHUB_OUTPUT
-      - name: Static build, PE validation, Inno compilation and artifacts
-        shell: pwsh
-        env:
-          WSLDESKTOP_ISCC: ${{ steps.inno.outputs.compiler-path }}
-          WSLDESKTOP_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WSLDESKTOP_SIGNING_CERTIFICATE_BASE64 }}
-          WSLDESKTOP_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WSLDESKTOP_SIGNING_CERTIFICATE_PASSWORD }}
-          WSLDESKTOP_TIMESTAMP_URL: ${{ vars.WSLDESKTOP_TIMESTAMP_URL }}
-        run: scripts/build_release.ps1
-      - name: Release sandbox contracts
-        shell: pwsh
-        run: scripts/test_distribution.ps1 -TestDataPurge
-      - name: Verify artifact checksums
+          $config = Get-Content -LiteralPath 'nsh.json' -Raw | ConvertFrom-Json
+          $cargo = Get-Content -LiteralPath 'ext/wsldesktop-native/Cargo.toml' -Raw
+          $match = [regex]::Match($cargo, '(?m)^version\s*=\s*"([^"]+)"')
+          if (-not $match.Success) { throw 'Could not read wsldesktop-native version from Cargo.toml.' }
+          $nativeVersion = $match.Groups[1].Value
+          if ($nativeVersion -ne $config.version) { throw "wsldesktop-native Cargo.toml version '$nativeVersion' does not match nsh.json version '$($config.version)'." }
+          $expectedTag = "v$($config.version)"
+          if ($env:RELEASE_TAG -ne $expectedTag) { throw "Release tag '$($env:RELEASE_TAG)' does not match nsh.json version '$expectedTag'." }
+          "version=$($config.version)" >> $env:GITHUB_OUTPUT
+      - name: Generate release notes from this release's changes
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          foreach ($line in Get-Content -LiteralPath 'dist\SHA256SUMS.txt') {
-            if ($line -notmatch '^([0-9a-f]{64})  (WSLDesktop-[A-Za-z0-9.+-]+\.(exe|zip))$') { throw 'Malformed release checksum entry.' }
-            $digest = $Matches[1]
-            $path = Join-Path 'dist' $Matches[2]
-            if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $digest) { throw 'Release checksum mismatch.' }
+          [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+          $tag = $env:RELEASE_TAG
+          $previous = git describe --tags --abbrev=0 "$tag^" 2>$null
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($previous)) {
+            $range = $tag
+          } else {
+            $range = "$previous..$tag"
           }
-      - name: GitHub Artifact Attestations
-        id: attest
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
-        with:
-          subject-path: |
-            dist/*.exe
-            dist/*.zip
-            dist/SHA256SUMS.txt
-      - name: Stage flat release assets
+          $changes = @(git log $range --no-merges --pretty=format:"- %s")
+          if ($LASTEXITCODE -ne 0) { throw "Failed to list changes for $tag." }
+          if ($changes.Count -eq 0) { throw "No changes found for $tag." }
+          New-Item -ItemType Directory -Path '.nsh/release' -Force | Out-Null
+          $notes = ($changes -join "`n") + "`n"
+          [System.IO.File]::WriteAllText((Join-Path (Get-Location) '.nsh/release/notes.md'), $notes, [System.Text.UTF8Encoding]::new($false))
+      - name: Type check
+        run: nsh check
+      - name: Build
+        run: nsh build
+      - name: Build update, portable and installer packages
+        run: nsh package --target windows
+      - name: Write update manifest and stage release assets
         shell: pwsh
         env:
-          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
-          BUNDLE_PATH: ${{ steps.attest.outputs.bundle-path }}
+          NSH_UPDATE_SECRET: ${{ secrets.NSH_UPDATE_SECRET }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $stage = Join-Path 'dist' 'release'
-          if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
-          New-Item -ItemType Directory -Path $stage -Force | Out-Null
-          Copy-Item -Path 'dist\*.exe','dist\*.zip','dist\SHA256SUMS.txt' -Destination $stage
-          if (-not [string]::IsNullOrEmpty($env:BUNDLE_PATH) -and (Test-Path -LiteralPath $env:BUNDLE_PATH -PathType Leaf)) {
-            $bundleExtension = [IO.Path]::GetExtension($env:BUNDLE_PATH)
-            if ([string]::IsNullOrEmpty($bundleExtension)) { $bundleExtension = '.jsonl' }
-            Copy-Item -LiteralPath $env:BUNDLE_PATH -Destination (Join-Path $stage ("WSLDesktop-$($env:RELEASE_VERSION)-attestation$bundleExtension"))
+          if ([string]::IsNullOrWhiteSpace($env:NSH_UPDATE_SECRET)) { throw 'Repository secret NSH_UPDATE_SECRET is not configured.' }
+          $version = '${{ steps.meta.outputs.version }}'
+          $archive = ".nsh/out/WSLDesktop-$version-windows-x86_64.zip"
+          if (-not (Test-Path -LiteralPath '.nsh/out/WSLDesktop-setup.exe')) { throw 'nsh package did not produce the installer: ISCC.exe (Inno Setup) was not found on PATH.' }
+          $key = '.nsh/update.secret'
+          [System.IO.File]::WriteAllText((Join-Path (Get-Location) $key), $env:NSH_UPDATE_SECRET.Trim(), [System.Text.UTF8Encoding]::new($false))
+          nsh update-manifest $archive --notes '.nsh/release/notes.md' --key $key --base-url "https://github.com/${{ github.repository }}/releases/download/$env:RELEASE_TAG" -o '.nsh/release'
+          $updateExit = $LASTEXITCODE
+          Remove-Item -LiteralPath $key -Force
+          if ($updateExit -ne 0) { throw 'nsh update-manifest failed.' }
+          if (-not (Test-Path -LiteralPath '.nsh/release/latest.json')) { throw 'nsh update-manifest did not produce latest.json.' }
+          if (-not (Test-Path -LiteralPath '.nsh/release/latest.json.sig')) { throw 'nsh update-manifest did not produce latest.json.sig.' }
+          $assets = @(
+            '.nsh/out/WSLDesktop-setup.exe',
+            '.nsh/out/WSLDesktop.zip',
+            $archive
+          )
+          foreach ($asset in $assets) {
+            if (-not (Test-Path -LiteralPath $asset)) { throw "Missing release asset: $asset" }
+            Copy-Item -LiteralPath $asset -Destination '.nsh/release'
           }
-      - name: Upload distribution artifacts and signed provenance bundle
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: wsldesktop-${{ github.sha }}
-          compression-level: 0
-          if-no-files-found: error
-          path: dist/release/*
-
-  publish-release:
-    name: Publish GitHub Release
-    needs: windows
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Download distribution artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: wsldesktop-${{ github.sha }}
-          path: release-assets
-      - name: Verify staged checksums and render release notes
-        env:
-          RELEASE_VERSION: ${{ needs.windows.outputs.version }}
-          RELEASE_SIGNED: ${{ needs.windows.outputs.signed }}
-          TAG_NAME: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          if [ "$TAG_NAME" != "v${RELEASE_VERSION}" ]; then
-            echo "Release tag '$TAG_NAME' does not match package version 'v${RELEASE_VERSION}'." >&2
-            exit 1
-          fi
-          (cd release-assets && sha256sum -c SHA256SUMS.txt)
-          args=(--version "$RELEASE_VERSION" --from-tag "$TAG_NAME" --release-notes release-notes.md)
-          if [ "$RELEASE_SIGNED" = "true" ]; then
-            args+=(--signed)
-          fi
-          python3 scripts/package_release.py "${args[@]}"
-      - name: Create or update GitHub Release
+      - name: Publish GitHub Release
+        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_VERSION: ${{ needs.windows.outputs.version }}
-          TAG_NAME: ${{ github.ref_name }}
         run: |
-          set -euo pipefail
-          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            gh release upload "$TAG_NAME" release-assets/* --clobber
-            gh release edit "$TAG_NAME" --title "WSLDesktop $TAG_NAME" --notes-file release-notes.md
-          else
-            create_args=(--verify-tag --title "WSLDesktop $TAG_NAME" --notes-file release-notes.md)
-            if [[ "$RELEASE_VERSION" == *-* ]]; then
-              create_args+=(--prerelease)
-            fi
-            gh release create "$TAG_NAME" "${create_args[@]}" release-assets/*
-          fi
+          $ErrorActionPreference = 'Stop'
+          $version = '${{ steps.meta.outputs.version }}'
+          $tag = $env:RELEASE_TAG
+          $title = "WSLDesktop $tag"
+          $assets = @(
+            '.nsh/release/WSLDesktop-setup.exe',
+            '.nsh/release/WSLDesktop.zip',
+            ".nsh/release/WSLDesktop-$version-windows-x86_64.zip",
+            '.nsh/release/latest.json',
+            '.nsh/release/latest.json.sig'
+          )
+          $prerelease = @()
+          if ($version.Contains('-')) { $prerelease = @('--prerelease') }
+          gh release view $tag 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @assets --clobber
+            if ($LASTEXITCODE -ne 0) { throw 'Failed to upload release assets.' }
+            gh release edit $tag --title $title --notes-file '.nsh/release/notes.md' @prerelease
+            if ($LASTEXITCODE -ne 0) { throw 'Failed to update the release notes.' }
+          } else {
+            gh release create $tag @assets --verify-tag --title $title --notes-file '.nsh/release/notes.md' @prerelease
+            if ($LASTEXITCODE -ne 0) { throw 'Failed to create the release.' }
+          }

@@ -1,0 +1,271 @@
+_version: 2
+wslc.title:
+  en: WSLC Containers
+  zh-CN: WSLC 容器
+wslc.description:
+  en: Manage Microsoft WSLC sessions, containers, images, volumes, networks, and registries.
+  zh-CN: 管理 Microsoft WSLC 会话、容器、镜像、卷、网络与仓库凭据。
+wslc.session_label:
+  en: Session
+  zh-CN: 会话
+wslc.session_start_default:
+  en: Start default session
+  zh-CN: 启动默认会话
+wslc.session_stop:
+  en: Stop session
+  zh-CN: 停止会话
+wslc.session_shell:
+  en: Session shell
+  zh-CN: 会话 Shell
+wslc.tab_containers:
+  en: Containers
+  zh-CN: 容器
+wslc.tab_images:
+  en: Images
+  zh-CN: 镜像
+wslc.tab_volumes:
+  en: Volumes
+  zh-CN: 卷
+wslc.tab_networks:
+  en: Networks
+  zh-CN: 网络
+wslc.tab_registries:
+  en: Registries
+  zh-CN: 镜像仓库
+wslc.action_run:
+  en: Run container
+  zh-CN: 运行容器
+wslc.action_pull:
+  en: Pull image
+  zh-CN: 拉取镜像
+wslc.action_load:
+  en: Load image
+  zh-CN: 加载镜像
+wslc.action_save:
+  en: Save image
+  zh-CN: 导出镜像
+wslc.action_push:
+  en: Push image
+  zh-CN: 推送镜像
+wslc.action_create_volume:
+  en: Create volume
+  zh-CN: 创建卷
+wslc.action_create_network:
+  en: Create network
+  zh-CN: 创建网络
+wslc.action_sign_in:
+  en: Sign in
+  zh-CN: 登录
+wslc.action_sign_out:
+  en: Sign out
+  zh-CN: 退出登录
+wslc.action_prune:
+  en: Prune unused
+  zh-CN: 清理未使用
+wslc.action_inspect:
+  en: Inspect
+  zh-CN: 检查
+wslc.action_shell:
+  en: Shell
+  zh-CN: Shell
+wslc.env_not_installed_title:
+  en: WSLC is not installed
+  zh-CN: 未安装 WSLC
+wslc.env_not_installed_desc:
+  en: Install a WSL release that includes wslc.exe (3.0.1 or newer).
+  zh-CN: 请安装包含 wslc.exe 的 WSL 版本（3.0.1 或更高）。
+wslc.env_unsupported_title:
+  en: WSLC version too old
+  zh-CN: WSLC 版本过低
+wslc.env_disabled_title:
+  en: Containers disabled by policy
+  zh-CN: 容器功能已被策略禁用
+wslc.env_unavailable_title:
+  en: WSLC service unavailable
+  zh-CN: WSLC 服务不可用
+wslc.env_standby_title:
+  en: No active WSLC session
+  zh-CN: 当前无活跃 WSLC 会话
+wslc.env_standby_desc:
+  en: Viewing credentials never starts a session. Start the default session to manage containers, images, volumes, and networks.
+  zh-CN: 查看凭据不会启动会话。启动默认会话后即可管理容器、镜像、卷与网络。
+wslc.inspector_logs:
+  en: Logs
+  zh-CN: 日志
+wslc.inspector_inspect:
+  en: Inspect
+  zh-CN: 检查 JSON
+wslc.inspector_stats:
+  en: Stats
+  zh-CN: 资源统计
+wslc.inspector_follow:
+  en: Auto-scroll
+  zh-CN: 自动滚动
+wslc.inspector_bottom:
+  en: Jump to bottom
+  zh-CN: 回到底部
+wslc.inspector_search_logs:
+  en: Filter logs…
+  zh-CN: 过滤日志…
+wslc.inspector_empty_logs:
+  en: No log lines received yet.
+  zh-CN: 暂未收到日志输出。
+wslc.stats_cpu:
+  en: CPU
+  zh-CN: CPU
+wslc.stats_memory:
+  en: Memory
+  zh-CN: 内存
+wslc.stats_net:
+  en: Network I/O
+  zh-CN: 网络 I/O
+wslc.stats_block:
+  en: Block I/O
+  zh-CN: 磁盘 I/O
+wslc.stats_pids:
+  en: PIDs
+  zh-CN: 进程数
+wslc.col_image:
+  en: Image
+  zh-CN: 镜像
+wslc.col_ports:
+  en: Ports
+  zh-CN: 端口
+wslc.col_driver:
+  en: Driver
+  zh-CN: 驱动
+wslc.col_subnet:
+  en: Subnet
+  zh-CN: 子网
+wslc.col_server:
+  en: Registry server
+  zh-CN: 仓库地址
+wslc.col_username:
+  en: Username
+  zh-CN: 用户名
+wslc.run_title:
+  en: Run container
+  zh-CN: 运行容器
+wslc.run_image:
+  en: Image
+  zh-CN: 镜像
+wslc.run_search_hub:
+  en: Search Docker Hub
+  zh-CN: 搜索 Docker Hub
+wslc.run_search_empty:
+  en: No images found on Docker Hub.
+  zh-CN: Docker Hub 上没有匹配的镜像。
+wslc.run_official:
+  en: Official
+  zh-CN: 官方
+wslc.run_mode:
+  en: Run mode
+  zh-CN: 运行模式
+wslc.run_mode_bg:
+  en: Background (-d)
+  zh-CN: 后台运行 (-d)
+wslc.run_mode_it:
+  en: Interactive (-it)
+  zh-CN: 交互运行 (-it)
+wslc.run_restart:
+  en: Restart policy
+  zh-CN: 重启策略
+wslc.run_ports:
+  en: Ports
+  zh-CN: 端口映射
+wslc.run_mounts:
+  en: Mounts
+  zh-CN: 挂载
+wslc.run_env:
+  en: Environment variables
+  zh-CN: 环境变量
+wslc.run_paste_env:
+  en: Paste .env
+  zh-CN: 粘贴 .env
+wslc.run_entrypoint:
+  en: Entrypoint
+  zh-CN: 入口命令
+wslc.run_workdir:
+  en: Working directory
+  zh-CN: 工作目录
+wslc.run_user:
+  en: User
+  zh-CN: 用户
+wslc.run_network:
+  en: Network
+  zh-CN: 网络
+wslc.run_cpus:
+  en: CPU cores
+  zh-CN: CPU 核心数
+wslc.run_memory:
+  en: Memory (MiB)
+  zh-CN: 内存（MiB）
+wslc.run_rm:
+  en: Remove after exit (--rm)
+  zh-CN: 退出后自动删除 (--rm)
+wslc.run_labels:
+  en: Labels
+  zh-CN: 标签
+wslc.run_rm_restart_conflict:
+  en: Remove after exit (--rm) cannot be combined with restart policy "always".
+  zh-CN: 自动删除（--rm）不能与重启策略 “always” 同时启用。
+wslc.pull_save_mirror:
+  en: Save as default image mirror
+  zh-CN: 保存为默认镜像源
+wslc.volume_driver_guest:
+  en: Guest volume
+  zh-CN: 客机卷 (guest)
+wslc.volume_driver_vhd:
+  en: Host VHD volume
+  zh-CN: 宿主 VHD 卷
+wslc.volume_size_gib:
+  en: Size (GiB)
+  zh-CN: 容量（GiB）
+wslc.volume_allocation:
+  en: Allocation
+  zh-CN: 分配模式
+wslc.volume_remove_vhd_consent:
+  en: I understand this permanently deletes the host .vhdx file.
+  zh-CN: 我了解这将永久删除宿主机上的 .vhdx 文件。
+wslc.network_subnet:
+  en: Subnet (CIDR)
+  zh-CN: 子网（CIDR）
+wslc.network_gateway:
+  en: Gateway
+  zh-CN: 网关
+wslc.network_internal:
+  en: Internal network
+  zh-CN: 内部网络
+wslc.login_title:
+  en: Sign in to container registry
+  zh-CN: 登录镜像仓库
+wslc.login_password:
+  en: Password or access token
+  zh-CN: 密码或访问令牌
+wslc.login_password_note:
+  en: Passed over stdin and never written to command logs.
+  zh-CN: 通过标准输入传递，绝不写入命令日志。
+wslc.prune_title:
+  en: Prune unused resources
+  zh-CN: 清理未使用资源
+wslc.prune_empty:
+  en: No unused resources eligible for pruning.
+  zh-CN: 没有可清理的未使用资源。
+wslc.registries_empty_note:
+  en: No stored registry credentials found. Reading credentials never wakes a WSLC session.
+  zh-CN: 未找到已保存的仓库凭据。查看凭据不会唤醒 WSLC 会话。
+wslc.registries_note:
+  en: Stored credentials are read from WSLC's credential store without waking sessions.
+  zh-CN: 已保存的凭据直接从 WSLC 凭据存储读取，不会唤醒会话。
+wslc.registry_store_file:
+  en: file store
+  zh-CN: 文件存储
+wslc.registry_store_wincred:
+  en: Windows Credential Manager
+  zh-CN: Windows 凭据管理器
+wslc.network_ipv6:
+  en: Enable IPv6
+  zh-CN: 启用 IPv6
+wslc.network_in_use:
+  en: Network is still attached to containers. Remove those containers before deleting the network.
+  zh-CN: 该网络仍连接着容器。请先移除相关容器再删除网络。

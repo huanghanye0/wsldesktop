@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "kubai-icons-nsh",
+      "version": "0.39.1",
+      "source": "crates.io",
+      "checksum": "sha256-722738e06ba25110a91effa7a3bc397d0ad3443f875efe38d3785c30444c83de",
+      "dir": "kubai-icons-nsh/0.39.1",
+      "module": "kubai-icons-nsh/native",
+      "exports": {
+        "kubai-icons-nsh/duotone": "tsx/duotone.ts",
+        "kubai-icons-nsh/layered": "tsx/layered.ts",
+        "kubai-icons-nsh/line": "tsx/line.ts"
+      }
+    },
+    {
+      "name": "nsh-ui",
+      "version": "0.2.0",
+      "source": "crates.io",
+      "checksum": "sha256-83f288b93ff1a918947ec54bd66ef8cbcaa3668360cbf7e37e5492718e92b487",
+      "dir": "nsh-ui/0.2.0",
+      "module": "nsh-ui"
+    },
+    {
+      "name": "wsldesktop-native",
+      "version": "0.2.0",
+      "path": "ext/wsldesktop-native",
+      "module": "wsldesktop-native"
+    }
+  ]
+}

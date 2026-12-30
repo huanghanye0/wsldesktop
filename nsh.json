@@ -1,0 +1,44 @@
+{
+  "name": "WSLDesktop",
+  "id": "com.wsldesktop.app",
+  "version": "0.2.0",
+  "build": 1,
+  "singleInstance": true,
+  "application": {
+    "quitMode": "explicit"
+  },
+  "window": {
+    "title": "WSLDesktop",
+    "defaultSize": {
+      "width": 1280,
+      "height": 800
+    },
+    "minSize": {
+      "width": 960,
+      "height": 620
+    },
+    "titleBar": {
+      "style": "hidden",
+      "height": 44
+    }
+  },
+  "theme": "theme.json",
+  "appearance": "system",
+  "locales": [
+    "en",
+    "zh-CN"
+  ],
+  "dataDir": "${homeDir}/.wsldesktop",
+  "icon": "assets/icon.svg",
+  "updater": {
+    "github": "huanghanye0/wsldesktop",
+    "publicKey": "pXFFmmXj4h/zu3+VMTc01wXOlqIi7x9+7JNQTFdfTJk="
+  },
+  "dependencies": {
+    "wsldesktop-native": {
+      "path": "ext/wsldesktop-native"
+    },
+    "nsh-ui": "^0.2.0",
+    "kubai-icons-nsh": "^0.39.1"
+  }
+}

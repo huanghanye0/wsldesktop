@@ -1,0 +1,256 @@
+_version: 2
+shell.nav_workspace:
+  en: Workspace
+  zh-CN: 工作区
+shell.nav_system:
+  en: System
+  zh-CN: 系统
+shell.nav_overview:
+  en: Overview
+  zh-CN: 概览
+shell.nav_distros:
+  en: Distros
+  zh-CN: 发行版
+shell.nav_wslc:
+  en: WSLC
+  zh-CN: WSLC 容器
+shell.nav_wslc_containers:
+  en: Containers
+  zh-CN: 容器
+shell.nav_wslc_images:
+  en: Images
+  zh-CN: 镜像
+shell.nav_wslc_volumes:
+  en: Volumes
+  zh-CN: 卷
+shell.nav_wslc_networks:
+  en: Networks
+  zh-CN: 网络
+shell.nav_wslc_registries:
+  en: Registries
+  zh-CN: 镜像仓库
+shell.nav_tasks:
+  en: Tasks
+  zh-CN: 任务
+shell.nav_settings:
+  en: Settings
+  zh-CN: 设置
+shell.toggle_sidebar:
+  en: Toggle sidebar
+  zh-CN: 切换侧栏
+shell.resize_sidebar:
+  en: Resize sidebar
+  zh-CN: 调整侧栏宽度
+shell.resize_terminal:
+  en: Resize terminal panel
+  zh-CN: 调整终端面板高度
+shell.command_search:
+  en: Search commands…
+  zh-CN: 搜索命令…
+shell.command_placeholder:
+  en: Type a command, page, distro, or container…
+  zh-CN: 输入命令、页面、发行版或容器…
+shell.command_empty:
+  en: No matching commands.
+  zh-CN: 未找到匹配的命令。
+shell.command_hint_navigate:
+  en: Navigate
+  zh-CN: 移动
+shell.command_hint_run:
+  en: Run
+  zh-CN: 执行
+shell.command_hint_close:
+  en: Close
+  zh-CN: 关闭
+shell.command_group_navigation:
+  en: Navigation
+  zh-CN: 导航
+shell.command_group_actions:
+  en: Actions
+  zh-CN: 操作
+shell.command_group_distros:
+  en: WSL Distros
+  zh-CN: WSL 发行版
+shell.command_group_containers:
+  en: WSLC Containers
+  zh-CN: WSLC 容器
+shell.command_refresh_all:
+  en: Refresh all environments
+  zh-CN: 刷新全部环境
+shell.command_theme_system:
+  en: "Appearance: System"
+  zh-CN: "外观：跟随系统"
+shell.command_theme_light:
+  en: "Appearance: Light"
+  zh-CN: "外观：浅色"
+shell.command_theme_dark:
+  en: "Appearance: Dark"
+  zh-CN: "外观：深色"
+shell.command_locale_system:
+  en: "Language: System"
+  zh-CN: "语言：跟随系统"
+shell.command_locale_en:
+  en: "Language: English"
+  zh-CN: "语言：English"
+shell.command_locale_zh:
+  en: "Language: 简体中文"
+  zh-CN: "语言：简体中文"
+shell.command_open_terminal:
+  en: Open default WSL terminal
+  zh-CN: 打开默认 WSL 终端
+shell.command_shutdown_wsl:
+  en: Shut down all WSL distros
+  zh-CN: 关闭全部 WSL 发行版
+shell.command_start_wslc_session:
+  en: Start default WSLC session
+  zh-CN: 启动默认 WSLC 会话
+shell.command_install_distro:
+  en: Install or import distro…
+  zh-CN: 安装或导入发行版…
+shell.command_run_container:
+  en: Run container…
+  zh-CN: 运行容器…
+shell.command_pull_image:
+  en: Pull image…
+  zh-CN: 拉取镜像…
+shell.command_export_diagnostics:
+  en: Export diagnostics…
+  zh-CN: 导出诊断包…
+shell.command_check_updates:
+  en: Check for updates
+  zh-CN: 检查更新
+shell.toggle_theme:
+  en: Switch appearance
+  zh-CN: 切换外观
+shell.toggle_terminal:
+  en: Toggle terminal dock
+  zh-CN: 切换终端面板
+shell.active_tasks_badge:
+  en: "%{count} active"
+  zh-CN: "%{count} 个运行中"
+shell.status_tasks_progress:
+  en: "%{count} running · %{task}"
+  zh-CN: "%{count} 个任务进行中 · %{task}"
+shell.status_tasks_button:
+  en: "%{count} active task(s) — open Tasks"
+  zh-CN: "%{count} 个活跃任务 — 打开任务页"
+shell.status_wsl:
+  en: "WSL %{version}"
+  zh-CN: "WSL %{version}"
+shell.status_wslc:
+  en: "WSLC %{version}"
+  zh-CN: "WSLC %{version}"
+shell.status_portable:
+  en: Portable
+  zh-CN: 便携模式
+shell.status_standard:
+  en: Standard
+  zh-CN: 标准模式
+shell.status_custom_dir:
+  en: Custom data dir
+  zh-CN: 自定义数据目录
+shell.tray_tooltip:
+  en: "WSLDesktop — %{count} active task(s)"
+  zh-CN: "WSLDesktop — %{count} 个活跃任务"
+shell.tray_show:
+  en: Show WSLDesktop
+  zh-CN: 显示 WSLDesktop
+shell.tray_refresh:
+  en: Refresh status
+  zh-CN: 刷新状态
+shell.tray_distros:
+  en: Distros
+  zh-CN: 发行版
+shell.tray_containers:
+  en: Containers
+  zh-CN: 容器
+shell.tray_shutdown_wsl:
+  en: Shut down WSL
+  zh-CN: 关闭 WSL
+shell.tray_quit:
+  en: Quit
+  zh-CN: 退出
+shell.close_dialog_title:
+  en: Close WSLDesktop
+  zh-CN: 关闭 WSLDesktop
+shell.close_dialog_desc:
+  en: Choose whether to hide WSLDesktop to the system tray or quit completely.
+  zh-CN: 选择将 WSLDesktop 隐藏到系统托盘，还是完全退出应用。
+shell.close_remember:
+  en: Remember my choice
+  zh-CN: 记住我的选择
+shell.close_hide_tray:
+  en: Hide to tray
+  zh-CN: 隐藏到托盘
+shell.close_quit:
+  en: Quit
+  zh-CN: 退出
+shell.non_interruptible_title:
+  en: Critical task in progress
+  zh-CN: 关键任务正在执行
+shell.non_interruptible_desc:
+  en: One or more non-interruptible tasks are running. Closing now could corrupt disks or configurations. You can hide the window to the tray while waiting.
+  zh-CN: 当前有不可中断的任务正在运行。现在退出可能导致磁盘或配置损坏。你可以将窗口隐藏到托盘并等待完成。
+shell.quit_active_tasks_title:
+  en: Cancel active tasks and quit?
+  zh-CN: 取消活跃任务并退出？
+shell.quit_active_tasks_desc:
+  en: "%{count} cancellable task(s) are still running. Quitting will cancel them."
+  zh-CN: "仍有 %{count} 个可取消的任务正在运行，退出将会取消这些任务。"
+shell.quit_keepalive_title:
+  en: Release keepalive distros and quit?
+  zh-CN: 释放保活发行版并退出？
+shell.quit_keepalive_desc:
+  en: "WSLDesktop is holding keepalive sessions for: %{names}. Quitting releases them."
+  zh-CN: "WSLDesktop 正在为以下发行版维持保活会话：%{names}。退出后将释放保活。"
+shell.quit_suppress_keepalive:
+  en: Don't ask again about keepalive sessions
+  zh-CN: 不再提示保活会话确认
+shell.unsaved_title:
+  en: Unsaved configuration changes
+  zh-CN: 有未保存的配置更改
+shell.unsaved_desc:
+  en: You have unsaved changes in the configuration editor. Save or discard them before leaving?
+  zh-CN: 配置编辑器中有未保存的更改。离开前要保存还是放弃？
+shell.save_and_continue:
+  en: Save & continue
+  zh-CN: 保存并继续
+shell.terminal_title:
+  en: Terminal
+  zh-CN: 终端
+shell.terminal_new:
+  en: New terminal
+  zh-CN: 新建终端
+shell.terminal_paste:
+  en: Paste
+  zh-CN: 粘贴
+shell.terminal_copy:
+  en: Copy selection
+  zh-CN: 复制选区
+shell.terminal_restart:
+  en: Restart session
+  zh-CN: 重启会话
+shell.terminal_hide:
+  en: Hide terminal
+  zh-CN: 隐藏终端
+shell.terminal_maximize:
+  en: Toggle height
+  zh-CN: 切换高度
+shell.terminal_enter_maximize:
+  en: Fill workspace
+  zh-CN: 占满右侧
+shell.terminal_exit_maximize:
+  en: Restore panel
+  zh-CN: 恢复面板
+shell.terminal_empty:
+  en: No terminal sessions open. Launch a WSL distro or WSLC shell to start.
+  zh-CN: 当前没有打开的终端会话。启动 WSL 发行版或 WSLC Shell 以开始使用。
+shell.terminal_exited:
+  en: "Process exited with code %{code}."
+  zh-CN: "进程已退出，退出码 %{code}。"
+shell.terminal_target_default_wsl:
+  en: Default WSL
+  zh-CN: 默认 WSL
+shell.terminal_close_tab:
+  en: Close terminal tab
+  zh-CN: 关闭终端标签页

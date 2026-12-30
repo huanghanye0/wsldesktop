@@ -1,0 +1,118 @@
+_version: 2
+overview.title:
+  en: Overview
+  zh-CN: 概览
+overview.description:
+  en: Live health of WSL, WSLC, host resources, storage, and background tasks.
+  zh-CN: WSL、WSLC、宿主资源、存储占用与后台任务的实时状态。
+overview.wsl_card_title:
+  en: WSL Environment
+  zh-CN: WSL 环境
+overview.wsl_running_summary:
+  en: "%{running} running of %{total}"
+  zh-CN: "%{running} / %{total} 运行中"
+overview.wsl_kernel:
+  en: "Kernel %{version}"
+  zh-CN: "内核 %{version}"
+overview.wslc_card_title:
+  en: WSLC Containers
+  zh-CN: WSLC 容器引擎
+overview.wslc_sessions_summary:
+  en: "%{count} session(s)"
+  zh-CN: "%{count} 个会话"
+overview.wslc_not_started:
+  en: Standby (no active session)
+  zh-CN: 待机（无活跃会话）
+overview.host_card_title:
+  en: Host Resources
+  zh-CN: 宿主资源
+overview.cpu_label:
+  en: Host CPU
+  zh-CN: 宿主 CPU
+overview.memory_label:
+  en: Host Memory
+  zh-CN: 宿主内存
+overview.wsl_overhead:
+  en: "WSL: %{cpu} CPU · %{mem}"
+  zh-CN: "WSL：%{cpu} CPU · %{mem}"
+overview.wslc_overhead:
+  en: "WSLC: %{cpu} CPU · %{mem}"
+  zh-CN: "WSLC：%{cpu} CPU · %{mem}"
+overview.storage_title:
+  en: Storage Footprint
+  zh-CN: 存储占用
+overview.storage_wsl:
+  en: WSL Disks
+  zh-CN: WSL 虚拟磁盘
+overview.storage_wslc:
+  en: WSLC Storage
+  zh-CN: WSLC 存储
+overview.storage_drive_free:
+  en: "%{free} free of %{total}"
+  zh-CN: "可用 %{free} / 总计 %{total}"
+overview.storage_distros:
+  en: WSL virtual disks (logical / capacity · physical on host)
+  zh-CN: WSL 虚拟磁盘（逻辑 / 容量 · 宿主机物理占用）
+overview.alerts_title:
+  en: Attention Required
+  zh-CN: 需要注意
+overview.alert_orphaned:
+  en: "%{count} orphaned distro registration(s) found."
+  zh-CN: "检测到 %{count} 个孤立的发行版注册项。"
+overview.alert_low_disk:
+  en: "Low free disk space on %{drive}: %{free} remaining."
+  zh-CN: "磁盘 %{drive} 可用空间不足：剩余 %{free}。"
+overview.alert_autostart_disabled:
+  en: Windows startup entry is disabled in system settings.
+  zh-CN: Windows 启动项已在系统设置中被禁用。
+overview.alert_crash_logs:
+  en: "%{count} unread crash log(s) available in Diagnostics."
+  zh-CN: "诊断中心有 %{count} 份未读崩溃日志。"
+overview.alert_telemetry_partial:
+  en: Some telemetry probes returned partial data.
+  zh-CN: 部分遥测采样仅返回了不完整数据。
+overview.alert_wslc_inaccessible:
+  en: "%{count} WSLC session(s) are owned by another user or elevated process."
+  zh-CN: "%{count} 个 WSLC 会话由其他用户或更高权限进程持有，当前不可访问。"
+overview.alert_wslc_promo_title:
+  en: Manage Microsoft WSLC containers alongside WSL
+  zh-CN: 与 WSL 一同管理 Microsoft WSLC 容器
+overview.alert_wslc_promo_desc:
+  en: Inspect containers, images, volumes, networks, and live logs from one workspace.
+  zh-CN: 在同一工作区内查看容器、镜像、卷、网络与实时日志。
+overview.alert_dismiss:
+  en: Dismiss
+  zh-CN: 忽略
+overview.recent_tasks_title:
+  en: Recent Tasks
+  zh-CN: 近期任务
+overview.recent_tasks_empty:
+  en: No background tasks yet.
+  zh-CN: 暂无后台任务。
+overview.active_containers_title:
+  en: Active Containers
+  zh-CN: 活跃容器
+overview.active_containers_empty:
+  en: No running containers. Start a WSLC session to inspect containers.
+  zh-CN: 当前没有运行中的容器。启动 WSLC 会话后可查看容器。
+overview.quick_actions:
+  en: Quick Actions
+  zh-CN: 快捷操作
+overview.quick_install:
+  en: Install / Import
+  zh-CN: 安装 / 导入
+overview.quick_terminal:
+  en: Open Terminal
+  zh-CN: 打开终端
+overview.quick_refresh:
+  en: Refresh All
+  zh-CN: 刷新全部
+overview.view_all_tasks:
+  en: View all tasks
+  zh-CN: 查看全部任务
+overview.view_all_distros:
+  en: Manage distros
+  zh-CN: 管理发行版
+overview.view_all_containers:
+  en: Open WSLC
+  zh-CN: 打开 WSLC

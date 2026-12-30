@@ -1,44 +1,29 @@
-# Rust / Cargo build outputs
-/target/
-/debug/
-**/*.rs.bk
-*.pdb
-**/mutants.out*/
-rustc-ice-*.txt
-Cargo.lock
+# NSH generated artifacts
+.nsh/
 
-# Packaging & release artifacts (Inno Setup / portable builds)
-/dist/
-/installer/Output/
+# Rust build output (covers ext/*/target)
+target/
 
-# Local environment & runtime files
+# Logs and incremental build state
+*.log
+*.tsbuildinfo
+
+# Local environment and runtime data
 .env
 .env.local
-.env.*.local
-/*.log
-/logs/
-/portable.flag
-
-# AI / agent tooling (project skills are pinned in skills-lock.json)
-.agents/skills/
-.claude/
-
-# Editors & IDEs
-.idea/
-.vscode/*
-!.vscode/settings.json
-!.vscode/extensions.json
-!.vscode/tasks.json
-!.vscode/launch.json
-*.swp
-*.swo
-*~
+portable.flag
+data/
 
 # OS metadata
 .DS_Store
 Thumbs.db
-desktop.ini
+Desktop.ini
 
-# Python bytecode (scripts/)
-__pycache__/
-*.py[cod]
+# Editor files
+.idea/
+.vscode/
+*.swp
+*~
+
+# Local release signing keys (never commit secrets)
+keys/

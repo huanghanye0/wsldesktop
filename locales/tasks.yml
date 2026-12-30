@@ -1,0 +1,220 @@
+_version: 2
+tasks.title:
+  en: Tasks & Logs
+  zh-CN: 任务与日志
+tasks.description:
+  en: Track active background operations, task history, and redacted CLI command logs.
+  zh-CN: 跟踪正在进行的后台操作、任务历史与脱敏后的命令日志。
+tasks.tab_active:
+  en: Active & History
+  zh-CN: 活跃与历史
+tasks.tab_commands:
+  en: Command Log
+  zh-CN: 命令日志
+tasks.active_heading:
+  en: Active Queue
+  zh-CN: 活跃队列
+tasks.history_heading:
+  en: History (last 50)
+  zh-CN: 历史记录（最近 50 条）
+tasks.empty_active:
+  en: No tasks are currently running.
+  zh-CN: 当前没有正在执行的任务。
+tasks.empty_history:
+  en: Completed tasks will appear here.
+  zh-CN: 已完成的任务会显示在这里。
+tasks.empty_commands:
+  en: No CLI commands recorded yet.
+  zh-CN: 暂未记录 CLI 命令。
+tasks.clear_history:
+  en: Clear history
+  zh-CN: 清空历史
+tasks.cancel_task:
+  en: Cancel task
+  zh-CN: 取消任务
+tasks.non_interruptible:
+  en: Non-interruptible
+  zh-CN: 不可中断
+tasks.state_queued:
+  en: Queued
+  zh-CN: 排队中
+tasks.state_running:
+  en: Running
+  zh-CN: 执行中
+tasks.state_cancelling:
+  en: Cancelling
+  zh-CN: 正在取消
+tasks.state_succeeded:
+  en: Succeeded
+  zh-CN: 成功
+tasks.state_failed:
+  en: Failed
+  zh-CN: 失败
+tasks.state_cancelled:
+  en: Cancelled
+  zh-CN: 已取消
+tasks.col_task:
+  en: Operation
+  zh-CN: 操作
+tasks.col_target:
+  en: Target
+  zh-CN: 目标
+tasks.col_state:
+  en: State
+  zh-CN: 状态
+tasks.col_started:
+  en: Started
+  zh-CN: 开始时间
+tasks.col_duration:
+  en: Duration
+  zh-CN: 耗时
+tasks.col_outcome:
+  en: Summary
+  zh-CN: 结果摘要
+tasks.col_program:
+  en: Program
+  zh-CN: 程序
+tasks.col_exit:
+  en: Exit
+  zh-CN: 退出码
+tasks.col_origin:
+  en: Origin
+  zh-CN: 来源
+tasks.commands_search:
+  en: Search commands or arguments…
+  zh-CN: 搜索命令或参数…
+tasks.commands_failed_only:
+  en: Failed only
+  zh-CN: 仅显示失败
+tasks.command_detail_title:
+  en: Command Details
+  zh-CN: 命令详情
+tasks.command_args:
+  en: Arguments
+  zh-CN: 参数
+tasks.command_stdin_bytes:
+  en: Stdin bytes
+  zh-CN: 标准输入字节数
+tasks.command_stdout:
+  en: Standard output
+  zh-CN: 标准输出
+tasks.command_stderr:
+  en: Standard error
+  zh-CN: 标准错误
+tasks.log_drawer_title:
+  en: Task Output
+  zh-CN: 任务输出
+tasks.empty_task_log:
+  en: No log output recorded for this task.
+  zh-CN: 该任务暂无日志输出。
+tasks.log_line_count:
+  en: "%{count} lines"
+  zh-CN: "%{count} 行"
+tasks.error_detail_title:
+  en: Error Details
+  zh-CN: 错误详情
+tasks.locate_task:
+  en: Locate task
+  zh-CN: 定位任务
+tasks.origin_user:
+  en: User
+  zh-CN: 用户操作
+tasks.origin_probe:
+  en: Probe
+  zh-CN: 后台探测
+tasks.kind_wsl_install:
+  en: Install WSL distro
+  zh-CN: 安装 WSL 发行版
+tasks.kind_wsl_import:
+  en: Import WSL distro
+  zh-CN: 导入 WSL 发行版
+tasks.kind_wsl_export:
+  en: Export WSL distro
+  zh-CN: 导出 WSL 发行版
+tasks.kind_wsl_clone:
+  en: Clone WSL distro
+  zh-CN: 克隆 WSL 发行版
+tasks.kind_wsl_migration:
+  en: Move WSL distro
+  zh-CN: 迁移 WSL 发行版
+tasks.kind_wsl_compact:
+  en: Compact WSL disk
+  zh-CN: 压缩 WSL 磁盘
+tasks.kind_wsl_sparse:
+  en: Set sparse VHD
+  zh-CN: 设置稀疏 VHD
+tasks.kind_wsl_set_default:
+  en: Set default distro
+  zh-CN: 设为默认发行版
+tasks.kind_wsl_start:
+  en: Start WSL distro
+  zh-CN: 启动 WSL 发行版
+tasks.kind_wsl_stop:
+  en: Stop WSL distro
+  zh-CN: 停止 WSL 发行版
+tasks.kind_wsl_shutdown:
+  en: Shut down WSL
+  zh-CN: 关闭 WSL
+tasks.kind_wsl_unregister:
+  en: Unregister WSL distro
+  zh-CN: 注销 WSL 发行版
+tasks.kind_wsl_update:
+  en: Update WSL
+  zh-CN: 更新 WSL
+tasks.kind_enable_features:
+  en: Enable Windows features
+  zh-CN: 启用 Windows 功能
+tasks.kind_config_write:
+  en: Save configuration
+  zh-CN: 保存配置
+tasks.kind_config_read:
+  en: Read configuration
+  zh-CN: 读取配置
+tasks.kind_wslc_run:
+  en: Run container
+  zh-CN: 运行容器
+tasks.kind_wslc_start:
+  en: Start container
+  zh-CN: 启动容器
+tasks.kind_wslc_stop:
+  en: Stop container
+  zh-CN: 停止容器
+tasks.kind_wslc_restart:
+  en: Restart container
+  zh-CN: 重启容器
+tasks.kind_wslc_pull:
+  en: Pull image
+  zh-CN: 拉取镜像
+tasks.kind_wslc_push:
+  en: Push image
+  zh-CN: 推送镜像
+tasks.kind_wslc_save:
+  en: Save image
+  zh-CN: 导出镜像
+tasks.kind_wslc_load:
+  en: Load image
+  zh-CN: 加载镜像
+tasks.kind_wslc_prune:
+  en: Prune resources
+  zh-CN: 清理资源
+tasks.kind_wslc_session_start:
+  en: Start WSLC session
+  zh-CN: 启动 WSLC 会话
+tasks.kind_wslc_session_terminate:
+  en: Terminate WSLC session
+  zh-CN: 终止 WSLC 会话
+tasks.kind_wslc_resource_create:
+  en: Create WSLC resource
+  zh-CN: 创建 WSLC 资源
+tasks.kind_wslc_resource_remove:
+  en: Remove WSLC resource
+  zh-CN: 删除 WSLC 资源
+tasks.kind_wslc_registry_login:
+  en: Registry sign in
+  zh-CN: 仓库登录
+tasks.kind_wslc_registry_logout:
+  en: Registry sign out
+  zh-CN: 仓库退出登录
+tasks.kind_workload_autostart:
+  en: Workload auto-start
+  zh-CN: 工作负载自启动

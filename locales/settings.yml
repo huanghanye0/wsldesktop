@@ -1,0 +1,253 @@
+_version: 2
+settings.title:
+  en: Settings
+  zh-CN: 设置
+settings.description:
+  en: Configure appearance, startup behavior, configuration files, diagnostics, and updates.
+  zh-CN: 配置外观、启动行为、配置文件、诊断日志与更新选项。
+settings.tab_general:
+  en: General
+  zh-CN: 常规
+settings.tab_desktop:
+  en: Desktop & Startup
+  zh-CN: 桌面与自启动
+settings.tab_configuration:
+  en: Configuration
+  zh-CN: 配置文件
+settings.tab_diagnostics:
+  en: Diagnostics
+  zh-CN: 诊断
+settings.tab_updates:
+  en: Updates
+  zh-CN: 更新
+settings.tab_about:
+  en: About
+  zh-CN: 关于
+settings.theme_label:
+  en: Appearance
+  zh-CN: 外观主题
+settings.theme_desc:
+  en: Choose light, dark, or match Windows appearance settings.
+  zh-CN: 选择浅色、深色或跟随 Windows 系统外观。
+settings.theme_system:
+  en: System
+  zh-CN: 跟随系统
+settings.theme_light:
+  en: Light
+  zh-CN: 浅色
+settings.theme_dark:
+  en: Dark
+  zh-CN: 深色
+settings.locale_label:
+  en: Language
+  zh-CN: 界面语言
+settings.locale_desc:
+  en: Switch interface text immediately between English and Simplified Chinese.
+  zh-CN: 在英文与简体中文之间立即切换界面语言。
+settings.font_label:
+  en: UI font family
+  zh-CN: 界面字体
+settings.font_desc:
+  en: Optional custom font stack. Leave empty to use the default theme font.
+  zh-CN: 可选的自定义字体族。留空以恢复默认主题字体。
+settings.font_default:
+  en: Default theme font
+  zh-CN: 默认主题字体
+settings.font_search:
+  en: Search fonts…
+  zh-CN: 搜索字体…
+settings.terminal_profile_label:
+  en: Default terminal
+  zh-CN: 默认终端
+settings.terminal_profile_desc:
+  en: Where new distro and container shells open.
+  zh-CN: 新建发行版和容器 Shell 的默认打开方式。
+settings.terminal_integrated:
+  en: Integrated dock
+  zh-CN: 内置终端面板
+settings.terminal_wt_reuse:
+  en: Windows Terminal (reuse window)
+  zh-CN: Windows Terminal（复用窗口）
+settings.terminal_wt_new:
+  en: Windows Terminal (new window)
+  zh-CN: Windows Terminal（新窗口）
+settings.terminal_conhost:
+  en: Command Host (conhost)
+  zh-CN: 控制台主机 (conhost)
+settings.terminal_custom:
+  en: Custom command template
+  zh-CN: 自定义命令模板
+settings.terminal_template_label:
+  en: Custom template
+  zh-CN: 自定义模板
+settings.terminal_template_hint:
+  en: Must include {command} exactly once and no other braces.
+  zh-CN: 必须且仅能包含一个 {command}，不能包含其他花括号。
+settings.install_location_label:
+  en: Default install location
+  zh-CN: 默认安装位置
+settings.install_location_desc:
+  en: Folder used by default when installing or importing new WSL distributions.
+  zh-CN: 安装或导入新 WSL 发行版时的默认目录。
+settings.mirror_label:
+  en: Default image registry mirror
+  zh-CN: 默认镜像仓库加速源
+settings.mirror_desc:
+  en: Optional registry mirror prefix applied when pulling container images.
+  zh-CN: 拉取容器镜像时可选的默认镜像源前缀。
+settings.hide_wslc_label:
+  en: Hide WSLC navigation
+  zh-CN: 隐藏 WSLC 导航
+settings.hide_wslc_desc:
+  en: Hide container management entries from the sidebar.
+  zh-CN: 在侧栏中隐藏容器管理入口。
+settings.close_action_label:
+  en: Close button behavior
+  zh-CN: 关闭按钮行为
+settings.close_action_ask:
+  en: Ask every time
+  zh-CN: 每次询问
+settings.close_action_tray:
+  en: Minimize to tray
+  zh-CN: 最小化到托盘
+settings.close_action_quit:
+  en: Quit application
+  zh-CN: 退出应用
+settings.autostart_label:
+  en: Launch at Windows sign-in
+  zh-CN: 开机自启动
+settings.autostart_desc:
+  en: Register WSLDesktop in HKCU Run with --autostart.
+  zh-CN: 将 WSLDesktop 以 --autostart 参数写入当前用户开机启动项。
+settings.autostart_too_long:
+  en: Startup command exceeds Windows 260-character limit and cannot be enabled.
+  zh-CN: 启动命令超过 Windows 260 字符限制，无法启用。
+settings.autostart_minimized_label:
+  en: Start minimized to tray
+  zh-CN: 启动时最小化到托盘
+settings.autostart_delay_label:
+  en: Workload auto-start delay (seconds)
+  zh-CN: 工作负载自启延迟（秒）
+settings.autostart_distros_label:
+  en: Auto-start WSL distributions
+  zh-CN: 自动启动的 WSL 发行版
+settings.autostart_wslc_session_label:
+  en: Auto-start default WSLC session
+  zh-CN: 自动启动默认 WSLC 会话
+settings.autostart_containers_label:
+  en: Auto-start containers
+  zh-CN: 自动启动容器
+settings.autostart_container_session:
+  en: Session name
+  zh-CN: 会话名
+settings.autostart_container_id:
+  en: Container ID or name
+  zh-CN: 容器 ID 或名称
+settings.suppress_keepalive_label:
+  en: Suppress keepalive exit prompt
+  zh-CN: 不再提示保活退出确认
+settings.diag_debug_label:
+  en: Debug logging (session only)
+  zh-CN: 调试日志（仅当前会话）
+settings.diag_probes_label:
+  en: Include background probes in command log
+  zh-CN: 在命令日志中包含后台探测
+settings.diag_export_title:
+  en: Export diagnostics bundle
+  zh-CN: 导出诊断包
+settings.diag_export_desc:
+  en: Bundles redacted system info, configs, tasks, command logs, and app logs into a ZIP archive without waking stopped distros or WSLC sessions.
+  zh-CN: 将脱敏后的系统信息、配置、任务、命令日志与应用日志打包为 ZIP，不会唤醒已停止的发行版或 WSLC 会话。
+settings.diag_anonymize:
+  en: Anonymize usernames, hostnames, and SIDs
+  zh-CN: 匿名化用户名、主机名与 SID
+settings.diag_open_logs:
+  en: Open logs folder
+  zh-CN: 打开日志目录
+settings.diag_crash_logs:
+  en: Crash logs
+  zh-CN: 崩溃日志
+settings.diag_mark_read:
+  en: Mark read
+  zh-CN: 标记已读
+settings.diag_no_crashes:
+  en: No crash logs found.
+  zh-CN: 未发现崩溃日志。
+settings.update_current:
+  en: Current version
+  zh-CN: 当前版本
+settings.update_check:
+  en: Check for updates
+  zh-CN: 检查更新
+settings.update_idle:
+  en: Up to date check has not run yet.
+  zh-CN: 尚未检查更新。
+settings.update_checking:
+  en: Checking for updates…
+  zh-CN: 正在检查更新…
+settings.update_up_to_date:
+  en: You are running the latest version.
+  zh-CN: 当前已是最新版本。
+settings.update_available:
+  en: "Version %{version} is available."
+  zh-CN: "发现新版本 %{version}。"
+settings.update_failed:
+  en: Update check failed or source is unavailable.
+  zh-CN: 检查更新失败或更新源不可用。
+settings.update_prerelease:
+  en: Include prerelease updates
+  zh-CN: 接收预发布更新
+settings.update_prerelease_disabled:
+  en: Disabled because no beta channel is configured in nsh.json.
+  zh-CN: nsh.json 未配置 beta 更新通道，此项已禁用。
+settings.update_skip:
+  en: Skip this version
+  zh-CN: 跳过此版本
+settings.update_install:
+  en: Download & install
+  zh-CN: 下载并安装
+settings.update_install_quit:
+  en: Install on quit
+  zh-CN: 退出时安装
+settings.update_open_release:
+  en: Open releases page
+  zh-CN: 打开版本发布页
+settings.about_runtime:
+  en: Runtime
+  zh-CN: 运行时
+settings.about_mode:
+  en: Run mode
+  zh-CN: 运行模式
+settings.about_data_dir:
+  en: Data directory
+  zh-CN: 数据目录
+settings.about_license:
+  en: License
+  zh-CN: 许可证
+settings.about_repo:
+  en: GitHub repository
+  zh-CN: GitHub 仓库
+settings.about_tagline:
+  en: Mythic cloud · native terminal for WSL and WSLC
+  zh-CN: 祥云神兽 · WSL 与 WSLC 原生终端
+settings.diag_log_dir:
+  en: Log directory
+  zh-CN: 日志目录
+settings.diag_export_path:
+  en: Export destination
+  zh-CN: 导出目标路径
+settings.update_last_checked:
+  en: Last checked
+  zh-CN: 上次检查
+settings.update_never_checked:
+  en: Never
+  zh-CN: 从未
+settings.update_install_badge:
+  en: Install
+  zh-CN: 安装
+settings.update_auto_label:
+  en: Check for updates automatically
+  zh-CN: 自动检查更新
+settings.update_auto_desc:
+  en: Check for updates when opening the Updates section (at most once per day).
+  zh-CN: 打开“更新”分区时自动检查（每天最多一次）。

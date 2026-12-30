@@ -1,4 +1,4 @@
-name: Validation
+name: CI
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: validation-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -20,8 +20,8 @@ env:
   RUST_BACKTRACE: "1"
 
 jobs:
-  windows:
-    name: Windows L1, L1.5, L2 and L3
+  validate:
+    name: Windows validation
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -29,40 +29,98 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+      - name: NSH
+        uses: native-shell/setup-nsh@1c198b17b9d7af36855917cf8c1934652c70e54c
+        with:
+          version: 0.11.1
       - name: Rust toolchain
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
         with:
           components: rustfmt, clippy
-      - name: MSVC environment
-        shell: pwsh
-        run: scripts/setup_msvc_env.ps1
       - name: Rust cache
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
-      - name: Formatting
-        run: cargo fmt --check
-      - name: Workspace dependency guard
-        run: python scripts/check_workspace_deps.py
-      - name: Dependency guard tests
-        run: python -m unittest discover -s scripts -p 'test_*.py'
-      - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Workspace tests
-        run: cargo test --workspace
-      - name: Production build
-        run: cargo build -p wsldesktop-app
-
-  core:
-    name: Linux core L1
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Checkout
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          persist-credentials: false
-      - name: Rust toolchain
-        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
-      - name: Rust cache
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
-      - name: Core tests
-        run: cargo test -p wsldesktop-core
+          workspaces: ext/wsldesktop-native
+      - name: Rust formatting
+        run: cargo fmt --manifest-path ext/wsldesktop-native/Cargo.toml --check
+      - name: Rust clippy
+        run: cargo clippy --manifest-path ext/wsldesktop-native/Cargo.toml --all-targets -- -D warnings
+      - name: Check version consistency
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $config = Get-Content -LiteralPath 'nsh.json' -Raw | ConvertFrom-Json
+          $cargo = Get-Content -LiteralPath 'ext/wsldesktop-native/Cargo.toml' -Raw
+          $match = [regex]::Match($cargo, '(?m)^version\s*=\s*"([^"]+)"')
+          if (-not $match.Success) { throw 'Could not read wsldesktop-native version from Cargo.toml.' }
+          $nativeVersion = $match.Groups[1].Value
+          if ($nativeVersion -ne $config.version) { throw "wsldesktop-native Cargo.toml version '$nativeVersion' does not match nsh.json version '$($config.version)'." }
+      - name: Install Debian distro for live tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          wsl.exe -d Debian --user root -- true 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            wsl.exe --install -d Debian --no-launch --web-download
+            if ($LASTEXITCODE -ne 0) { throw 'Failed to install the Debian WSL distro.' }
+          }
+          wsl.exe --set-default Debian
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to select Debian as the default WSL distro.' }
+          wsl.exe -d Debian --user root -- true
+          if ($LASTEXITCODE -ne 0) { throw 'The Debian WSL distro did not start.' }
+      - name: Type check
+        run: nsh check
+      - name: Verify lock files are up to date
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git diff --exit-code -- nsh.lock ext/wsldesktop-native/Cargo.lock
+          if ($LASTEXITCODE -ne 0) { throw 'nsh.lock or Cargo.lock changed; run nsh check and commit the updates.' }
+      - name: Build
+        run: nsh build
+      - name: Rust tests
+        run: cargo test --locked --manifest-path ext/wsldesktop-native/Cargo.toml
+      - name: Headless integration tests
+        run: nsh test -j 1
+      - name: Package Windows artifacts
+        run: nsh package --target windows
+      - name: Verify package artifacts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content -LiteralPath 'nsh.json' -Raw | ConvertFrom-Json).version
+          $expected = @(
+            ".nsh/out/WSLDesktop-$version-windows-x86_64.zip",
+            '.nsh/out/WSLDesktop.zip',
+            '.nsh/out/WSLDesktop-setup.exe',
+            '.nsh/out/WSLDesktop.iss'
+          )
+          foreach ($file in $expected) {
+            if (-not (Test-Path -LiteralPath $file)) { throw "Missing package artifact: $file" }
+          }
+      - name: Verify update manifest
+        shell: pwsh
+        env:
+          NSH_UPDATE_SECRET: ${{ secrets.NSH_UPDATE_SECRET }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ([string]::IsNullOrWhiteSpace($env:NSH_UPDATE_SECRET)) {
+            Write-Output 'NSH_UPDATE_SECRET is not configured; skipping signed update manifest verification.'
+            exit 0
+          }
+          $config = Get-Content -LiteralPath 'nsh.json' -Raw | ConvertFrom-Json
+          $notes = '.nsh/ci-notes.md'
+          [System.IO.File]::WriteAllText((Join-Path (Get-Location) $notes), "- CI verification`n", [System.Text.UTF8Encoding]::new($false))
+          $key = '.nsh/update.secret'
+          [System.IO.File]::WriteAllText((Join-Path (Get-Location) $key), $env:NSH_UPDATE_SECRET.Trim(), [System.Text.UTF8Encoding]::new($false))
+          $out = '.nsh/ci-manifest'
+          New-Item -ItemType Directory -Path $out -Force | Out-Null
+          nsh update-manifest ".nsh/out/WSLDesktop-$($config.version)-windows-x86_64.zip" --notes $notes --key $key --base-url "https://github.com/${{ github.repository }}/releases/download/v$($config.version)" -o $out
+          $updateExit = $LASTEXITCODE
+          Remove-Item -LiteralPath $key -Force
+          if ($updateExit -ne 0) { throw 'nsh update-manifest failed.' }
+          if (-not (Test-Path -LiteralPath "$out/latest.json.sig")) { throw 'nsh update-manifest did not produce latest.json.sig.' }
+          $manifest = Get-Content -LiteralPath "$out/latest.json" -Raw | ConvertFrom-Json
+          if ($manifest.id -ne $config.id) { throw "latest.json id '$($manifest.id)' does not match '$($config.id)'." }
+          if ($manifest.version -ne $config.version) { throw "latest.json version '$($manifest.version)' does not match '$($config.version)'." }
+          if (-not ($manifest.platforms.PSObject.Properties.Name -contains 'windows-x86_64')) { throw 'latest.json is missing the windows-x86_64 platform.' }
