@@ -2,6 +2,8 @@
 
 Windows 上的 WSL 与 WSLC 桌面管理器，基于 Native Shell（NSH）的 TSX + Rust 原生实现。
 
+简体中文 | [English](README.en.md)
+
 [下载最新版本](https://github.com/huanghanye0/wsldesktop/releases/latest) · [问题反馈](https://github.com/huanghanye0/wsldesktop/issues)
 
 ## 功能

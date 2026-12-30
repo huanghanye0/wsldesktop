@@ -114,7 +114,7 @@ cargo test --release --manifest-path ext/wsldesktop-native/Cargo.toml --test mem
 - `src/pages/ConfigEditor.tsx`、`src/pages/Wslc.tsx`、`src/pages/Settings.tsx` — 最复杂页面组件。
 - `src/lib/constants.ts`、`src/lib/errors.ts`、`src/lib/theme.ts` — 尺寸、错误码与主题基础。
 - `assets/icon.svg` — 应用图标。
-- `README.md` — 面向用户与贡献者的项目说明（功能、下载、开发命令、架构速览）。
+- `README.md` / `README.en.md` — 中英文项目说明（功能、下载、开发命令、架构速览）。
 
 ## Runtime/Tooling Preferences（运行时与工具链）
 
