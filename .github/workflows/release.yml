@@ -3,6 +3,10 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       tag:
@@ -11,10 +15,10 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: release-${{ inputs.tag || github.ref }}
+  group: release-${{ github.event_name == 'workflow_run' && 'main' || inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 env:
@@ -23,17 +27,91 @@ env:
   RUST_BACKTRACE: "1"
 
 jobs:
-  release:
-    name: Package and publish Windows release
-    runs-on: windows-latest
-    timeout-minutes: 120
-    env:
-      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  prepare:
+    name: Resolve release target
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      should_release: ${{ steps.resolve.outputs.should_release }}
+      ref: ${{ steps.resolve.outputs.ref }}
+      tag: ${{ steps.resolve.outputs.tag }}
+      version: ${{ steps.resolve.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: ${{ inputs.tag || github.ref }}
+          ref: ${{ github.event.workflow_run.head_sha || inputs.tag || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Resolve release target
+        id: resolve
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          WORKFLOW_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          WORKFLOW_RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          TARGET_REF: ${{ github.event.workflow_run.head_sha || inputs.tag || github.ref }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:EVENT_NAME -eq 'workflow_run') {
+            if ($env:WORKFLOW_RUN_CONCLUSION -ne 'success' -or $env:WORKFLOW_RUN_BRANCH -ne 'main') {
+              'should_release=false' >> $env:GITHUB_OUTPUT
+              exit 0
+            }
+          }
+          $config = Get-Content -LiteralPath 'nsh.json' -Raw | ConvertFrom-Json
+          $cargo = Get-Content -LiteralPath 'ext/wsldesktop-native/Cargo.toml' -Raw
+          $match = [regex]::Match($cargo, '(?m)^version\s*=\s*"([^"]+)"')
+          if (-not $match.Success) { throw 'Could not read wsldesktop-native version from Cargo.toml.' }
+          $nativeVersion = $match.Groups[1].Value
+          if ($nativeVersion -ne $config.version) {
+            throw "wsldesktop-native Cargo.toml version '$nativeVersion' does not match nsh.json version '$($config.version)'."
+          }
+          $version = $config.version
+          if ($env:EVENT_NAME -eq 'workflow_run') {
+            $tag = "v$version"
+            # Auto release runs after CI passes on main: only publish once per version.
+            gh api "repos/$env:GITHUB_REPOSITORY/git/ref/tags/$tag" 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+              'should_release=false' >> $env:GITHUB_OUTPUT
+              exit 0
+            }
+            gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+              'should_release=false' >> $env:GITHUB_OUTPUT
+              exit 0
+            }
+          } else {
+            $tag = if ($env:EVENT_NAME -eq 'workflow_dispatch') { $env:INPUT_TAG } else { $env:REF_NAME }
+            $expectedTag = "v$version"
+            if ($tag -ne $expectedTag) {
+              throw "Release tag '$tag' does not match nsh.json version '$expectedTag'."
+            }
+          }
+          'should_release=true' >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "ref=$($env:TARGET_REF)" >> $env:GITHUB_OUTPUT
+
+  release:
+    name: Package and publish Windows release
+    needs: prepare
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+      RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.prepare.outputs.ref }}
           fetch-depth: 0
           persist-credentials: false
       - name: NSH
@@ -46,35 +124,20 @@ jobs:
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
           workspaces: ext/wsldesktop-native
-      - name: Resolve release metadata
-        id: meta
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $config = Get-Content -LiteralPath 'nsh.json' -Raw | ConvertFrom-Json
-          $cargo = Get-Content -LiteralPath 'ext/wsldesktop-native/Cargo.toml' -Raw
-          $match = [regex]::Match($cargo, '(?m)^version\s*=\s*"([^"]+)"')
-          if (-not $match.Success) { throw 'Could not read wsldesktop-native version from Cargo.toml.' }
-          $nativeVersion = $match.Groups[1].Value
-          if ($nativeVersion -ne $config.version) { throw "wsldesktop-native Cargo.toml version '$nativeVersion' does not match nsh.json version '$($config.version)'." }
-          $expectedTag = "v$($config.version)"
-          if ($env:RELEASE_TAG -ne $expectedTag) { throw "Release tag '$($env:RELEASE_TAG)' does not match nsh.json version '$expectedTag'." }
-          "version=$($config.version)" >> $env:GITHUB_OUTPUT
       - name: Generate release notes from this release's changes
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-          $tag = $env:RELEASE_TAG
-          $previous = git describe --tags --abbrev=0 "$tag^" 2>$null
+          $previous = git describe --tags --abbrev=0 HEAD^ 2>$null
           if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($previous)) {
-            $range = $tag
+            $range = 'HEAD'
           } else {
-            $range = "$previous..$tag"
+            $range = "$previous..HEAD"
           }
           $changes = @(git log $range --no-merges --pretty=format:"- %s")
-          if ($LASTEXITCODE -ne 0) { throw "Failed to list changes for $tag." }
-          if ($changes.Count -eq 0) { throw "No changes found for $tag." }
+          if ($LASTEXITCODE -ne 0) { throw "Failed to list changes for $($env:RELEASE_TAG)." }
+          if ($changes.Count -eq 0) { throw "No changes found for $($env:RELEASE_TAG)." }
           New-Item -ItemType Directory -Path '.nsh/release' -Force | Out-Null
           $notes = ($changes -join "`n") + "`n"
           [System.IO.File]::WriteAllText((Join-Path (Get-Location) '.nsh/release/notes.md'), $notes, [System.Text.UTF8Encoding]::new($false))
@@ -91,7 +154,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           if ([string]::IsNullOrWhiteSpace($env:NSH_UPDATE_SECRET)) { throw 'Repository secret NSH_UPDATE_SECRET is not configured.' }
-          $version = '${{ steps.meta.outputs.version }}'
+          $version = $env:RELEASE_VERSION
           $archive = ".nsh/out/WSLDesktop-$version-windows-x86_64.zip"
           if (-not (Test-Path -LiteralPath '.nsh/out/WSLDesktop-setup.exe')) { throw 'nsh package did not produce the installer: ISCC.exe (Inno Setup) was not found on PATH.' }
           $key = '.nsh/update.secret'
@@ -117,7 +180,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $version = '${{ steps.meta.outputs.version }}'
+          $repo = $env:GITHUB_REPOSITORY
+          $version = $env:RELEASE_VERSION
           $tag = $env:RELEASE_TAG
           $title = "WSLDesktop $tag"
           $assets = @(
@@ -129,13 +193,22 @@ jobs:
           )
           $prerelease = @()
           if ($version.Contains('-')) { $prerelease = @('--prerelease') }
-          gh release view $tag 2>$null | Out-Null
+          gh release view $tag --repo $repo 2>$null | Out-Null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag @assets --clobber
+            gh release upload $tag @assets --repo $repo --clobber
             if ($LASTEXITCODE -ne 0) { throw 'Failed to upload release assets.' }
-            gh release edit $tag --title $title --notes-file '.nsh/release/notes.md' @prerelease
+            gh release edit $tag --repo $repo --title $title --notes-file '.nsh/release/notes.md' @prerelease
             if ($LASTEXITCODE -ne 0) { throw 'Failed to update the release notes.' }
           } else {
-            gh release create $tag @assets --verify-tag --title $title --notes-file '.nsh/release/notes.md' @prerelease
+            # Auto releases create the tag here; tags pushed by GITHUB_TOKEN do not re-trigger workflows.
+            gh api "repos/$repo/git/ref/tags/$tag" 2>$null | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+              $sha = (git rev-parse HEAD | Out-String).Trim()
+              $tagObject = (gh api "repos/$repo/git/tags" -X POST -f "tag=$tag" -f "message=WSLDesktop $tag" -f "object=$sha" -f "type=commit" --jq '.sha' | Out-String).Trim()
+              if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($tagObject)) { throw "Failed to create annotated tag $tag." }
+              gh api "repos/$repo/git/refs" -X POST -f "ref=refs/tags/$tag" -f "sha=$tagObject" | Out-Null
+              if ($LASTEXITCODE -ne 0) { throw "Failed to create tag ref $tag." }
+            }
+            gh release create $tag @assets --repo $repo --verify-tag --title $title --notes-file '.nsh/release/notes.md' @prerelease
             if ($LASTEXITCODE -ne 0) { throw 'Failed to create the release.' }
           }
