@@ -68,6 +68,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Failed to select Debian as the default WSL distro.' }
           wsl.exe -d Debian --user root -- true
           if ($LASTEXITCODE -ne 0) { throw 'The Debian WSL distro did not start.' }
+          # Create a UID-1000 default user so plain `wsl.exe` skips the first-run
+          # OOBE username prompt that ConPTY terminal sessions would block on.
+          wsl.exe -d Debian --user root -- bash -lc "id -u wsldesktop >/dev/null 2>&1 || useradd -m -s /bin/bash wsldesktop"
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to create the Debian default user.' }
+          wsl.exe -d Debian --user root -- bash -lc "grep -q '^default=' /etc/wsl.conf 2>/dev/null || printf '[user]\ndefault=wsldesktop\n' >> /etc/wsl.conf"
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to configure the Debian default user.' }
+          wsl.exe --terminate Debian
+          $defaultUser = (& wsl.exe -d Debian -- whoami | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $defaultUser -ne 'wsldesktop') { throw "Debian default user check failed: '$defaultUser'." }
       - name: Type check
         run: nsh check
       - name: Verify lock files are up to date
