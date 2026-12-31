@@ -71,16 +71,22 @@ jobs:
             throw "wsldesktop-native Cargo.toml version '$nativeVersion' does not match nsh.json version '$($config.version)'."
           }
           $version = $config.version
+          # A missing tag or release answers 404; clear the status of these expected
+          # probes so the runner's $LASTEXITCODE exit does not fail the step.
+          function Test-GitHubEndpoint([string]$endpoint) {
+            gh api $endpoint 2>$null | Out-Null
+            $found = $LASTEXITCODE -eq 0
+            $global:LASTEXITCODE = 0
+            return $found
+          }
           if ($env:EVENT_NAME -eq 'workflow_run') {
             $tag = "v$version"
             # Auto release runs after CI passes on main: only publish once per version.
-            gh api "repos/$env:GITHUB_REPOSITORY/git/ref/tags/$tag" 2>$null | Out-Null
-            if ($LASTEXITCODE -eq 0) {
+            if (Test-GitHubEndpoint "repos/$env:GITHUB_REPOSITORY/git/ref/tags/$tag") {
               'should_release=false' >> $env:GITHUB_OUTPUT
               exit 0
             }
-            gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null | Out-Null
-            if ($LASTEXITCODE -eq 0) {
+            if (Test-GitHubEndpoint "repos/$env:GITHUB_REPOSITORY/releases/tags/$tag") {
               'should_release=false' >> $env:GITHUB_OUTPUT
               exit 0
             }
