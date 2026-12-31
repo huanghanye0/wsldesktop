@@ -7,7 +7,7 @@ use std::time::Duration;
 use semver::Version;
 
 use crate::api::{WslDistro, WslSnapshot};
-use crate::platform::virtual_disk::inspect_virtual_disk;
+use crate::platform::virtual_disk::{VirtualDiskInfo, inspect_virtual_disk};
 use crate::platform::{run_hidden_command, system32_path};
 use crate::runtime::command::{CommandLogRing, CommandOrigin, with_origin};
 use crate::runtime::settings::unix_now_ms;

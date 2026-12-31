@@ -341,6 +341,189 @@ fn first_str(v: &JsonValue, keys: &[&str]) -> Option<String> {
     None
 }
 
+fn skip_json_ws(bytes: &[u8], i: &mut usize) {
+    while let Some(&b) = bytes.get(*i) {
+        if matches!(b, b' ' | b'\t' | b'\n' | b'\r') {
+            *i += 1;
+        } else {
+            break;
+        }
+    }
+}
+
+/// Scans an escape-free JSON string starting at `*i` (which must point at `"`).
+/// Returns `None` for escapes, control characters, or truncated input so serde can handle them.
+fn scan_plain_string<'a>(line: &'a str, i: &mut usize) -> Option<&'a str> {
+    let bytes = line.as_bytes();
+    if bytes.get(*i) != Some(&b'"') {
+        return None;
+    }
+    let start = *i + 1;
+    let mut end = start;
+    while let Some(&b) = bytes.get(end) {
+        match b {
+            b'"' => {
+                *i = end + 1;
+                return line.get(start..end);
+            }
+            b'\\' | 0..=0x1f => return None,
+            _ => end += 1,
+        }
+    }
+    None
+}
+
+/// Zero-copy parse for flat single-line JSON objects; returns `None` when the full serde path is needed.
+fn try_parse_fast<'a>(line: &'a str) -> Option<RawResource<'a>> {
+    let bytes = line.as_bytes();
+    let mut i = 0;
+    skip_json_ws(bytes, &mut i);
+    if bytes.get(i) != Some(&b'{') {
+        return None;
+    }
+    i += 1;
+    let mut raw = RawResource::default();
+    skip_json_ws(bytes, &mut i);
+    if bytes.get(i) == Some(&b'}') {
+        i += 1;
+        skip_json_ws(bytes, &mut i);
+        return (i == bytes.len()).then_some(raw);
+    }
+    loop {
+        let key = scan_plain_string(line, &mut i)?;
+        skip_json_ws(bytes, &mut i);
+        if bytes.get(i) != Some(&b':') {
+            return None;
+        }
+        i += 1;
+        skip_json_ws(bytes, &mut i);
+        if matches!(
+            key,
+            "ID" | "Id"
+                | "id"
+                | "Names"
+                | "Name"
+                | "name"
+                | "State"
+                | "state"
+                | "Status"
+                | "status"
+                | "Image"
+                | "image"
+                | "Ports"
+                | "ports"
+                | "Repository"
+                | "repository"
+                | "Tag"
+                | "tag"
+                | "Driver"
+                | "driver"
+                | "Subnet"
+                | "subnet"
+                | "CreatedAt"
+                | "Created"
+                | "created"
+        ) {
+            let s = scan_plain_string(line, &mut i)?;
+            let v = if s.is_empty() {
+                None
+            } else {
+                Some(Cow::Borrowed(s))
+            };
+            match key {
+                "ID" | "Id" | "id" => keep(&mut raw.id_key, v),
+                "Names" => {
+                    if raw.names_key.is_none() {
+                        raw.names_key = v;
+                    }
+                }
+                "Name" | "name" => keep(&mut raw.name_key, v),
+                "State" | "state" | "Status" | "status" => keep(&mut raw.state, v),
+                "Image" | "image" => keep(&mut raw.image, v),
+                "Ports" | "ports" => keep(&mut raw.ports, v),
+                "Repository" | "repository" => keep(&mut raw.repository, v),
+                "Tag" | "tag" => keep(&mut raw.tag, v),
+                "Driver" | "driver" => keep(&mut raw.driver, v),
+                "Subnet" | "subnet" => keep(&mut raw.subnet, v),
+                _ => keep(&mut raw.created, v),
+            }
+        } else if matches!(key, "SizeBytes" | "Size") {
+            let start = i;
+            let mut value: u64 = 0;
+            while let Some(&b) = bytes.get(i) {
+                if !b.is_ascii_digit() {
+                    break;
+                }
+                value = value.checked_mul(10)?.checked_add(u64::from(b - b'0'))?;
+                i += 1;
+            }
+            let digits = i - start;
+            if digits == 0 || (digits > 1 && bytes[start] == b'0') {
+                return None;
+            }
+            if !matches!(
+                bytes.get(i),
+                Some(b' ' | b'\t' | b'\n' | b'\r' | b',' | b'}')
+            ) {
+                return None;
+            }
+            if key == "SizeBytes" {
+                raw.size_bytes_key = Some(value);
+            } else {
+                raw.size_key = Some(value);
+            }
+        } else {
+            match bytes.get(i) {
+                Some(b'"') => {
+                    scan_plain_string(line, &mut i)?;
+                }
+                Some(b'-') | Some(b'0'..=b'9') => {
+                    if bytes[i] == b'-' {
+                        i += 1;
+                    }
+                    let start = i;
+                    while let Some(&b) = bytes.get(i) {
+                        if b.is_ascii_digit() {
+                            i += 1;
+                        } else {
+                            break;
+                        }
+                    }
+                    if i == start
+                        || !matches!(
+                            bytes.get(i),
+                            Some(b' ' | b'\t' | b'\n' | b'\r' | b',' | b'}')
+                        )
+                    {
+                        return None;
+                    }
+                }
+                Some(b't') if line[i..].starts_with("true") => i += 4,
+                Some(b'f') if line[i..].starts_with("false") => i += 5,
+                Some(b'n') if line[i..].starts_with("null") => i += 4,
+                _ => return None,
+            }
+            if !matches!(
+                bytes.get(i),
+                Some(b' ' | b'\t' | b'\n' | b'\r' | b',' | b'}')
+            ) {
+                return None;
+            }
+        }
+        skip_json_ws(bytes, &mut i);
+        match bytes.get(i) {
+            Some(b',') => i += 1,
+            Some(b'}') => {
+                i += 1;
+                skip_json_ws(bytes, &mut i);
+                return (i == bytes.len()).then_some(raw);
+            }
+            _ => return None,
+        }
+        skip_json_ws(bytes, &mut i);
+    }
+}
+
 /// Parses NDJSON (or JSON array) lines into structured [`WslcResource`] records.
 pub fn parse_wslc_ndjson(session: &str, kind: &str, output: &str) -> Vec<WslcResource> {
     let trimmed = output.trim();
@@ -363,7 +546,8 @@ pub fn parse_wslc_ndjson(session: &str, kind: &str, output: &str) -> Vec<WslcRes
         if l.is_empty() {
             continue;
         }
-        if let Ok(raw) = serde_json::from_str::<RawResource>(l) {
+        let parsed = try_parse_fast(l).or_else(|| serde_json::from_str::<RawResource<'_>>(l).ok());
+        if let Some(raw) = parsed {
             out.push(raw.into_resource(session, kind));
         }
     }
