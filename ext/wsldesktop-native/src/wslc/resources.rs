@@ -1,5 +1,6 @@
 //! WSLC resource listing, NDJSON parsing, container stats, run argument building, and progress parsing.
 
+use std::borrow::Cow;
 use std::fmt;
 use std::time::Duration;
 
@@ -49,28 +50,35 @@ impl<'de> Deserialize<'de> for JsonKey<'de> {
 }
 
 /// Accepts a JSON string, ignoring empty strings and every other JSON type.
-struct MaybeString(Option<String>);
+struct MaybeString<'de>(Option<Cow<'de, str>>);
 
-impl<'de> Deserialize<'de> for MaybeString {
+impl<'de> Deserialize<'de> for MaybeString<'de> {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         struct V;
         impl<'de> Visitor<'de> for V {
-            type Value = MaybeString;
+            type Value = MaybeString<'de>;
             fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
                 f.write_str("a JSON value")
+            }
+            fn visit_borrowed_str<E: de::Error>(self, value: &'de str) -> Result<Self::Value, E> {
+                Ok(MaybeString(if value.is_empty() {
+                    None
+                } else {
+                    Some(Cow::Borrowed(value))
+                }))
             }
             fn visit_str<E: de::Error>(self, value: &str) -> Result<Self::Value, E> {
                 Ok(MaybeString(if value.is_empty() {
                     None
                 } else {
-                    Some(value.to_owned())
+                    Some(Cow::Owned(value.to_owned()))
                 }))
             }
             fn visit_string<E: de::Error>(self, value: String) -> Result<Self::Value, E> {
                 Ok(MaybeString(if value.is_empty() {
                     None
                 } else {
-                    Some(value)
+                    Some(Cow::Owned(value))
                 }))
             }
             fn visit_bool<E: de::Error>(self, _: bool) -> Result<Self::Value, E> {
@@ -151,33 +159,33 @@ impl<'de> Deserialize<'de> for MaybeU64 {
 
 /// Parsed resource columns extracted directly while streaming one JSON object.
 #[derive(Default)]
-struct RawResource {
-    id_key: Option<String>,
-    names_key: Option<String>,
-    name_key: Option<String>,
-    state: Option<String>,
-    image: Option<String>,
-    ports: Option<String>,
-    repository: Option<String>,
-    tag: Option<String>,
-    driver: Option<String>,
-    subnet: Option<String>,
-    created: Option<String>,
+struct RawResource<'de> {
+    id_key: Option<Cow<'de, str>>,
+    names_key: Option<Cow<'de, str>>,
+    name_key: Option<Cow<'de, str>>,
+    state: Option<Cow<'de, str>>,
+    image: Option<Cow<'de, str>>,
+    ports: Option<Cow<'de, str>>,
+    repository: Option<Cow<'de, str>>,
+    tag: Option<Cow<'de, str>>,
+    driver: Option<Cow<'de, str>>,
+    subnet: Option<Cow<'de, str>>,
+    created: Option<Cow<'de, str>>,
     size_bytes_key: Option<u64>,
     size_key: Option<u64>,
 }
 
-fn keep(slot: &mut Option<String>, value: Option<String>) {
+fn keep<'de>(slot: &mut Option<Cow<'de, str>>, value: Option<Cow<'de, str>>) {
     if slot.is_none() {
         *slot = value;
     }
 }
 
-impl<'de> Deserialize<'de> for RawResource {
+impl<'de> Deserialize<'de> for RawResource<'de> {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         struct V;
         impl<'de> Visitor<'de> for V {
-            type Value = RawResource;
+            type Value = RawResource<'de>;
             fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
                 f.write_str("a WSLC resource object")
             }
@@ -274,31 +282,36 @@ impl<'de> Deserialize<'de> for RawResource {
     }
 }
 
-impl RawResource {
+impl RawResource<'_> {
     fn into_resource(self, session: &str, kind: &str) -> WslcResource {
         let id = self
             .id_key
-            .clone()
-            .or_else(|| self.name_key.clone())
-            .unwrap_or_default();
+            .as_deref()
+            .or(self.name_key.as_deref())
+            .unwrap_or_default()
+            .to_owned();
         let name = match kind {
             "image" => {
-                let repo = self.repository.unwrap_or_default();
-                let tag = self.tag.unwrap_or_default();
+                let repo = self.repository.as_deref().unwrap_or_default();
+                let tag = self.tag.as_deref().unwrap_or_default();
                 if !repo.is_empty() && repo != "<none>" {
                     if !tag.is_empty() && tag != "<none>" {
                         format!("{repo}:{tag}")
                     } else {
-                        repo
+                        repo.to_owned()
                     }
                 } else {
-                    self.names_key.or(self.id_key).unwrap_or_else(|| id.clone())
+                    self.names_key
+                        .or(self.id_key)
+                        .map(Cow::into_owned)
+                        .unwrap_or_else(|| id.clone())
                 }
             }
             _ => self
                 .names_key
                 .or(self.name_key)
                 .or(self.id_key)
+                .map(Cow::into_owned)
                 .unwrap_or_else(|| id.clone()),
         };
         WslcResource {
@@ -306,13 +319,13 @@ impl RawResource {
             session: session.to_owned(),
             id,
             name,
-            state: self.state,
-            image: self.image,
-            ports: self.ports,
-            driver: self.driver,
-            subnet: self.subnet,
+            state: self.state.map(Cow::into_owned),
+            image: self.image.map(Cow::into_owned),
+            ports: self.ports.map(Cow::into_owned),
+            driver: self.driver.map(Cow::into_owned),
+            subnet: self.subnet.map(Cow::into_owned),
             size_bytes: self.size_bytes_key.or(self.size_key),
-            created: self.created,
+            created: self.created.map(Cow::into_owned),
         }
     }
 }
@@ -335,13 +348,16 @@ pub fn parse_wslc_ndjson(session: &str, kind: &str, output: &str) -> Vec<WslcRes
         return Vec::new();
     }
     if trimmed.starts_with('[') {
-        return serde_json::from_str::<Vec<RawResource>>(trimmed)
+        let mut out: Vec<WslcResource> = serde_json::from_str::<Vec<RawResource<'_>>>(trimmed)
             .unwrap_or_default()
             .into_iter()
             .map(|raw| raw.into_resource(session, kind))
             .collect();
+        out.shrink_to_fit();
+        return out;
     }
-    let mut out = Vec::new();
+    let estimated_lines = trimmed.bytes().filter(|&b| b == b'\n').count() + 1;
+    let mut out = Vec::with_capacity(estimated_lines);
     for line in trimmed.lines() {
         let l = line.trim();
         if l.is_empty() {
@@ -351,6 +367,7 @@ pub fn parse_wslc_ndjson(session: &str, kind: &str, output: &str) -> Vec<WslcRes
             out.push(raw.into_resource(session, kind));
         }
     }
+    out.shrink_to_fit();
     out
 }
 

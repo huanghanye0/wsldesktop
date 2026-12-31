@@ -43,34 +43,62 @@ const GUID_VIRTUAL_DISK_SIZE: [u8; 16] = [
     0x24, 0x42, 0xA5, 0x2F, 0x1B, 0xCD, 0x76, 0x48, 0xB2, 0x11, 0x5D, 0xBE, 0xD8, 0x3B, 0xF4, 0xB8,
 ];
 
-const CRC32C_TABLE: [u32; 256] = {
-    let mut table = [0u32; 256];
-    let poly: u32 = 0x82F6_3B78;
+const CRC32C_POLY: u32 = 0x82F6_3B78;
+
+const CRC32C_TABLES: [[u32; 256]; 8] = {
+    let mut tables = [[0u32; 256]; 8];
     let mut i = 0;
     while i < 256 {
         let mut c = i as u32;
         let mut j = 0;
         while j < 8 {
             c = if (c & 1) != 0 {
-                poly ^ (c >> 1)
+                CRC32C_POLY ^ (c >> 1)
             } else {
                 c >> 1
             };
             j += 1;
         }
-        table[i] = c;
+        tables[0][i] = c;
         i += 1;
     }
-    table
+    let mut k = 1;
+    while k < 8 {
+        let mut i = 0;
+        while i < 256 {
+            let prev = tables[k - 1][i];
+            tables[k][i] = tables[0][(prev & 0xFF) as usize] ^ (prev >> 8);
+            i += 1;
+        }
+        k += 1;
+    }
+    tables
 };
+
+/// Updates a raw (non-finalized) CRC32C state over `data` using slicing-by-8.
+fn crc32c_update(mut crc: u32, mut data: &[u8]) -> u32 {
+    while data.len() >= 8 {
+        let lo = u32::from_le_bytes([data[0], data[1], data[2], data[3]]) ^ crc;
+        let hi = u32::from_le_bytes([data[4], data[5], data[6], data[7]]);
+        crc = CRC32C_TABLES[7][(lo & 0xFF) as usize]
+            ^ CRC32C_TABLES[6][((lo >> 8) & 0xFF) as usize]
+            ^ CRC32C_TABLES[5][((lo >> 16) & 0xFF) as usize]
+            ^ CRC32C_TABLES[4][((lo >> 24) & 0xFF) as usize]
+            ^ CRC32C_TABLES[3][(hi & 0xFF) as usize]
+            ^ CRC32C_TABLES[2][((hi >> 8) & 0xFF) as usize]
+            ^ CRC32C_TABLES[1][((hi >> 16) & 0xFF) as usize]
+            ^ CRC32C_TABLES[0][((hi >> 24) & 0xFF) as usize];
+        data = &data[8..];
+    }
+    for &b in data {
+        crc = CRC32C_TABLES[0][((crc ^ u32::from(b)) & 0xFF) as usize] ^ (crc >> 8);
+    }
+    crc
+}
 
 /// Computes Castagnoli CRC32C (used by VHDX headers and region tables).
 pub fn crc32c(data: &[u8]) -> u32 {
-    let mut crc = !0u32;
-    for &b in data {
-        crc = CRC32C_TABLE[((crc ^ u32::from(b)) & 0xFF) as usize] ^ (crc >> 8);
-    }
-    !crc
+    !crc32c_update(!0u32, data)
 }
 
 /// Validates a VHDX 4 KiB header buffer checksum and returns its sequence number.
@@ -80,20 +108,22 @@ fn parse_vhdx_header_seq(buf: &[u8]) -> Option<u64> {
     }
     let stored = u32::from_le_bytes([buf[4], buf[5], buf[6], buf[7]]);
     // Checksum field (bytes 4..8) is treated as zero during CRC32C computation.
-    let mut crc = !0u32;
-    for &b in &buf[0..4] {
-        crc = CRC32C_TABLE[((crc ^ u32::from(b)) & 0xFF) as usize] ^ (crc >> 8);
-    }
-    for _ in 0..4 {
-        crc = CRC32C_TABLE[(crc & 0xFF) as usize] ^ (crc >> 8);
-    }
-    for &b in &buf[8..4096] {
-        crc = CRC32C_TABLE[((crc ^ u32::from(b)) & 0xFF) as usize] ^ (crc >> 8);
-    }
-    if (!crc) != stored {
+    let crc = crc32c_update(!0u32, &buf[0..4]);
+    let crc = crc32c_update(crc, &[0u8; 4]);
+    let crc = !crc32c_update(crc, &buf[8..4096]);
+    if crc != stored {
         return None;
     }
     Some(u64::from_le_bytes(buf[8..16].try_into().ok()?))
+}
+
+fn read_exact_at<R: Read + Seek>(
+    reader: &mut R,
+    offset: u64,
+    buf: &mut [u8],
+) -> std::io::Result<()> {
+    reader.seek(SeekFrom::Start(offset))?;
+    reader.read_exact(buf)
 }
 
 /// Parses a VHDX file from a positioned reader without scanning data blocks.
@@ -107,21 +137,21 @@ pub fn parse_vhdx<R: Read + Seek>(reader: &mut R) -> Result<VirtualDiskInfo, Str
         return Err("invalid VHDX signature".to_owned());
     }
 
-    // Read both 4 KiB headers (64 KiB and 128 KiB offsets) in separate seeks.
+    // Validate at least one of the two 4 KiB headers (64 KiB and 128 KiB offsets).
     let mut h1 = [0u8; 4096];
-    let mut h2 = [0u8; 4096];
-    let seq1 = reader
-        .seek(SeekFrom::Start(64 * 1024))
-        .and_then(|_| reader.read_exact(&mut h1))
+    let h1_valid = read_exact_at(reader, 64 * 1024, &mut h1)
         .ok()
-        .and_then(|_| parse_vhdx_header_seq(&h1));
-    let seq2 = reader
-        .seek(SeekFrom::Start(128 * 1024))
-        .and_then(|_| reader.read_exact(&mut h2))
-        .ok()
-        .and_then(|_| parse_vhdx_header_seq(&h2));
-    if seq1.is_none() && seq2.is_none() {
-        return Err("no valid VHDX header found".to_owned());
+        .and_then(|_| parse_vhdx_header_seq(&h1))
+        .is_some();
+    if !h1_valid {
+        let mut h2 = [0u8; 4096];
+        let h2_valid = read_exact_at(reader, 128 * 1024, &mut h2)
+            .ok()
+            .and_then(|_| parse_vhdx_header_seq(&h2))
+            .is_some();
+        if !h2_valid {
+            return Err("no valid VHDX header found".to_owned());
+        }
     }
 
     // Read region table header at 192 KiB.
@@ -165,50 +195,67 @@ pub fn parse_vhdx<R: Read + Seek>(reader: &mut R) -> Result<VirtualDiskInfo, Str
     if let Some(off) = meta_offset {
         // Metadata items live past 64 KiB in real VHDX files (VHDX metadata table + entries).
         let read_len = (meta_len as usize).clamp(32, 16 * 1024 * 1024);
-        let mut meta = vec![0u8; read_len];
-        reader
-            .seek(SeekFrom::Start(off))
-            .and_then(|_| reader.read_exact(&mut meta))
+        // Preserve the full-region read contract: a truncated metadata region is an error.
+        let file_len = reader
+            .seek(SeekFrom::End(0))
             .map_err(|e| format!("failed to read VHDX metadata region: {e}"))?;
-        if meta.len() >= 32 && &meta[0..8] == VHDX_META_SIG {
-            let count = u16::from_le_bytes([meta[10], meta[11]]) as usize;
-            let available = ((meta.len() - 32) / 32).min(count);
-            for i in 0..available {
-                let base = 32 + i * 32;
-                let guid = &meta[base..base + 16];
-                let item_off =
-                    u32::from_le_bytes(meta[base + 16..base + 20].try_into().unwrap_or([0; 4]))
-                        as usize;
-                let item_len =
-                    u32::from_le_bytes(meta[base + 20..base + 24].try_into().unwrap_or([0; 4]))
-                        as usize;
-                if item_off.saturating_add(item_len) > meta.len() {
-                    continue;
-                }
-                if guid == GUID_FILE_PARAMS && item_len >= 8 {
-                    block_size = Some(u64::from(u32::from_le_bytes(
-                        meta[item_off..item_off + 4].try_into().unwrap_or([0; 4]),
-                    )));
-                    let params = u32::from_le_bytes(
-                        meta[item_off + 4..item_off + 8]
-                            .try_into()
-                            .unwrap_or([0; 4]),
-                    );
-                    let leave_blocks = (params & 0x01) != 0;
-                    let has_parent = (params & 0x02) != 0;
-                    if has_parent {
-                        info.allocation = "differencing".to_owned();
-                    } else if leave_blocks {
-                        info.allocation = "fixed".to_owned();
-                        info.is_fixed = true;
-                    } else {
-                        info.allocation = "dynamic".to_owned();
+        if file_len.saturating_sub(off) < read_len as u64 {
+            return Err(
+                "failed to read VHDX metadata region: failed to fill whole buffer".to_owned(),
+            );
+        }
+        let mut header = [0u8; 32];
+        read_exact_at(reader, off, &mut header)
+            .map_err(|e| format!("failed to read VHDX metadata region: {e}"))?;
+        if &header[0..8] == VHDX_META_SIG {
+            let count = u16::from_le_bytes([header[10], header[11]]) as usize;
+            let available = ((read_len - 32) / 32).min(count);
+            const ENTRIES_PER_READ: usize = 128;
+            let mut table_chunk = [0u8; ENTRIES_PER_READ * 32];
+            let mut done = 0usize;
+            while done < available {
+                let take = (available - done).min(ENTRIES_PER_READ);
+                let bytes = take * 32;
+                read_exact_at(
+                    reader,
+                    off + 32 + (done * 32) as u64,
+                    &mut table_chunk[..bytes],
+                )
+                .map_err(|e| format!("failed to read VHDX metadata region: {e}"))?;
+                for entry in table_chunk[..bytes].as_chunks::<32>().0 {
+                    let guid = &entry[0..16];
+                    let item_off =
+                        u32::from_le_bytes([entry[16], entry[17], entry[18], entry[19]]) as usize;
+                    let item_len =
+                        u32::from_le_bytes([entry[20], entry[21], entry[22], entry[23]]) as usize;
+                    if item_len < 8 || item_off.saturating_add(item_len) > read_len {
+                        continue;
                     }
-                } else if guid == GUID_VIRTUAL_DISK_SIZE && item_len >= 8 {
-                    info.capacity_bytes = Some(u64::from_le_bytes(
-                        meta[item_off..item_off + 8].try_into().unwrap_or([0; 8]),
-                    ));
+                    if guid == GUID_FILE_PARAMS || guid == GUID_VIRTUAL_DISK_SIZE {
+                        let mut item = [0u8; 8];
+                        read_exact_at(reader, off + item_off as u64, &mut item)
+                            .map_err(|e| format!("failed to read VHDX metadata region: {e}"))?;
+                        if guid == GUID_FILE_PARAMS {
+                            block_size = Some(u64::from(u32::from_le_bytes([
+                                item[0], item[1], item[2], item[3],
+                            ])));
+                            let params = u32::from_le_bytes([item[4], item[5], item[6], item[7]]);
+                            let leave_blocks = (params & 0x01) != 0;
+                            let has_parent = (params & 0x02) != 0;
+                            if has_parent {
+                                info.allocation = "differencing".to_owned();
+                            } else if leave_blocks {
+                                info.allocation = "fixed".to_owned();
+                                info.is_fixed = true;
+                            } else {
+                                info.allocation = "dynamic".to_owned();
+                            }
+                        } else {
+                            info.capacity_bytes = Some(u64::from_le_bytes(item));
+                        }
+                    }
                 }
+                done += take;
             }
         }
     }
@@ -219,7 +266,7 @@ pub fn parse_vhdx<R: Read + Seek>(reader: &mut R) -> Result<VirtualDiskInfo, Str
         && bat_len >= 8
     {
         let entries = u64::from(bat_len / 8);
-        let mut chunk = vec![0u8; 64 * 1024];
+        let mut chunk = [0u8; 64 * 1024];
         let mut remaining = entries;
         let mut pos = off;
         let mut present_blocks = 0u64;

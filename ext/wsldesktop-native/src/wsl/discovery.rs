@@ -29,9 +29,48 @@ pub struct ParsedWslRow {
     pub is_default: bool,
 }
 
+/// Disk probe precomputed off the CLI-probe critical path.
+#[derive(Default)]
+struct DiskProbe {
+    base_path: Option<String>,
+    disk_path: Option<String>,
+    base_exists: bool,
+    disk_exists: bool,
+    info: Option<VirtualDiskInfo>,
+}
+
+fn probe_registry_disk(entry: &LxssRegistryEntry) -> DiskProbe {
+    let base_path = entry.base_path.clone();
+    let disk_path = base_path.as_deref().map(|bp| {
+        let vhd_name = entry.vhd_file_name.as_deref().unwrap_or("ext4.vhdx");
+        Path::new(bp).join(vhd_name).display().to_string()
+    });
+    let base_exists = base_path
+        .as_deref()
+        .is_some_and(|bp| Path::new(bp).exists());
+    let disk_exists = disk_path
+        .as_deref()
+        .is_some_and(|dp| Path::new(dp).exists());
+    let info = if disk_exists {
+        disk_path
+            .as_deref()
+            .and_then(|dp| inspect_virtual_disk(Path::new(dp)).ok())
+    } else {
+        None
+    };
+    DiskProbe {
+        base_path,
+        disk_path,
+        base_exists,
+        disk_exists,
+        info,
+    }
+}
+
 /// Parses `wsl.exe --list --verbose` output cleanly into structured rows.
 pub fn parse_wsl_list(output: &str) -> Vec<ParsedWslRow> {
-    let mut rows = Vec::new();
+    let mut rows =
+        Vec::with_capacity(output.as_bytes().iter().filter(|&&b| b == b'\n').count() + 1);
     let mut header_seen = false;
     for raw in output.lines() {
         let cleaned;
@@ -192,13 +231,21 @@ where
     let ver_args = vec!["--version".to_owned()];
     let status_args = vec!["--status".to_owned()];
 
-    // Run the read-only CLI probes, registry lookup, and migration scan concurrently.
-    let (list_res, ver_res, status_res, reg_entries, migrations) = std::thread::scope(|s| {
+    // Registry lookup is fast; VHDX metadata probes then overlap with the CLI probes.
+    let reg_entries = read_lxss_registry();
+    let (list_res, ver_res, status_res, migrations, disk_probes) = std::thread::scope(|s| {
         let h1 = s.spawn(|| runner(&list_args));
         let h2 = s.spawn(|| runner(&ver_args));
         let h3 = s.spawn(|| runner(&status_args));
-        let h4 = s.spawn(read_lxss_registry);
         let h5 = s.spawn(|| list_migrations(data_dir));
+        let probe_handles: Vec<_> = reg_entries
+            .iter()
+            .map(|entry| s.spawn(move || probe_registry_disk(entry)))
+            .collect();
+        let disk_probes: Vec<DiskProbe> = probe_handles
+            .into_iter()
+            .map(|h| h.join().unwrap_or_default())
+            .collect();
         (
             h1.join()
                 .unwrap_or_else(|_| Err("probe panicked".to_owned())),
@@ -206,8 +253,8 @@ where
                 .unwrap_or_else(|_| Err("probe panicked".to_owned())),
             h3.join()
                 .unwrap_or_else(|_| Err("probe panicked".to_owned())),
-            h4.join().unwrap_or_default(),
             h5.join().unwrap_or_default(),
+            disk_probes,
         )
     });
 
@@ -242,9 +289,10 @@ where
         Err(err) => probe_warnings.push(format!("wsl --status failed: {err}")),
     }
 
-    let reg_by_name: HashMap<String, &LxssRegistryEntry> = reg_entries
+    let reg_by_name: HashMap<String, usize> = reg_entries
         .iter()
-        .map(|e| (e.name.to_ascii_lowercase(), e))
+        .enumerate()
+        .map(|(idx, e)| (e.name.to_ascii_lowercase(), idx))
         .collect();
 
     let mut parsed_rows = Vec::new();
@@ -297,8 +345,11 @@ where
     for row in parsed_rows {
         let lower = row.name.to_ascii_lowercase();
         seen_lower.insert(lower.clone());
-        let reg = reg_by_name.get(&lower).copied();
-        let mut d = build_distro_from_parts(row.name, row.state, row.version, row.is_default, reg);
+        let reg_idx = reg_by_name.get(&lower).copied();
+        let reg = reg_idx.map(|idx| &reg_entries[idx]);
+        let probe = reg_idx.map(|idx| &disk_probes[idx]);
+        let mut d =
+            build_distro_from_parts(row.name, row.state, row.version, row.is_default, reg, probe);
         d.keepalive_active = keepalive_names
             .iter()
             .any(|k| k.eq_ignore_ascii_case(&d.name));
@@ -309,7 +360,7 @@ where
     }
 
     // Add registry-only entries (potential orphaned registrations).
-    for reg in &reg_entries {
+    for (idx, reg) in reg_entries.iter().enumerate() {
         if reg.name.is_empty() || seen_lower.contains(&reg.name.to_ascii_lowercase()) {
             continue;
         }
@@ -319,6 +370,7 @@ where
             reg.version.unwrap_or(2),
             false,
             Some(reg),
+            Some(&disk_probes[idx]),
         );
         d.keepalive_active = keepalive_names
             .iter()
@@ -357,17 +409,14 @@ fn build_distro_from_parts(
     version: u32,
     is_default: bool,
     reg: Option<&LxssRegistryEntry>,
+    probe: Option<&DiskProbe>,
 ) -> WslDistro {
-    let base_path = reg.and_then(|r| r.base_path.clone());
-    let disk_path = reg.and_then(|r| {
-        let bp = r.base_path.as_deref()?;
-        let vhd_name = r.vhd_file_name.as_deref().unwrap_or("ext4.vhdx");
-        if version == 2 {
-            Some(Path::new(bp).join(vhd_name).display().to_string())
-        } else {
-            None
-        }
-    });
+    let base_path = probe.and_then(|p| p.base_path.clone());
+    let disk_path = if version == 2 {
+        probe.and_then(|p| p.disk_path.clone())
+    } else {
+        None
+    };
     let mut d = WslDistro {
         is_managed: is_managed_distro(&name),
         name,
@@ -384,24 +433,27 @@ fn build_distro_from_parts(
         ..Default::default()
     };
 
-    if let Some(dp) = &disk_path {
-        let p = Path::new(dp);
-        if p.exists() {
-            if let Ok(info) = inspect_virtual_disk(p) {
-                d.allocated_bytes = info.allocated_bytes;
-                d.logical_bytes = info.logical_bytes;
-                d.capacity_bytes = info.capacity_bytes;
-                d.is_sparse = info.is_sparse;
-                d.is_fixed = info.is_fixed;
+    if disk_path.is_some() {
+        if let Some(p) = probe {
+            if p.disk_exists {
+                if let Some(info) = &p.info {
+                    d.allocated_bytes = info.allocated_bytes;
+                    d.logical_bytes = info.logical_bytes;
+                    d.capacity_bytes = info.capacity_bytes;
+                    d.is_sparse = info.is_sparse;
+                    d.is_fixed = info.is_fixed;
+                }
+            } else if !matches!(state.as_str(), "Installing" | "Uninstalling") {
+                d.is_orphaned = true;
             }
-        } else if !matches!(state.as_str(), "Installing" | "Uninstalling") {
+        }
+    } else if let Some(bp) = &base_path {
+        let base_exists = probe
+            .map(|p| p.base_exists)
+            .unwrap_or_else(|| Path::new(bp).exists());
+        if !base_exists && !matches!(state.as_str(), "Installing" | "Uninstalling") {
             d.is_orphaned = true;
         }
-    } else if let Some(bp) = &base_path
-        && !Path::new(bp).exists()
-        && !matches!(state.as_str(), "Installing" | "Uninstalling")
-    {
-        d.is_orphaned = true;
     }
 
     d

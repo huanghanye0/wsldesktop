@@ -1,5 +1,6 @@
 //! Lossless event-preserving YAML patcher for WSLC `settings.yaml`.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use sha2::{Digest, Sha256};
@@ -283,30 +284,37 @@ impl WslcSettingsDocument {
 
     /// Patches the requested dotted-key changes while preserving comments, whitespace, BOM, and line endings.
     pub fn with_changes(&self, changes: &BTreeMap<String, Option<String>>) -> String {
-        let mut lines: Vec<String> = if self.body.is_empty() {
+        let mut lines: Vec<Cow<'_, str>> = if self.body.is_empty() {
             Vec::new()
         } else {
             self.body
                 .split('\n')
-                .map(|l| l.strip_suffix('\r').unwrap_or(l).to_owned())
+                .map(|l| Cow::Borrowed(l.strip_suffix('\r').unwrap_or(l)))
                 .collect()
         };
 
         for (full_key, next_val) in changes {
-            let parts: Vec<&str> = full_key.split('.').collect();
-            if parts.len() == 1 {
-                apply_top_level_change(&mut lines, parts[0], next_val.as_deref());
-            } else if parts.len() == 2 {
-                apply_nested_change(&mut lines, parts[0], parts[1], next_val.as_deref());
+            let mut parts = full_key.split('.');
+            let section = parts.next().unwrap_or_default();
+            match (parts.next(), parts.next()) {
+                (None, _) => apply_top_level_change(&mut lines, section, next_val.as_deref()),
+                (Some(key), None) => {
+                    apply_nested_change(&mut lines, section, key, next_val.as_deref())
+                }
+                _ => {}
             }
         }
 
-        let joined = lines.join(self.line_ending);
-        let mut out = String::with_capacity(joined.len() + 3);
+        let mut out = String::with_capacity(self.body.len() + 128);
         if self.has_bom {
             out.push('\u{FEFF}');
         }
-        out.push_str(&joined);
+        for (idx, line) in lines.iter().enumerate() {
+            if idx > 0 {
+                out.push_str(self.line_ending);
+            }
+            out.push_str(line);
+        }
         out
     }
 }
@@ -357,7 +365,7 @@ fn split_yaml_comment(line: &str) -> (&str, &str) {
     (line, "")
 }
 
-fn apply_top_level_change(lines: &mut Vec<String>, key: &str, value: Option<&str>) {
+fn apply_top_level_change(lines: &mut Vec<Cow<'_, str>>, key: &str, value: Option<&str>) {
     let prefix = format!("{key}:");
     if let Some(idx) = lines.iter().position(|l| {
         !l.starts_with(' ')
@@ -368,7 +376,7 @@ fn apply_top_level_change(lines: &mut Vec<String>, key: &str, value: Option<&str
         match value {
             Some(v) => {
                 let (_, comment) = split_yaml_comment(&lines[idx]);
-                lines[idx] = format!("{key}: {}{}", format_yaml_scalar(v), comment);
+                lines[idx] = Cow::Owned(format!("{key}: {}{}", format_yaml_scalar(v), comment));
             }
             None => {
                 lines.remove(idx);
@@ -378,12 +386,17 @@ fn apply_top_level_change(lines: &mut Vec<String>, key: &str, value: Option<&str
         while lines.last().is_some_and(|l| l.is_empty()) {
             lines.pop();
         }
-        lines.push(format!("{key}: {}", format_yaml_scalar(v)));
-        lines.push(String::new());
+        lines.push(Cow::Owned(format!("{key}: {}", format_yaml_scalar(v))));
+        lines.push(Cow::Borrowed(""));
     }
 }
 
-fn apply_nested_change(lines: &mut Vec<String>, section: &str, key: &str, value: Option<&str>) {
+fn apply_nested_change(
+    lines: &mut Vec<Cow<'_, str>>,
+    section: &str,
+    key: &str,
+    value: Option<&str>,
+) {
     let sec_header = format!("{section}:");
     let key_prefix = format!("{key}:");
 
@@ -417,8 +430,11 @@ fn apply_nested_change(lines: &mut Vec<String>, section: &str, key: &str, value:
             match value {
                 Some(v) => {
                     let (_, comment) = split_yaml_comment(&lines[kidx]);
-                    lines[kidx] =
-                        format!("{child_indent}{key}: {}{}", format_yaml_scalar(v), comment);
+                    lines[kidx] = Cow::Owned(format!(
+                        "{child_indent}{key}: {}{}",
+                        format_yaml_scalar(v),
+                        comment
+                    ));
                 }
                 None => {
                     lines.remove(kidx);
@@ -432,16 +448,16 @@ fn apply_nested_change(lines: &mut Vec<String>, section: &str, key: &str, value:
             }
             lines.insert(
                 insert_at,
-                format!("{child_indent}{key}: {}", format_yaml_scalar(v)),
+                Cow::Owned(format!("{child_indent}{key}: {}", format_yaml_scalar(v))),
             );
         }
     } else if let Some(v) = value {
         while lines.last().is_some_and(|l| l.is_empty()) {
             lines.pop();
         }
-        lines.push(sec_header);
-        lines.push(format!("  {key}: {}", format_yaml_scalar(v)));
-        lines.push(String::new());
+        lines.push(Cow::Owned(sec_header));
+        lines.push(Cow::Owned(format!("  {key}: {}", format_yaml_scalar(v))));
+        lines.push(Cow::Borrowed(""));
     }
 }
 
