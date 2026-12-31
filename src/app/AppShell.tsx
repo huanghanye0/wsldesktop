@@ -5,7 +5,7 @@ import { Application, Tray, Window } from "nsh/desktop";
 import type { WindowRef } from "nsh/desktop";
 import { ResizablePanel, ResizablePanelGroup, Toaster } from "nsh-ui";
 import { AppLogo } from "../ui/AppLogo";
-import iconAsset from "../../assets/icon.svg";
+import trayAsset from "../../assets/tray.png";
 import { LoadingState } from "../ui/Layout";
 import { toastError, toastInfo } from "../ui/Toast";
 import {
@@ -293,7 +293,7 @@ export function AppShell(props: AppShellProps) {
     const count = activeTasks().length;
     const distros = wsl()?.distros ?? [];
     Tray.set({
-      icon: iconAsset,
+      icon: trayAsset,
       tooltip: t("shell.tray_tooltip", { count }),
       menu: [
         {
