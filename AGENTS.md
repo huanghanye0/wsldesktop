@@ -2,7 +2,7 @@
 
 ## Project Overview（项目概述）
 
-WSLDesktop 是 Windows 上管理 WSL 发行版、WSLC 容器/资源、任务、配置与终端的桌面应用，本仓库是其 **Native Shell（NSH）TSX + Rust 原生模块** 实现（应用 id `com.wsldesktop.app`，版本 `0.2.0`）。
+WSLDesktop 是 Windows 上管理 WSL 发行版、WSLC 容器/资源、任务、配置与终端的桌面应用，本仓库是其 **Native Shell（NSH）TSX + Rust 原生模块** 实现（应用 id `com.wsldesktop.app`，版本 `0.2.1`）。
 
 - 架构分工：TSX 负责页面、状态镜像与交互；Rust 仅承担 Windows 原生能力（注册表、Win32、ConPTY、VHDX、遥测采样、WSL/WSLC CLI、任务引擎、持久化与配置解析）。
 - `nsh.json` **不声明 `capabilities`**；URL 白名单、访客配置校验、符号链接/大小检查、脱敏与提权审批全部在 Rust 内部强制执行。
